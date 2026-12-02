@@ -7,6 +7,9 @@
  *
  * SMOKE_BASE overrides the API base URL (default http://localhost:<PORT from .env>). Uses the demo accounts from the
  * auth seed (password SEED_DEMO_PASSWORD or the dev default). Creates its own records, tagged "[smoke]".
+ *
+ * Each run signs in about nine times. The auth limiter allows AUTH_RATE_LIMIT_MAX (default 20) per 15 minutes per IP,
+ * so raise it in your local .env if you re-run the smoke test often (a 429 on login means the limiter is working).
  */
 const mongoose = require('mongoose');
 const config = require('../src/core/config');
