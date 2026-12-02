@@ -1,0 +1,426 @@
+/**
+ * Real-stack smoke test: drives the running API with real sessions (cookies + CSRF) and checks the database directly
+ * for the privacy rules. Not part of `npm test` (it needs a running server and a seeded MongoDB).
+ *
+ *   npm run seed -- all && npm run dev        # in one terminal
+ *   npm run smoke                             # in another (repo root)
+ *
+ * SMOKE_BASE overrides the API base URL (default http://localhost:<PORT from .env>). Uses the demo accounts from the
+ * auth seed (password SEED_DEMO_PASSWORD or the dev default). Creates its own records, tagged "[smoke]".
+ */
+const mongoose = require('mongoose');
+const config = require('../src/core/config');
+const { demoPassword } = require('../src/modules/auth/seed');
+
+const BASE = process.env.SMOKE_BASE || `http://localhost:${config.port}`;
+const PASSWORD = demoPassword();
+const RUN = Date.now().toString(36);
+
+let passed = 0;
+const failures = [];
+function check(name, ok, detail) {
+  if (ok) {
+    passed += 1;
+    console.log(`  ✓ ${name}`);
+  } else {
+    failures.push(name);
+    console.log(`  ✗ ${name}${detail !== undefined ? `\n      ${JSON.stringify(detail).slice(0, 400)}` : ''}`);
+  }
+}
+const section = (title) => console.log(`\n${title}`);
+
+/** Minimal cookie-jar client that echoes XSRF-TOKEN as X-XSRF-TOKEN, like the real axios client. */
+class Agent {
+  constructor(label) {
+    this.label = label;
+    this.cookies = new Map();
+  }
+
+  async req(method, path, body, { csrf = true, headers = {} } = {}) {
+    const h = { ...headers };
+    if (this.cookies.size) h.cookie = [...this.cookies].map(([k, v]) => `${k}=${v}`).join('; ');
+    if (csrf && this.cookies.has('XSRF-TOKEN')) h['X-XSRF-TOKEN'] = decodeURIComponent(this.cookies.get('XSRF-TOKEN'));
+    if (body !== undefined) h['content-type'] = 'application/json';
+    const res = await fetch(`${BASE}${path}`, {
+      method,
+      headers: h,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    for (const c of res.headers.getSetCookie()) {
+      const [pair] = c.split(';');
+      const i = pair.indexOf('=');
+      const k = pair.slice(0, i);
+      const v = pair.slice(i + 1);
+      if (v === '' || /expires=Thu, 01 Jan 1970/i.test(c) || /max-age=0/i.test(c)) this.cookies.delete(k);
+      else this.cookies.set(k, v);
+    }
+    const text = await res.text();
+    let data;
+    try {
+      data = text ? JSON.parse(text) : null;
+    } catch {
+      data = text;
+    }
+    return { status: res.status, data };
+  }
+
+  get(p, o) {
+    return this.req('GET', p, undefined, o);
+  }
+  post(p, b, o) {
+    return this.req('POST', p, b ?? {}, o);
+  }
+  patch(p, b, o) {
+    return this.req('PATCH', p, b ?? {}, o);
+  }
+  del(p, b, o) {
+    return this.req('DELETE', p, b, o);
+  }
+
+  async login(email) {
+    const r = await this.post('/api/auth/login', { email, password: PASSWORD });
+    this.user = r.data?.user ?? r.data;
+    return r;
+  }
+}
+
+const hasKeyDeep = (obj, keys) => JSON.stringify(obj ?? {}).match(new RegExp(`"(${keys.join('|')})"\\s*:`)) !== null;
+const list = (data, ...keys) => {
+  if (Array.isArray(data)) return data;
+  for (const k of keys) if (Array.isArray(data?.[k])) return data[k];
+  return [];
+};
+const idOf = (x) => x?.id ?? x?._id;
+
+async function main() {
+  console.log(`NUSTConnect smoke test against ${BASE} (run ${RUN})`);
+  const guest = new Agent('guest');
+  const student = new Agent('student');
+  const alumni = new Agent('alumni');
+  const moderator = new Agent('moderator');
+  const admin = new Agent('admin');
+
+  // ------------------------------------------------------------------ core
+  section('core');
+  const health = await guest.get('/api/health');
+  check('health reports a connected database', health.status === 200 && health.data?.db === 'connected', health.data);
+  for (const slug of [
+    'auth',
+    'dashboard',
+    'admin',
+    'rideshare',
+    'marketplace',
+    'reviews',
+    'lostfound',
+    'support',
+    'campus',
+  ]) {
+    const r = await guest.get(`/api/${slug}/ping`);
+    check(`/api/${slug}/ping`, r.status === 200, r.data);
+  }
+
+  // ------------------------------------------------------------------ auth
+  section('auth');
+  for (const [agent, email, role] of [
+    [student, 'demo.student@students.nust.edu.pk', 'student'],
+    [alumni, 'demo.alumni@students.nust.edu.pk', 'alumni'],
+    [moderator, 'demo.moderator@nust.edu.pk', 'moderator'],
+    [admin, 'demo.admin@nust.edu.pk', 'admin'],
+  ]) {
+    const r = await agent.login(email);
+    check(`login as demo ${role}`, r.status === 200 && agent.cookies.size > 0, r.data);
+    const me = await agent.get('/api/auth/me');
+    agent.user = me.data?.user ?? me.data;
+    check(`/me returns role ${role}`, me.status === 200 && agent.user?.role === role, me.data);
+  }
+  check(
+    'session is not returned with a password hash',
+    !hasKeyDeep(student.user, ['passwordHash', 'password']),
+    student.user,
+  );
+
+  const wrong = await new Agent('x').post('/api/auth/login', {
+    email: 'demo.student@students.nust.edu.pk',
+    password: 'Wrong12345',
+  });
+  const unknown = await new Agent('x').post('/api/auth/login', {
+    email: `nobody.${RUN}@students.nust.edu.pk`,
+    password: 'Wrong12345',
+  });
+  check('wrong password is 401', wrong.status === 401, wrong);
+  check(
+    'unknown email answers the same as a wrong password',
+    unknown.status === wrong.status && unknown.data?.message === wrong.data?.message,
+    [wrong.data, unknown.data],
+  );
+
+  const outsider = await new Agent('x').post('/api/auth/register', {
+    name: 'Out Sider',
+    email: `out.${RUN}@gmail.com`,
+    department: 'SEECS',
+    batch: '2024',
+    password: 'Passw0rd1',
+    confirmPassword: 'Passw0rd1',
+    acceptTerms: true,
+  });
+  check('non-NUST email is rejected by the server', outsider.status === 400, outsider.data);
+
+  const fresh = new Agent('fresh');
+  const freshEmail = `smoke.${RUN}@students.nust.edu.pk`;
+  const reg = await fresh.post('/api/auth/register', {
+    name: 'Smoke Tester',
+    email: freshEmail,
+    department: 'SEECS',
+    batch: '2024',
+    password: 'Passw0rd1',
+    confirmPassword: 'Passw0rd1',
+    acceptTerms: true,
+  });
+  check('register with a NUST email', reg.status === 201, reg.data);
+  const freshMe = await fresh.get('/api/auth/me');
+  check(
+    'a new account starts unverified',
+    freshMe.data?.user?.verified === false || freshMe.data?.verified === false,
+    freshMe.data,
+  );
+  const unverifiedLookup = await fresh.get('/api/auth/users/lookup?q=Demo');
+  check('unverified account is refused on verified-only routes', unverifiedLookup.status === 403, unverifiedLookup);
+
+  const lookup = await student.get('/api/auth/users/lookup?q=Demo');
+  const people = list(lookup.data, 'users', 'results');
+  check('user lookup finds the demo accounts', lookup.status === 200 && people.length >= 3, lookup.data);
+  check('user lookup never returns email or phone', !hasKeyDeep(lookup.data, ['email', 'phone']), lookup.data);
+
+  const noCsrf = await student.patch('/api/auth/settings', { emailNotifications: true }, { csrf: false });
+  check('state-changing request without the CSRF header is refused', noCsrf.status === 403, noCsrf);
+
+  // ------------------------------------------------------------------ roles
+  section('roles');
+  const auditAsStudent = await student.get('/api/admin/audit');
+  const auditAsModerator = await moderator.get('/api/admin/audit');
+  const auditAsAdmin = await admin.get('/api/admin/audit');
+  check('student cannot read the audit log', auditAsStudent.status === 403, auditAsStudent.status);
+  check('moderator cannot read the audit log (admin only)', auditAsModerator.status === 403, auditAsModerator.status);
+  check('admin can read the audit log', auditAsAdmin.status === 200, auditAsAdmin.status);
+  const queueAsStudent = await student.get('/api/admin/reports');
+  const queueAsModerator = await moderator.get('/api/admin/reports');
+  check('student cannot read the moderation queue', queueAsStudent.status === 403, queueAsStudent.status);
+  check('moderator can read the moderation queue', queueAsModerator.status === 200, queueAsModerator.status);
+  const guestBills = await guest.get('/api/campus/bills');
+  check('guest is refused on signed-in routes (401)', guestBills.status === 401, guestBills.status);
+
+  // ------------------------------------------------------------------ campus (+ notify through the dashboard)
+  section('campus');
+  const locations = await guest.get('/api/campus/locations');
+  const locs = list(locations.data, 'locations');
+  check('guest can read campus locations', locations.status === 200 && locs.length > 0, locations.status);
+  check(
+    'locations follow the contract shape',
+    locs.every((l) => idOf(l) && l.name && l.category && typeof l.lat === 'number' && typeof l.lng === 'number'),
+    locs[0],
+  );
+  const guides = await guest.get('/api/campus/guides');
+  check(
+    'guest can read the freshie guide',
+    guides.status === 200 && list(guides.data, 'guides').length > 0,
+    guides.status,
+  );
+
+  const unreadBefore = (await alumni.get('/api/dashboard/notifications/unread-count')).data?.unread ?? 0;
+  const bill = await student.post('/api/campus/bills', {
+    title: `[smoke] Murree trip fuel ${RUN}`,
+    total: 3000,
+    splitMethod: 'equal',
+    participants: [alumni.user, moderator.user].map((u) => ({ userId: u.id, name: u.name, verified: true })),
+  });
+  const billData = bill.data?.bill ?? bill.data;
+  const billId = idOf(billData);
+  check('create a bill with 3 people', bill.status === 201 && billId, bill.data);
+  const shares = (billData?.participants ?? []).map((p) => p.owedCents);
+  check(
+    'equal split sums exactly to the total',
+    shares.length === 3 && shares.reduce((a, b) => a + b, 0) === 300000,
+    shares,
+  );
+  const billAsAdmin = await admin.get(`/api/campus/bills/${billId}`);
+  check('a non-participant (even an admin) cannot open the bill', billAsAdmin.status === 403, billAsAdmin.status);
+  const billAsAlumni = await alumni.get(`/api/campus/bills/${billId}`);
+  check('a participant can open the bill', billAsAlumni.status === 200, billAsAlumni.status);
+  const unreadAfter = (await alumni.get('/api/dashboard/notifications/unread-count')).data?.unread ?? 0;
+  check('bill creation notifies participants through dashboard notify()', unreadAfter > unreadBefore, {
+    unreadBefore,
+    unreadAfter,
+  });
+
+  // ------------------------------------------------------------------ dashboard
+  section('dashboard');
+  const notes = await alumni.get('/api/dashboard/notifications?filter=unread');
+  const noteList = list(notes.data, 'items', 'notifications');
+  check(
+    'notifications list includes the bill notification',
+    noteList.some((n) => /bill/i.test(`${n.title} ${n.body} ${n.link}`)),
+    notes.data,
+  );
+  const readAll = await alumni.post('/api/dashboard/notifications/read-all');
+  const unreadZero = (await alumni.get('/api/dashboard/notifications/unread-count')).data?.unread;
+  check('mark all read clears the unread count', readAll.status < 300 && unreadZero === 0, {
+    readAll: readAll.status,
+    unreadZero,
+  });
+  const summary = await student.get('/api/dashboard/summary');
+  check(
+    'dashboard summary aggregates module providers',
+    summary.status === 200 && Array.isArray(summary.data?.stats),
+    summary.data,
+  );
+  const search = await student.get('/api/dashboard/search?q=library');
+  check('global search answers', search.status === 200 && Array.isArray(search.data?.groups), search.data);
+
+  // ------------------------------------------------------------------ lost & found (+ moderation)
+  section('lostfound');
+  const lost = await student.post('/api/lostfound/items', {
+    type: 'lost',
+    title: `[smoke] Black wallet ${RUN}`,
+    description: 'Black leather wallet with a student card, lost near the library.',
+    category: 'accessories',
+    location: 'Central Library',
+    eventDate: new Date().toISOString(),
+  });
+  const lostId = idOf(lost.data?.item ?? lost.data);
+  check('post a lost item', lost.status === 201 && lostId, lost.data);
+  const found = await alumni.post('/api/lostfound/items', {
+    type: 'found',
+    title: `[smoke] Wallet found ${RUN}`,
+    description: 'Found a black leather wallet with a student card at the library.',
+    category: 'accessories',
+    location: 'Central Library',
+    eventDate: new Date().toISOString(),
+  });
+  const foundId = idOf(found.data?.item ?? found.data);
+  check('post a found item', found.status === 201 && foundId, found.data);
+  const matchesOwner = await student.get(`/api/lostfound/items/${lostId}/matches`);
+  const matchesOther = await moderator.get(`/api/lostfound/items/${lostId}/matches`);
+  check('owner sees match suggestions', matchesOwner.status === 200, matchesOwner.data);
+  check('someone else cannot see the match suggestions', matchesOther.status === 403, matchesOther.status);
+  check(
+    'raw OCR text is never returned',
+    !hasKeyDeep([lost.data, found.data, matchesOwner.data], ['ocrText', 'rawText', 'ocrRaw']),
+    lost.data,
+  );
+
+  const report = await alumni.post('/api/admin/reports', {
+    targetType: 'lostitem',
+    targetId: lostId,
+    reason: 'spam',
+    details: '[smoke] test report',
+  });
+  check('report content (202)', report.status === 202, report.data);
+  const queue = list((await moderator.get('/api/admin/reports?status=open')).data, 'reports', 'items');
+  const ourReport = queue.find((r) => String(r.targetId) === String(lostId));
+  check('report appears in the moderation queue', Boolean(ourReport), queue.slice(0, 2));
+  const hide = await moderator.post(`/api/admin/reports/${idOf(ourReport)}/hide`, { note: '[smoke]' });
+  check('moderator hides the reported item', hide.status === 200, hide.data);
+  const asOther = await alumni.get(`/api/lostfound/items/${lostId}`);
+  const asMod = await moderator.get(`/api/lostfound/items/${lostId}`);
+  check('hidden item is 404 for students', asOther.status === 404, asOther.status);
+  check('hidden item stays visible to moderators', asMod.status === 200, asMod.status);
+  const restore = await moderator.post(`/api/admin/reports/${idOf(ourReport)}/restore`, { note: '[smoke]' });
+  const afterRestore = await alumni.get(`/api/lostfound/items/${lostId}`);
+  check('restore makes it visible again', restore.status === 200 && afterRestore.status === 200, [
+    restore.status,
+    afterRestore.status,
+  ]);
+  const audit = list((await admin.get('/api/admin/audit')).data, 'entries', 'items');
+  check(
+    'hide and restore are in the audit log',
+    ['hide', 'restore'].every((a) =>
+      audit.some((e) => String(e.action).includes(a) && String(e.targetId) === String(lostId)),
+    ),
+    audit.slice(0, 3),
+  );
+
+  // ------------------------------------------------------------------ support
+  section('support');
+  const complaint = await student.post('/api/support/complaints', {
+    category: 'electrical',
+    title: `[smoke] Fan not working ${RUN}`,
+    description: 'The ceiling fan in room 12 has stopped working completely.',
+    location: 'Hostel 3, room 12',
+  });
+  const complaintId = idOf(complaint.data?.complaint ?? complaint.data);
+  check('submit a complaint', complaint.status === 201 && complaintId, complaint.data);
+  const otherRead = await alumni.get(`/api/support/complaints/${complaintId}`);
+  check('another student cannot read the complaint', otherRead.status === 403, otherRead.status);
+  const staffRead = await moderator.get(`/api/support/complaints/${complaintId}`);
+  check('staff can read the complaint', staffRead.status === 200, staffRead.status);
+  const badMove = await moderator.patch(`/api/support/complaints/${complaintId}/status`, { status: 'reopened' });
+  check('invalid status transition is rejected', badMove.status >= 400 && badMove.status < 500, badMove);
+  const ownerUnreadBefore = (await student.get('/api/dashboard/notifications/unread-count')).data?.unread ?? 0;
+  const goodMove = await moderator.patch(`/api/support/complaints/${complaintId}/status`, {
+    status: 'under_review',
+    note: '[smoke]',
+  });
+  check('valid status transition is accepted', goodMove.status === 200, goodMove.data);
+  const ownerUnreadAfter = (await student.get('/api/dashboard/notifications/unread-count')).data?.unread ?? 0;
+  check('status change notifies the complaint owner', ownerUnreadAfter === ownerUnreadBefore + 1, {
+    ownerUnreadBefore,
+    ownerUnreadAfter,
+  });
+
+  const question = `[smoke] anonymous question ${RUN}: where can I get counselling?`;
+  const ask = await student.post('/api/support/helpbox', { question });
+  check('submit an anonymous help-box question', ask.status === 201 || ask.status === 202, ask.data);
+  const faq = await guest.get('/api/support/faq?q=library');
+  check('guest can search the FAQ', faq.status === 200, faq.status);
+
+  // ------------------------------------------------------------------ database privacy checks
+  section('database privacy');
+  await mongoose.connect(config.mongoUri);
+  const db = mongoose.connection.db;
+  const hb = await db.collection('support_helpbox').findOne({ question });
+  const identityFields = ['userId', 'ownerId', 'authorId', 'user', 'email', 'ip', 'ipAddress', 'createdBy', 'name'];
+  check('help-box document was stored', Boolean(hb), null);
+  check('help-box document carries no identity', hb && !identityFields.some((f) => f in hb), hb && Object.keys(hb));
+  const users = await db
+    .collection('auth_users')
+    .find({}, { projection: { passwordHash: 1 } })
+    .toArray();
+  check(
+    'passwords are stored as bcrypt hashes',
+    users.length > 0 && users.every((u) => /^\$2[aby]\$/.test(u.passwordHash || '')),
+    users.length,
+  );
+  const lfDoc = await db.collection('lostfound_items').findOne({ title: `[smoke] Black wallet ${RUN}` });
+  check('lost & found item stored in a slug-prefixed collection', Boolean(lfDoc), null);
+
+  // ------------------------------------------------------------------ delete my data
+  section('delete my data');
+  const del = await fresh.del('/api/auth/me', { password: 'Passw0rd1' });
+  check('delete my data removes the account', del.status === 200 || del.status === 204, del);
+  const relogin = await new Agent('x').post('/api/auth/login', { email: freshEmail, password: 'Passw0rd1' });
+  check('deleted account can no longer sign in', relogin.status === 401, relogin.status);
+  check(
+    'deleted account is gone from the database',
+    (await db.collection('auth_users').countDocuments({ email: freshEmail })) === 0,
+    null,
+  );
+
+  // ------------------------------------------------------------------ cleanup
+  await db.collection('campus_bills').deleteMany({ title: /^\[smoke\]/ });
+  await db.collection('lostfound_items').deleteMany({ title: /^\[smoke\]/ });
+  await db.collection('support_complaints').deleteMany({ title: /^\[smoke\]/ });
+  await db.collection('support_helpbox').deleteMany({ question: /^\[smoke\]/ });
+  await mongoose.disconnect();
+
+  console.log(`\n${passed} passed, ${failures.length} failed`);
+  if (failures.length) {
+    console.log(failures.map((f) => `  - ${f}`).join('\n'));
+    process.exitCode = 1;
+  }
+}
+
+main().catch(async (err) => {
+  console.error(`\nsmoke test crashed: ${err.stack || err.message}`);
+  await mongoose.disconnect().catch(() => {});
+  process.exitCode = 1;
+});
