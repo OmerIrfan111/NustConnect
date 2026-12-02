@@ -1,12 +1,10 @@
-# C1 — Lost & Found with OCR
+# Lost & Found with OCR (`lostfound`)
 
-> Owned by the `module/lostfound` branch. This file is edited only on that branch.
+> Module notes: scope, checklists, known issues and session log. Work happens on `module/lostfound` branches (`CONTRIBUTING.md`).
 > Claude sessions: read this first, and append to the **Session log** before ending.
 
 | | |
 |-|-|
-| Owner | Ali |
-| Cross-tester | Musa |
 | Branch | `module/lostfound` |
 | Folders | `client/src/modules/lostfound/`, `server/src/modules/lostfound/`, `docs/modules/lostfound/` |
 | Requirements | FR-10 (O4 Privacy) |
@@ -15,14 +13,14 @@
 | API prefix | `/api/lostfound/*` |
 | Collections | `lostfound_items`, `lostfound_claims` |
 | Contracts provided | `searchProvider`, `summaryProvider`, `moderationHooks` |
-| Contracts consumed | Session (A1), `notify()` (A2), ReportButton (A3) |
+| Contracts consumed | Session (auth), `notify()` (dashboard), ReportButton (admin) |
 
-Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTRACTS.md`.
+Roadmap: `docs/PROJECT_PLAN.md` §3. Contracts: `docs/CONTRACTS.md`.
 
 ## Current state
 
-**Phase:** Phases 1, 2, and 3 built (client, server, OCR privacy masking, claims, providers, tests).  
-**Next step:** Run cross-test with Musa once merged into `main`, and verify live MongoDB seed/upload flow.
+**Phase:** Phases 1, 2 and 3 are built and covered by tests with mocked models.  
+**Next step:** Stage 1 of `docs/PROJECT_PLAN.md`: run it against a real MongoDB (`npm run seed -- lostfound`), check it in a browser at 1440 / 768 / 375 px, tick any unticked QA bullets below, and add a QA log row. Then review the known issues.
 
 ## Phase 1 — Core
 
@@ -32,7 +30,7 @@ Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTR
 - [x] Item model, list/search API, seeded samples
 - [x] Post lost or found item with photos; detail page
 
-**QA gate (plus the standard checklist in PROJECT_PLAN §5.1)**
+**QA gate (plus the QA checklist in PROJECT_PLAN §5)**
 
 - [x] Found and lost items can both be posted and viewed
 - [x] Filters and tabs work; upload limits enforced
@@ -46,7 +44,7 @@ Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTR
 - [x] Claim flow: request to claim, finder approves
 - [x] Privacy: mask ID/CNIC-like numbers, store only matching text, never show raw OCR
 
-**QA gate (plus the standard checklist in PROJECT_PLAN §5.1)**
+**QA gate (plus the QA checklist in PROJECT_PLAN §5)**
 
 - [x] OCR test set of 10 cases – accuracy + failures recorded (see `lostfound.test.js`, 10/10 masking + extraction cases pass, timeout/error fallback verified)
 - [x] Sensitive numbers never in any API response
@@ -60,7 +58,7 @@ Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTR
 - [x] `searchProvider`, `summaryProvider`, ReportButton, moderation hooks
 - [x] OCR failure fallback (manual entry); tests
 
-**QA gate (plus the standard checklist in PROJECT_PLAN §5.1)**
+**QA gate (plus the QA checklist in PROJECT_PLAN §5)**
 
 - [x] OCR timeout/failure doesn't block posting
 - [x] Matched owner gets bell notification with deep link
