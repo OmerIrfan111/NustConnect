@@ -65,8 +65,8 @@ back to sample data until it lands.
 ### Stage 1: Verify what exists
 
 **Environment**
-- [ ] Local MongoDB (or a free Atlas cluster) in `.env` (`MONGODB_URI`). `npm ci`, `npm run seed -- all`, `npm run dev`.
-- [ ] `/api/health` shows `db: "connected"`. All nine `/api/<slug>/ping` respond.
+- [x] Local MongoDB (or a free Atlas cluster) in `.env` (`MONGODB_URI`). `npm ci`, `npm run seed -- all`, `npm run dev`.
+- [x] `/api/health` shows `db: "connected"`. All nine `/api/<slug>/ping` respond. (`npm run smoke` covers this and the flows below.)
 
 **Verify each built module against a real DB and in a real browser (1440 / 768 / 375 px)**, ticking the unticked QA bullets in its
 `docs/modules/<slug>/README.md` and adding a QA log row:

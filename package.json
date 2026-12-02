@@ -16,6 +16,7 @@
     "build": "npm run build -w client",
     "start": "npm run start -w server",
     "seed": "npm run seed -w server --",
+    "smoke": "npm run smoke -w server",
     "test": "npm run test -w client && npm run test -w server",
     "test:tooling": "node --test .github/scripts/boundary.test.mjs",
     "lint": "eslint .",

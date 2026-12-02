@@ -5,7 +5,10 @@
 const path = require('node:path');
 const dotenv = require('dotenv');
 
-dotenv.config({ path: path.resolve(__dirname, '../../../.env'), quiet: true });
+// Tests (Jest sets NODE_ENV=test) never read the developer's .env, so they behave the same on every machine and in CI.
+if (process.env.NODE_ENV !== 'test') {
+  dotenv.config({ path: path.resolve(__dirname, '../../../.env'), quiet: true });
+}
 
 const env = process.env;
 const list = (value, fallback) =>
@@ -15,6 +18,14 @@ const list = (value, fallback) =>
     .filter(Boolean);
 
 const ROLES = ['student', 'alumni', 'moderator', 'admin'];
+
+/** TRUST_PROXY: empty = off, "true"/"false", a hop count ("1"), or a list of addresses/subnets. */
+function parseTrustProxy(value) {
+  if (value === undefined || value === '') return false;
+  if (value === 'true' || value === 'false') return value === 'true';
+  if (/^\d+$/.test(value)) return Number(value);
+  return value;
+}
 
 const config = {
   env: env.NODE_ENV || 'development',
@@ -30,8 +41,13 @@ const config = {
   maxUploadMb: Number(env.MAX_UPLOAD_MB) || 5,
   rateLimit: {
     windowMs: Number(env.RATE_LIMIT_WINDOW_MS) || 15 * 60 * 1000,
-    max: Number(env.RATE_LIMIT_MAX) || 300,
+    max: Number(env.RATE_LIMIT_MAX) || 300, // per session (signed in) or per IP (guests)
+    ipMax: Number(env.RATE_LIMIT_IP_MAX) || 5000, // ceiling per IP address, whatever the sessions
   },
+  // Express `trust proxy` setting. Set it when running behind a reverse proxy (e.g. 1 for one hop) so req.ip is the client.
+  trustProxy: parseTrustProxy(env.TRUST_PROXY),
+  // Name of the httpOnly session cookie (set by the auth module, read by the core rate limiter).
+  sessionCookie: 'nc_token',
   // Dev fake-auth switch, shared with the client (same variable names).
   roles: ROLES,
   fakeAuth: env.VITE_DEV_FAKE_AUTH === 'true',
