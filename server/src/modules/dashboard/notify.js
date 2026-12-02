@@ -1,5 +1,5 @@
 /**
- * notify() contract (docs/CONTRACTS.md §3). Owner: A2.
+ * notify() contract (docs/CONTRACTS.md §3). Provided by the dashboard module.
  *
  *   notify(userId, { type, title, body, link, important })   // link = client route, e.g. '/rides/123'
  *   `important: true` also lists it in the email digest while it is unread (ride accepted, complaint resolved, bill due...).

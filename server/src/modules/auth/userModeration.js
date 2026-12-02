@@ -1,5 +1,5 @@
 /**
- * Account moderation, exported on the auth manifest as `userModeration` for the admin module (A3).
+ * Account moderation, exported on the auth manifest as `userModeration` for the admin module.
  * Admin never imports this file: it reads `registry.get('auth').userModeration`.
  * Every function takes `(userId, note)` and resolves to true, or to false when the user does not exist.
  */

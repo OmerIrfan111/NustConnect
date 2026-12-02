@@ -1,12 +1,10 @@
-# B2 — Marketplace, FYP/ESE Hardware & SkillSwap
+# Marketplace, FYP/ESE Hardware & SkillSwap (`marketplace`)
 
-> Owned by the `module/marketplace` branch. This file is edited only on that branch.
+> Module notes: scope, checklists, known issues and session log. Work happens on `module/marketplace` branches (`CONTRIBUTING.md`).
 > Claude sessions: read this first, and append to the **Session log** before ending.
 
 | | |
 |-|-|
-| Owner | Musa |
-| Cross-tester | Omer |
 | Branch | `module/marketplace` |
 | Folders | `client/src/modules/marketplace/`, `server/src/modules/marketplace/`, `docs/modules/marketplace/` |
 | Requirements | FR-7, FR-11 |
@@ -15,14 +13,14 @@
 | API prefix | `/api/marketplace/*` |
 | Collections | `marketplace_items`, `marketplace_skillposts` |
 | Contracts provided | `searchProvider`, `summaryProvider` (Marketplace Listings), `moderationHooks` |
-| Contracts consumed | Session (A1, `verified` + contact preference), `notify()` (A2), ReportButton (A3) |
+| Contracts consumed | Session (auth, `verified` + contact preference), `notify()` (dashboard), ReportButton (admin) |
 
-Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTRACTS.md`.
+Roadmap: `docs/PROJECT_PLAN.md` §3. Contracts: `docs/CONTRACTS.md`.
 
 ## Current state
 
-**Phase:** not started (waiting for `v0.1-base`)  
-**Next step:** after the base is tagged, create `module/marketplace` from `v0.1-base` and start Phase 1.
+**Phase:** not started (base stub only).  
+**Next step:** Stage 3 of `docs/PROJECT_PLAN.md`: branch `module/marketplace` from `main` and build Phase 1.
 
 ## Phase 1 — Core
 
@@ -32,7 +30,7 @@ Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTR
 - [ ] Item model, list/search API, seeded sample items
 - [ ] Product Details page; Post an Item with image upload (multer, type/size limits)
 
-**QA gate (plus the standard checklist in PROJECT_PLAN §5.1)**
+**QA gate (plus the QA checklist in PROJECT_PLAN §5)**
 
 - [ ] Journey 3a: Dashboard → Marketplace → Product Details
 - [ ] Chips and filters combine; price formatted "PKR 2,500"
@@ -47,7 +45,7 @@ Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTR
 - [ ] FYP/ESE Hardware fields: component list, project type, hardware condition
 - [ ] Auto-archive stale listings
 
-**QA gate (plus the standard checklist in PROJECT_PLAN §5.1)**
+**QA gate (plus the QA checklist in PROJECT_PLAN §5)**
 
 - [ ] Only seller can edit/mark sold; Sold badge, dropped from default results
 - [ ] Contact info respects seller's privacy preference
@@ -60,7 +58,7 @@ Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTR
 - [ ] `searchProvider`, `summaryProvider`, `notify()` on interest, ReportButton, moderation hooks
 - [ ] Image compression + lazy loading; tests
 
-**QA gate (plus the standard checklist in PROJECT_PLAN §5.1)**
+**QA gate (plus the QA checklist in PROJECT_PLAN §5)**
 
 - [ ] < 3 s on throttled mobile with 50+ listings
 - [ ] SkillSwap posts in global search

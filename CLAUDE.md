@@ -1,138 +1,90 @@
 # CLAUDE.md: instructions for every Claude session on NUSTConnect
 
-Three developers each run their own Claude sessions on this repo, in parallel, on separate
-branches. Following the rules below is what keeps the merges conflict-free.
+One developer (Musa Nadeem) builds this project, one session at a time. There is no ownership split: any file may change.
+The rules below keep the code modular, private and shippable.
 
 ## 1. Start of every session (do this first)
 
-1. Run `git branch --show-current` and find the branch in the **ownership table** (section 4).
-   It tells you which module you are on and which folders you may edit.
-   - On `main`: only read. Never commit to `main` directly.
-   - On a `base/*` branch: you are building the base (section 5).
-   - On a `fix/*` branch: Phase 4 integration fix. Keep it small and confirm scope with the user.
-   - Branch not in the table: ask the user before editing anything.
-2. Read `docs/STATUS.md` to see which phase the project is in.
-3. Read `docs/modules/<slug>/README.md` for your module. Its **Session log** shows what earlier
-   sessions did and what is next.
-4. Before you build a feature, read the relevant section of `docs/PROJECT_PLAN.md` (phase
-   deliverables and QA bullets for your module) and `docs/DESIGN.md` (tokens and the screen to match).
+1. `git fetch` and `git status -sb`. Note the current branch:
+   - `main`: always runnable. Start new work on a branch (see `CONTRIBUTING.md`) unless the user says otherwise.
+   - `module/<slug>`: you are building or fixing that module. Read `docs/modules/<slug>/README.md`.
+   - `fix/<topic>` or `chore/<topic>`: a focused change; confirm the scope with the user if unclear.
+2. Read `docs/STATUS.md` (current stage) and the matching stage in `docs/PROJECT_PLAN.md` §3.
+3. For module work, read the module README's **Current state**, **Known issues** and **Session log** before changing anything.
+4. Before building UI, read `docs/DESIGN.md` and open the matching wireframe / hi-fi / prototype screen in `docs/design/`.
 
-## 2. Golden rules (non-negotiable)
+## 2. Architecture rules
 
-1. **One folder = one owner.** On `module/<slug>`, edit only:
-   - `client/src/modules/<slug>/`
-   - `server/src/modules/<slug>/`
-   - `docs/modules/<slug>/`
-
-   If you need a change outside these, stop and tell the user. It needs a `core-change` issue.
-2. **No shared registry files.** Modules are auto-discovered: the client globs
-   `client/src/modules/*/module.config.js` and the server globs `server/src/modules/*/index.js`.
-   Don't add your module to a central routes, sidebar or app file. Declare everything in your manifest.
-3. **Modules never import each other.** Cross-module coupling goes only through the contracts in
-   `docs/CONTRACTS.md`, or by linking to another module's route path (for example `/bills/:id`). Lint and CI enforce this.
-   The one exception is the session contract: any module may import `client/src/modules/auth/useAuth.js` and
-   `server/src/modules/auth/session.js`.
-4. **Core is frozen after `v0.1-base`.** That covers `client/src/core/`, `server/src/core/`, root configs,
-   `.github/`, `CLAUDE.md`, `CONTRIBUTING.md` and `docs/*.md` (top level). Changes go through a `core-change` issue,
-   and one agreed person makes them on a small branch from `main`.
-5. **DB collections are prefixed with the module slug**, for example `rideshare_rides`. Seeds live in
-   `server/src/modules/<slug>/seed.js`.
-6. **Dependencies:** the base installs the full planned list. To add a package, use your phase-end PR only.
-   Never hand-merge `package-lock.json`. Run `npm install` after merging main so it regenerates.
-7. **Privacy rules are hard requirements.** Help-box data stores no user id. Complaints are visible only to
-   the owner and staff. OCR text is masked and never returned raw. User lookup never returns email or phone.
+1. **One folder per module.** Module code lives in `client/src/modules/<slug>/` and `server/src/modules/<slug>/`, notes in
+   `docs/modules/<slug>/README.md`. Prefer keeping a change inside one module.
+2. **No central lists.** Modules are auto-discovered (client: `modules/*/module.config.js`; server: `modules/*/index.js`). Routes,
+   sidebar items, slots and API routers are declared in the module's manifest, never in a shared table.
+3. **Modules never import each other.** Coupling goes through `docs/CONTRACTS.md` (server registry members such as
+   `searchProvider`, `notify()`, `moderationHooks`) or route-path links (`/bills/:id`). ESLint enforces it. The only allowed
+   cross-module imports are the session contract: `client/src/modules/auth/useAuth.js` and `server/src/modules/auth/session.js`.
+4. **Core is shared code.** `client/src/core/`, `server/src/core/`, root configs and `.github/` may be edited directly, but a core
+   change must keep every module's tests green. If it changes a contract, update `docs/CONTRACTS.md` in the same commit.
+5. **DB collections are prefixed with the module slug** (`rideshare_rides`). Seeds live in `server/src/modules/<slug>/seed.js`.
+6. **Privacy rules are hard requirements.** Help-box data stores no user id. Complaints are visible only to the owner and staff.
+   OCR text is masked and never returned raw. User lookup never returns email or phone. Reviewer identity is never exposed.
 
 ## 3. Stack and conventions
 
 - **JavaScript** (no TypeScript). Client: **React + Vite + React Router**. Server: **Node + Express + Mongoose** on MongoDB.
-- npm workspaces: `client/` and `server/`. The client runs on 5173 and the server on 5000.
-- Auth uses JWT in an httpOnly cookie. In dev, `VITE_DEV_FAKE_AUTH=true` logs in the demo user "Ahmed Khan".
-- Uploads go to a local `/uploads` folder via multer (gitignored). Email uses nodemailer with Ethereal in dev.
-- Tests: Vitest on the client and Jest on the server. ESLint, Prettier and EditorConfig are configured at the root.
-- Styling: use the theme tokens from core (see `docs/DESIGN.md`). Never hard-code hex values or font sizes.
-  Use the core UI kit (Button, Input, Card, Badge, StarRating, and so on) before writing your own.
-- Every list and form needs loading, empty and error states. Every page must work at 1440, 768 and 375 px.
-- Label sample or demo data as sample data in the UI.
-- Merge commits, not rebase, on shared branches.
+- npm workspaces: `client/` and `server/`. Client on 5173, server on 5000. Node 20.19+.
+- Install with **`npm ci`** (plain `npm install` rewrites `package-lock.json` on some machines). Add a dependency with
+  `npm install <pkg> -w client|server` and commit the lockfile in the same commit.
+- Auth is JWT in an httpOnly cookie. In dev, `VITE_DEV_FAKE_AUTH=true` signs in the demo user "Ahmed Khan"; `VITE_DEV_FAKE_ROLE`
+  switches the role.
 - **Use the core HTTP client** (`@core/api/http.js`) for every API call. Auth uses a CSRF double-submit cookie: axios echoes
-  `XSRF-TOKEN` as `X-XSRF-TOKEN` on same-origin requests, and `requireAuth` / `requireRole` refuse a state-changing request
-  without it. Raw `fetch` calls would be rejected. Errors from the API are `{ status, message, error, details? }`.
-- **Tests must not need a database or other modules.** Mock your own Mongoose models in memory, and never assert on text that
-  another module owns (placeholders, the notification bell's `role="status"` region, top-bar labels). Build per-role apps with
-  `jest.resetModules()` + env, and allow generous timeouts for tests that load several modules (bcrypt, full app shell).
-- **Docs and scripts on Windows:** write Markdown as UTF-8 (`encoding='utf-8'` in any script that edits docs), or `§`, `—`
-  and `…` get corrupted. Prefer the Write/Edit tools over long shell heredocs.
+  `XSRF-TOKEN` as `X-XSRF-TOKEN`, and `requireAuth` / `requireRole` refuse a state-changing request without it. Raw `fetch`
+  calls would be rejected. API errors are `{ status, message, error, details? }`.
+- Uploads go to a local `/uploads` folder via multer (gitignored). Email uses nodemailer; the console mailer in dev.
+- Styling: theme tokens from `client/src/core/theme/tokens.css` only. Never hard-code hex values or font sizes. Use the UI kit
+  (`@core/ui`: Button, Input, Card, Badge, StarRating, Tabs, …) before writing your own.
+- Every list and form has loading, empty and error states. Every page works at 1440, 768 and 375 px. Sample data is labelled.
+- **Tests must not need a database or other modules.** Mock your own Mongoose models in memory. Never assert on text another
+  module renders. Build per-role apps with `jest.resetModules()` + env, and allow generous timeouts for multi-module tests.
+  Unit tests are not enough for a QA gate: also verify against a real MongoDB and in a browser (`PROJECT_PLAN.md` §5).
+- Write Markdown as UTF-8. Prefer the Write/Edit tools over long shell heredocs.
 
-## 4. Ownership table
+## 4. Modules
 
-| ID | Module | Owner | Branch | Client routes | API / collections |
-|----|--------|-------|--------|---------------|-------------------|
-| A1 | Auth & Profiles | Omer | `module/auth` | /login /register /verify /forgot-password /profile /settings | `/api/auth`, `auth_*` |
-| A2 | Dashboard, Notifications & Search | Omer | `module/dashboard` | /dashboard /notifications /search | `/api/dashboard`, `dashboard_*` |
-| A3 | Admin, Moderation & Donations | Omer | `module/admin` | /admin/* /donations/* | `/api/admin`, `admin_*` |
-| B1 | RideShare & Trips/Meetups | Musa | `module/rideshare` | /rides/* /trips/* | `/api/rideshare`, `rideshare_*` |
-| B2 | Marketplace, FYP/ESE Hardware & SkillSwap | Musa | `module/marketplace` | /marketplace/* /skillswap | `/api/marketplace`, `marketplace_*` |
-| B3 | Review Hub & Opportunities | Musa | `module/reviews` | /reviews/* /opportunities /alumni | `/api/reviews`, `reviews_*` |
-| C1 | Lost & Found with OCR | Ali | `module/lostfound` | /lost-found/* | `/api/lostfound`, `lostfound_*` |
-| C2 | Complaints, Help Box & FAQ | Ali | `module/support` | /complaints/* /help-box /faq/* | `/api/support`, `support_*` |
-| C3 | Campus Map & Guide + Bill Splitting | Ali | `module/campus` | /map /guide /bills/* | `/api/campus`, `campus_*` |
+| Module | Slug / branch | Client routes | API / collections | State |
+|--------|---------------|---------------|-------------------|-------|
+| Auth & Profiles | `auth` | /login /register /verify /forgot-password /profile /settings | `/api/auth`, `auth_*` | Built |
+| Dashboard, Notifications & Search | `dashboard` | /dashboard /notifications /search | `/api/dashboard`, `dashboard_*` | Built |
+| Admin, Moderation & Donations | `admin` | /admin/* /donations/* | `/api/admin`, `admin_*` | Built |
+| RideShare & Trips/Meetups | `rideshare` | /rides/* /trips/* | `/api/rideshare`, `rideshare_*` | To build |
+| Marketplace, FYP/ESE Hardware & SkillSwap | `marketplace` | /marketplace/* /skillswap | `/api/marketplace`, `marketplace_*` | To build |
+| Review Hub & Opportunities | `reviews` | /reviews/* /opportunities /alumni | `/api/reviews`, `reviews_*` | To build |
+| Lost & Found with OCR | `lostfound` | /lost-found/* | `/api/lostfound`, `lostfound_*` | Built |
+| Complaints, Help Box & FAQ | `support` | /complaints/* /help-box /faq/* | `/api/support`, `support_*` | Built |
+| Campus Map & Guide + Bill Splitting | `campus` | /map /guide /bills/* | `/api/campus`, `campus_*` | Built |
 
-Sub-branches `module/<slug>/<task>` are allowed and merge into their module branch only.
+"Built" means Phases 1–3 are implemented with mocked-model tests; real-DB and browser verification is Stage 1 of the plan.
 
-## 5. Base phase (before `v0.1-base`)
+## 5. End of every session (do this before stopping)
 
-The base is built in parallel on three branches with disjoint files:
+1. Append to the **Session log** in `docs/modules/<slug>/README.md` (or `client/src/core/README.md` / `server/src/core/README.md`
+   for core work): date, what was done, what is next, blockers.
+2. Tick completed deliverables and QA bullets in that file.
+3. Run `npm run check` if code changed. Commit with a clear message (`<slug>: …`, `core: …`, `docs: …`).
+   Don't push or merge unless the user asks.
+4. **No AI attribution:** never add `Co-Authored-By: Claude` trailers, "Generated with Claude Code" lines, or any other AI
+   attribution to commits, PRs or issues. Commits are authored only by the developer's own git identity.
+5. Update `docs/STATUS.md` only when a stage gate passes or the plan changes.
 
-| Branch | Owner | May edit |
-|--------|-------|----------|
-| `base/client` | Musa (Base-1) | `client/src/core/` (except `ui/`), `client/src/modules/*/` (stubs only), `client/src/main.jsx`, `client/index.html`, `client/vite.config.js`, `client/package.json` |
-| `base/server` | Omer (Base-2) | `server/src/core/`, `server/src/modules/*/` (stubs only), `server/package.json` |
-| `base/tooling` | Ali (Base-3) | `client/src/core/ui/`, `.github/`, root configs (`package.json`, ESLint, Prettier, EditorConfig, `.env.example`), `docs/modules/*/` templates |
-
-See `docs/PROJECT_PLAN.md` §3 for the full scope and QA gate 0.
-
-## 6. End of every session (do this before stopping)
-
-1. Append an entry to the **Session log** in `docs/modules/<slug>/README.md`: date, developer, what was done,
-   what is next, and any blockers or contract questions.
-2. Tick off completed deliverables in that file's phase checklist.
-3. Commit on your branch with a clear message. Don't push or open PRs unless the user asks.
-   **No AI attribution:** never add `Co-Authored-By: Claude` trailers, "Generated with Claude Code" lines, or
-   any other AI attribution to commits, PRs or issues. Commits are authored only by the developer's own git identity.
-4. Never edit `docs/STATUS.md` from a module branch. It is updated on `main` at phase gates.
-
-## 7. Server-side registry contracts (as built)
-
-Modules still never import each other. The server loader keeps every manifest in `app.locals.modules` (slug to manifest), and a
-module may read optional members from another module's manifest through it. All are optional: always handle "missing", "throws"
-and "slow" (1.5 s) by skipping that module. Full details live in the owning module's `docs/modules/<slug>/README.md` until they are
-folded into `docs/CONTRACTS.md` through a `core-change`.
-
-| Manifest member | Owner | Called by | Meaning |
-|-----------------|-------|-----------|---------|
-| `searchProvider(q, { limit })` | every module | dashboard `/api/dashboard/search` | `[{ id, title, snippet, type, url }]`, same-site `url`. Reviews returns opportunities with `type: 'opportunity'` for the dashboard widget |
-| `summaryProvider(userId)` | every module | dashboard `/api/dashboard/summary` | `{ stat: { label, value }, recent: [...] }`. Labels match the dashboard cards ("Active Rides", "Marketplace Listings", "Saved Reviews", "Upcoming Events") |
-| `summaryProvider(null, { scope: 'all' })` | every module | admin analytics | Platform-wide figure, no user. Only `stat` is used, `recent` is dropped |
-| `moderationHooks.hide(id)` / `restore(id)` and optional `targetTypes: [...]` | content modules | admin moderation | Hidden content is invisible to students (lists, search, direct URL) and visible to moderators |
-| `userModeration = { warn, suspend, unsuspend }` | auth | admin | `(userId, note) => true / false` |
-| `contactForNotifications(userIds)` | auth | dashboard email digest | In-process only, returns verified users who allow email. No HTTP route may ever return an email |
-| `deleteUserData(userId)` | any module storing personal data | auth "delete my data" | Delete or anonymise that user's data |
-| `notify(userId, { type, title, body, link, important })` | dashboard | any module | `important: true` also goes into the daily email digest |
-| `adminRoutes[]` with `label` | any module | admin layout | Shown as an admin tab. Use `roles` to restrict (the admin layout is already limited to moderators and admins) |
-
-Until `v0.1-base` is tagged, module branches may be cut from a local merge of `base/server` and `origin/base/client`; re-merge `main`
-once the tag exists.
-
-## 8. Where things are
+## 6. Where things are
 
 | Need | File |
 |------|------|
-| Full plan: modules, phases, QA gates, workflow | `docs/PROJECT_PLAN.md` |
+| Roadmap, stage checklists, QA checklist | `docs/PROJECT_PLAN.md` |
+| Current stage and module status | `docs/STATUS.md` |
 | Requirements (FR-1 to FR-17, NFRs, roles, sitemap) | `docs/REQUIREMENTS.md` |
 | Design tokens, typography, components, screens, journeys | `docs/DESIGN.md` |
-| Contract shapes and stub behaviour | `docs/CONTRACTS.md` |
-| Project-wide phase status | `docs/STATUS.md` |
-| Git workflow, PR and QA process | `CONTRIBUTING.md` |
-| Wireframes, hi-fi screens, design board | `docs/design/` |
-| Clickable prototype (open in a browser) | `docs/design/prototype/index.html` |
+| Contracts between modules (client manifest + server registry) | `docs/CONTRACTS.md` |
+| Branching, commits, merging | `CONTRIBUTING.md` |
+| Client core / server core internals | `client/src/core/README.md`, `server/src/core/README.md` |
+| Wireframes, hi-fi screens, design board, prototype | `docs/design/` (`prototype/index.html` opens in a browser) |
 | Figma source | https://www.figma.com/design/w48djUFeKM5mkgF7JCW7bu |

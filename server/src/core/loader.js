@@ -45,7 +45,7 @@ function loadModules(app, dir = MODULES_DIR) {
   return { registry, warnings };
 }
 
-/** Optional providers collected from the registry, for the dashboard aggregators (A2) and admin hooks (A3). */
+/** Optional providers collected from the registry, for the dashboard aggregators and admin moderation hooks. */
 const providersOf = (registry, key) =>
   [...registry.values()].filter((m) => m[key]).map((m) => ({ slug: m.slug, [key]: m[key] }));
 

@@ -5,7 +5,7 @@ import { registry } from '../modules/registry.js';
 import { useAuth } from '../../modules/auth/useAuth.js';
 import styles from './Topbar.module.css';
 
-/** Inert search stub — replaced by A2's GlobalSearchBar via slots.topbarSearch. */
+/** Inert search stub — replaced by the dashboard module's GlobalSearchBar via slots.topbarSearch. */
 function SearchStub() {
   return (
     <form className={styles.search} role="search" onSubmit={(e) => e.preventDefault()}>
@@ -24,7 +24,7 @@ function SearchStub() {
   );
 }
 
-/** Inert bell stub — replaced by A2's NotificationBell via slots.topbarNotifications. */
+/** Inert bell stub — replaced by the dashboard module's NotificationBell via slots.topbarNotifications. */
 function BellStub() {
   return (
     <Link to="/notifications" className={styles.bell} aria-label="Notifications">

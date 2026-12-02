@@ -1,12 +1,10 @@
-# A2 — Dashboard, Notifications & Global Search
+# Dashboard, Notifications & Global Search (`dashboard`)
 
-> Owned by the `module/dashboard` branch. This file is edited only on that branch.
+> Module notes: scope, checklists, known issues and session log. Work happens on `module/dashboard` branches (`CONTRIBUTING.md`).
 > Claude sessions: read this first, and append to the **Session log** before ending.
 
 | | |
 |-|-|
-| Owner | Omer |
-| Cross-tester | Ali |
 | Branch | `module/dashboard` |
 | Folders | `client/src/modules/dashboard/`, `server/src/modules/dashboard/`, `docs/modules/dashboard/` |
 | Requirements | FR-15 (O3 three clicks) |
@@ -15,14 +13,14 @@
 | API prefix | `/api/dashboard/*` |
 | Collections | `dashboard_notifications` |
 | Contracts provided | `notify()` (`server/src/modules/dashboard/notify.js`), search aggregator, summary aggregator, top-bar NotificationBell + GlobalSearchBar slots |
-| Contracts consumed | Every module's `searchProvider` / `summaryProvider`; session (A1) |
+| Contracts consumed | Every module's `searchProvider` / `summaryProvider`; session (auth) |
 
-Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTRACTS.md`.
+Roadmap: `docs/PROJECT_PLAN.md` §3. Contracts: `docs/CONTRACTS.md`.
 
 ## Current state
 
-**Phase:** 1 (Core) built, awaiting live-DB QA and visual check at 1440/768/375. Branch cut from local `base/server` + `origin/base/client` (no `v0.1-base` tag yet); re-merge `main` once it exists.  
-**Phases 1, 2 and 3 are built.** **Next step:** run QA-1/2/3 against a real MongoDB with the real modules merged (each of the 9 modules must appear in search and summaries), then a Lighthouse mobile run and a manual keyboard / screen-reader pass.
+**Phase:** Phases 1, 2 and 3 are built and covered by tests with mocked models.  
+**Next step:** Stage 1 of `docs/PROJECT_PLAN.md`: run it against a real MongoDB (`npm run seed -- dashboard`), check it in a browser at 1440 / 768 / 375 px, tick any unticked QA bullets below, and add a QA log row. Then review the known issues.
 
 ## Phase 1 — Core
 
@@ -33,7 +31,7 @@ Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTR
 - [x] Real `notify(userId, payload)` replacing base stub
 - [x] Top-bar slots: NotificationBell (badge) and GlobalSearchBar
 
-**QA gate (plus the standard checklist in PROJECT_PLAN §5.1)**
+**QA gate (plus the QA checklist in PROJECT_PLAN §5)**
 
 - [ ] Dashboard matches wireframe at 1440 / 768 / 375; sample data labelled
 - [x] `notify()` from a test script shows in the bell
@@ -47,7 +45,7 @@ Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTR
 - [x] Global search aggregating every `searchProvider`, grouped by module, type filter
 - [x] Stats + Recent activity from each `summaryProvider` (fallback to sample)
 
-**QA gate (plus the standard checklist in PROJECT_PLAN §5.1)**
+**QA gate (plus the QA checklist in PROJECT_PLAN §5)**
 
 - [x] Search skips modules without a provider (no crash)
 - [x] Search < 2 s with seeded data
@@ -61,7 +59,7 @@ Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTR
 - [x] Recommended opportunities and Saved Reviews from reviews providers
 - [x] Empty / loading / error states per widget; notification pagination; API tests
 
-**QA gate (plus the standard checklist in PROJECT_PLAN §5.1)**
+**QA gate (plus the QA checklist in PROJECT_PLAN §5)**
 
 - [ ] All 9 modules appear in search and summaries
 - [ ] Accessibility pass (keyboard, contrast, labels)
@@ -98,7 +96,7 @@ Aggregation lives in `aggregate.js`. A module with no provider, a provider that 
 
 ## Known issues
 
-- The core route tests now render the real dashboard and bell, which call the API; with no server running jsdom prints harmless network errors. Cosmetic (a shared `client/src/test/setup.js` stub would silence it, a core-change).
+- The core route tests now render the real dashboard and bell, which call the API; with no server running jsdom prints harmless network errors. Cosmetic (a shared `client/src/test/setup.js` stub would silence it, a core change).
 - Stats and recent activity are live once modules export `summaryProvider`; until then they are labelled sample data. Recommended opportunities stay sample until the reviews provider (Phase 3).
 - The digest has no in-process scheduler: it needs an external daily trigger (see above).
 - Lighthouse (>= 80 on mobile) and the screen-reader pass have not been run; only automated checks exist.

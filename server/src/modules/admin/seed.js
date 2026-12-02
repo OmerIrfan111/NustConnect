@@ -1,4 +1,4 @@
-/** Seed data for admin (A3). Run: npm run seed -- admin. Replaces only rows flagged `sample`. */
+/** Seed data for admin. Run: npm run seed -- admin. Replaces only rows flagged `sample`. */
 const Campaign = require('./models/Campaign');
 const Contribution = require('./models/Contribution');
 

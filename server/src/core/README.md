@@ -1,12 +1,12 @@
-# Server core (Base-2)
+# Server core
 
-Frozen after `v0.1-base`. Changes go through a `core-change` issue.
+Shared by every module: a change here must keep all module tests green (`CLAUDE.md` §2).
 
 | File | Purpose |
 |------|---------|
 | `config.js` | Reads the repo-root `.env` once. Modules import settings from here. |
 | `app.js` | `createApp()`: helmet, CORS (credentials), JSON, cookies, rate limit, `/uploads`, `/api/health`, module loader, 404 + error handler. No DB or `listen()`, so tests can use it. |
-| `loader.js` | Globs `modules/*/index.js`, checks `slug === folder` and a `router`, mounts at `/api/<slug>`. Bad manifests are skipped with a warning (`app.locals.loaderWarnings`). `app.locals.modules` is the slug → manifest registry, used by A2 (search/summary) and A3 (moderation hooks) via `providersOf()`. |
+| `loader.js` | Globs `modules/*/index.js`, checks `slug === folder` and a `router`, mounts at `/api/<slug>`. Bad manifests are skipped with a warning (`app.locals.loaderWarnings`). `app.locals.modules` is the slug → manifest registry, used by `dashboard` (search/summary) and `admin` (moderation hooks) via `providersOf()`. |
 | `errors.js` | `HttpError(status, message, details)`, `notFound`, `errorHandler`. Every error is `{ status, message, error, details? }` (matches `client/src/core/api/http.js`). |
 | `db.js` | `connectDb()`, `disconnectDb()`, `dbState()`. |
 | `seed.js` | `npm run seed -- <slug>` or `-- all`. Runs `modules/<slug>/seed.js` (an exported async function). |
@@ -25,9 +25,9 @@ npm run seed --workspace server -- all
 `PORT` (5000), `MONGODB_URI`, `CLIENT_URL` (CORS origin, default `http://localhost:5173`), `JWT_SECRET`, `JWT_EXPIRES_IN`,
 `ALLOWED_EMAIL_DOMAINS` (comma list), `UPLOAD_DIR`, `MAX_UPLOAD_MB`, `RATE_LIMIT_WINDOW_MS`, `RATE_LIMIT_MAX`,
 `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`, `VITE_DEV_FAKE_AUTH`, `VITE_DEV_FAKE_ROLE`.
-Base-3 should list all of these in `.env.example`.
+All of these are listed in the root `.env.example`.
 
-## Contract stubs shipped in the base
+## Contracts (stubs shipped in the base, now implemented by their modules)
 
 | Contract | File | Stub behaviour |
 |----------|------|----------------|
@@ -40,5 +40,5 @@ Base-3 should list all of these in `.env.example`.
 
 ## Writing a module manifest
 
-`modules/<slug>/index.js` exports `{ slug, router, searchProvider?, summaryProvider?, moderationHooks? }` (see `docs/CONTRACTS.md` §1).
+`modules/<slug>/index.js` exports `{ slug, router, ...optional registry members }` (see `docs/CONTRACTS.md` §1 and §3).
 Prefix every collection with the slug (`rideshare_rides`). Put seed data in `modules/<slug>/seed.js`.
