@@ -1,12 +1,10 @@
-# C3 — Campus Map & Guide + Bill Splitting
+# Campus Map & Guide + Bill Splitting (`campus`)
 
-> Owned by the `module/campus` branch. This file is edited only on that branch.
+> Module notes: scope, checklists, known issues and session log. Work happens on `module/campus` branches (`CONTRIBUTING.md`).
 > Claude sessions: read this first, and append to the **Session log** before ending.
 
 | | |
 |-|-|
-| Owner | Ali |
-| Cross-tester | Musa |
 | Branch | `module/campus` |
 | Folders | `client/src/modules/campus/`, `server/src/modules/campus/`, `docs/modules/campus/` |
 | Requirements | FR-8, FR-14 |
@@ -15,14 +13,14 @@
 | API prefix | `/api/campus/*` |
 | Collections | `campus_locations`, `campus_guides`, `campus_bills` |
 | Contracts provided | `GET /api/campus/locations` contract, `searchProvider` (locations, guide), `summaryProvider`, `moderationHooks`, `deleteUserData` |
-| Contracts consumed | Session (A1), user lookup (A1), `notify()` (A2), ReportButton (A3) |
+| Contracts consumed | Session (auth), user lookup (auth), `notify()` (dashboard), ReportButton (admin) |
 
-Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTRACTS.md`.
+Roadmap: `docs/PROJECT_PLAN.md` §3. Contracts: `docs/CONTRACTS.md`.
 
 ## Current state
 
-**Phase:** Phases 1, 2 and 3 are built and self-QA'd with mocked models (no database needed for the tests).
-**Next step:** run the checklist against a real MongoDB (seed, map in a real browser at 1440 / 768 / 375 px), then cross-test by Musa once merged into `main`.
+**Phase:** Phases 1, 2 and 3 are built and covered by tests with mocked models.  
+**Next step:** Stage 1 of `docs/PROJECT_PLAN.md`: run it against a real MongoDB (`npm run seed -- campus`), check it in a browser at 1440 / 768 / 375 px, tick any unticked QA bullets below, and add a QA log row. Then review the known issues.
 
 ## Phase 1 — Core
 
@@ -32,7 +30,7 @@ Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTR
 - [x] Freshie Guide: static articles page
 - [x] Bill Splitting: create bill (title, total), add participants via lookup contract
 
-**QA gate (plus the standard checklist in PROJECT_PLAN §5.1)**
+**QA gate (plus the QA checklist in PROJECT_PLAN §5)**
 
 - [x] Tile failure shows fallback list (a notice appears and the list of places keeps working)
 - [x] Guest can open /map and /guide without login (public routes, API tested with no session)
@@ -46,7 +44,7 @@ Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTR
 - [x] `GET /api/campus/locations` (read-only contract)
 - [x] Directions deep-link per location (OpenStreetMap link on each place)
 
-**QA gate (plus the standard checklist in PROJECT_PLAN §5.1)**
+**QA gate (plus the QA checklist in PROJECT_PLAN §5)**
 
 - [x] Splits sum exactly to the bill (rounding tested)
 - [x] Only participants see a bill; only creator edits
@@ -58,7 +56,7 @@ Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTR
 - [x] Linked from trips by path (`/bills/:id`); `notify()` on creation, payment, deadline
 - [x] `searchProvider`, `summaryProvider`, mobile polish, tests (ReportButton is not used: bills are private, so there is nothing for others to report)
 
-**QA gate (plus the standard checklist in PROJECT_PLAN §5.1)**
+**QA gate (plus the QA checklist in PROJECT_PLAN §5)**
 
 - [x] Money math unit tests pass (equal, item, custom, rounding)
 - [x] Bill notifications reach every participant (creation notifies everyone else on the bill; a recorded payment notifies the other side; reminders go to everyone who still owes)
@@ -90,7 +88,7 @@ Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTR
 - The participant list comes from the browser (people picked through the user-lookup contract). The server cannot check those ids without importing the auth module, so it trusts the ids but never the names or flags of the creator, and the lookup contract never exposes e-mail or phone.
 - Deadline reminders need something to call `POST /api/campus/bills/reminders/run` once a day (cron / Task Scheduler).
 - Map coordinates are approximate sample points, labelled as sample data in the UI.
-- `core/router/routes.test.jsx` renders the real `/map` page for a guest, which now tries a real request in jsdom and logs a harmless `AggregateError`. The test still passes. Fixing the noise is a `core-change`.
+- `core/router/routes.test.jsx` renders the real `/map` page for a guest, which now tries a real request in jsdom and logs a harmless `AggregateError`. The test still passes. Fixing the noise is a `core change`.
 
 ## QA log
 

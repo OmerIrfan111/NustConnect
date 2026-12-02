@@ -1,12 +1,10 @@
-# A3 — Admin, Moderation & Donations
+# Admin, Moderation & Donations (`admin`)
 
-> Owned by the `module/admin` branch. This file is edited only on that branch.
+> Module notes: scope, checklists, known issues and session log. Work happens on `module/admin` branches (`CONTRIBUTING.md`).
 > Claude sessions: read this first, and append to the **Session log** before ending.
 
 | | |
 |-|-|
-| Owner | Omer |
-| Cross-tester | Ali |
 | Branch | `module/admin` |
 | Folders | `client/src/modules/admin/`, `server/src/modules/admin/`, `docs/modules/admin/` |
 | Requirements | FR-16, FR-17, FR-13 (O4) |
@@ -15,14 +13,14 @@
 | API prefix | `/api/admin/*` |
 | Collections | `admin_reports`, `admin_audit`, `admin_categories`, `admin_campaigns`, `admin_contributions` |
 | Contracts provided | `POST /api/admin/reports` (behind core ReportButton), admin layout rendering every module's `adminRoutes` |
-| Contracts consumed | `moderationHooks` from every content module; user lookup + warn/suspend (A1); `summaryProvider`s for analytics |
+| Contracts consumed | `moderationHooks` from every content module; user lookup + warn/suspend (auth); `summaryProvider`s for analytics |
 
-Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTRACTS.md`.
+Roadmap: `docs/PROJECT_PLAN.md` §3. Contracts: `docs/CONTRACTS.md`.
 
 ## Current state
 
-**Phase:** 1 (Core) built, awaiting live-DB QA and a visual check at 1440/768/375. Branch cut from local `base/server` + `origin/base/client` (no `v0.1-base` tag yet); re-merge `main` once it exists.  
-**Phases 1, 2 and 3 are built.** **Next step:** QA-1/2/3 against a real MongoDB with the real content modules merged (their hide/restore hooks, summary providers and the support module's complaint screen), then the cross-test by Ali.
+**Phase:** Phases 1, 2 and 3 are built and covered by tests with mocked models.  
+**Next step:** Stage 1 of `docs/PROJECT_PLAN.md`: run it against a real MongoDB (`npm run seed -- admin`), check it in a browser at 1440 / 768 / 375 px, tick any unticked QA bullets below, and add a QA log row. Then review the known issues.
 
 ## Phase 1 — Core
 
@@ -33,7 +31,7 @@ Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTR
 - [x] User management list (read-only, lookup contract)
 - [x] Donations: campaign model, admin create/edit, student list + detail with progress bar
 
-**QA gate (plus the standard checklist in PROJECT_PLAN §5.1)**
+**QA gate (plus the QA checklist in PROJECT_PLAN §5)**
 
 - [x] Non-admin on /admin/* is redirected/403 (UI and API)
 - [x] Report from any ReportButton shows in queue
@@ -47,7 +45,7 @@ Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTR
 - [x] Category management (modules fall back to defaults if empty)
 - [x] Donation contribution records (pledges, no gateway) + campaign updates feed
 
-**QA gate (plus the standard checklist in PROJECT_PLAN §5.1)**
+**QA gate (plus the QA checklist in PROJECT_PLAN §5)**
 
 - [x] Hide removes content for students, not moderators; restore reverses
 - [x] Audit entry with actor + time for each action
@@ -61,7 +59,7 @@ Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTR
 - [x] Complaint management reachable via support module's `adminRoutes`
 - [x] Pagination, search, filters on queue and users; tests
 
-**QA gate (plus the standard checklist in PROJECT_PLAN §5.1)**
+**QA gate (plus the QA checklist in PROJECT_PLAN §5)**
 
 - [x] Moderator vs admin permission matrix verified
 - [ ] Analytics shows data from all modules on main
@@ -112,7 +110,7 @@ Reports also carry `action (none|hidden|restored), note, handledBy, handledAt`. 
 ### Analytics and privacy (Phase 3)
 
 - **Analytics** call each module's `summaryProvider(null, { scope: 'all' })`: no user, so a module answers with its platform-wide figure (for example all active rides). Only `stat.label` and `stat.value` are kept; `recent` (which may describe individual activity) is always dropped. Failing, slow (1.5 s) or missing providers are skipped and listed. Modules that return a per-user figure for `null` simply contribute nothing useful: please return the global count.
-- **Complaint management** is not implemented here. The support module (C2) adds it through its own `adminRoutes` (for example `{ label: 'Complaints', path: '/admin/complaints', roles: ['admin','moderator'] }`) and the admin tab bar shows it automatically.
+- **Complaint management** is not implemented here. The `support` module adds it through its own `adminRoutes` (for example `{ label: 'Complaints', path: '/admin/complaints', roles: ['admin','moderator'] }`) and the admin tab bar shows it automatically.
 - **Help box:** no admin endpoint or screen reads help-box content or authors. A report about help-box content carries only `targetType` and `targetId`.
 - **Reporter identity** (`reporterId`) is kept only for de-duplication and is stripped from every response, so moderators cannot see who reported.
 - **Permission matrix** (tested for every route, for student, alumni, moderator, admin and anonymous): moderators read the queue, hide / restore / dismiss and warn. Admins additionally suspend / unsuspend, write categories and campaigns, record pledges and updates, and read the audit log and analytics.

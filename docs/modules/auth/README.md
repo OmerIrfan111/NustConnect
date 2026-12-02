@@ -1,12 +1,10 @@
-# A1 — Auth & Profiles
+# Auth & Profiles (`auth`)
 
-> Owned by the `module/auth` branch. This file is edited only on that branch.
+> Module notes: scope, checklists, known issues and session log. Work happens on `module/auth` branches (`CONTRIBUTING.md`).
 > Claude sessions: read this first, and append to the **Session log** before ending.
 
 | | |
 |-|-|
-| Owner | Omer |
-| Cross-tester | Ali |
 | Branch | `module/auth` |
 | Folders | `client/src/modules/auth/`, `server/src/modules/auth/`, `docs/modules/auth/` |
 | Requirements | FR-1, FR-2 (O2 Verify, NFR Security) |
@@ -14,15 +12,15 @@
 | Client routes | /login /register /verify /forgot-password /profile /settings |
 | API prefix | `/api/auth/*` |
 | Collections | `auth_users`, `auth_tokens` |
-| Contracts provided | Session/roles (`session.js`, `useAuth.js`), user lookup `GET /api/auth/users/lookup`, warn/suspend for A3 |
-| Contracts consumed | `notify()` (A2) optional |
+| Contracts provided | Session/roles (`session.js`, `useAuth.js`), user lookup `GET /api/auth/users/lookup`, warn/suspend for admin |
+| Contracts consumed | `notify()` (dashboard) optional |
 
-Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTRACTS.md`.
+Roadmap: `docs/PROJECT_PLAN.md` §3. Contracts: `docs/CONTRACTS.md`.
 
 ## Current state
 
-**Phase:** 1 (Core) built, awaiting live-DB QA. Branch was cut from local `base/server` + `origin/base/client` because `v0.1-base` is not tagged yet; re-merge `main` once it is.  
-**Phases 1, 2 and 3 are built.** **Next step:** run QA-1, QA-2 and QA-3 against a real MongoDB (with SMTP or the dev console mailer), run the SRS security checklist, and set up lint once the tooling branch lands.
+**Phase:** Phases 1, 2 and 3 are built and covered by tests with mocked models.  
+**Next step:** Stage 1 of `docs/PROJECT_PLAN.md`: run it against a real MongoDB (`npm run seed -- auth`), check it in a browser at 1440 / 768 / 375 px, tick any unticked QA bullets below, and add a QA log row. Then review the known issues.
 
 ## Phase 1 — Core
 
@@ -33,7 +31,7 @@ Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTR
 - [x] Replace base stubs in server `session.js` and client `useAuth.js` (same exported names)
 - [x] NUST email domain rule via `ALLOWED_EMAIL_DOMAINS`
 
-**QA gate (plus the standard checklist in PROJECT_PLAN §5.1)**
+**QA gate (plus the QA checklist in PROJECT_PLAN §5)**
 
 - [x] Register → login → refresh keeps session; wrong password / duplicate email show clear errors
 - [x] Non-NUST email rejected server-side, not only in UI (API test)
@@ -48,7 +46,7 @@ Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTR
 - [x] `verified` flag exposed by `useAuth`
 - [x] `GET /api/auth/users/lookup?q=`
 
-**QA gate (plus the standard checklist in PROJECT_PLAN §5.1)**
+**QA gate (plus the QA checklist in PROJECT_PLAN §5)**
 
 - [x] Unverified account cannot reach protected pages; verified one can
 - [x] Reset token expires and cannot be reused
@@ -63,7 +61,7 @@ Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTR
 - [x] Rate limiting, CSRF, account lockout, input validation
 - [x] Unit + API tests for auth flows
 
-**QA gate (plus the standard checklist in PROJECT_PLAN §5.1)**
+**QA gate (plus the QA checklist in PROJECT_PLAN §5)**
 
 - [x] Role matrix test: each role vs each protected route
 - [x] Password never in logs or responses; cookies httpOnly + sameSite
@@ -108,9 +106,9 @@ Email: `mailer.js` uses SMTP when `SMTP_HOST` is set (Ethereal works). Without i
 - **Roles:** `requireRole(...roles)` lets admins through always. Registration can never grant a role or verification. Alumni status needs a manual admin approval.
 - **Module contract `deleteUserData(userId)`:** any module that stores personal data may export it on its server manifest. Auth calls it through the registry (never by import) during "delete my data" and reports any module that failed.
 - **Contract for the dashboard digest:** the manifest exports `contactForNotifications(userIds) -> [{ id, name, email }]` (`contacts.js`), in-process only through the loader registry. It returns verified, not-suspended users who have not turned off email notifications. No HTTP route exposes addresses.
-- New environment variables for `.env.example` (Base-3): `AUTH_RATE_LIMIT_MAX`, `AUTH_RATE_LIMIT_WINDOW_MS`, `AUTH_LOCKOUT_ATTEMPTS`, `AUTH_LOCKOUT_MINUTES`.
+- New environment variables for `.env.example` : `AUTH_RATE_LIMIT_MAX`, `AUTH_RATE_LIMIT_WINDOW_MS`, `AUTH_LOCKOUT_ATTEMPTS`, `AUTH_LOCKOUT_MINUTES`.
 
-Contract for admin (A3): the manifest exports `userModeration = { warn, suspend, unsuspend }` (`userModeration.js`), each `(userId, note) => true | false`. `warn` appends to the user's `warnings`; `suspend` sets `suspended` so the account is signed out on its next request and cannot log in; `unsuspend` reverses it. Admin reads it from the loader registry, it never imports this module.
+Contract for the `admin` module: the manifest exports `userModeration = { warn, suspend, unsuspend }` (`userModeration.js`), each `(userId, note) => true | false`. `warn` appends to the user's `warnings`; `suspend` sets `suspended` so the account is signed out on its next request and cannot log in; `unsuspend` reverses it. Admin reads it from the loader registry, it never imports this module.
 
 Sessions: `requireAuth` rejects unverified accounts with 403 `details.code = 'unverified'`; `requireSession` (used by `/me` and resend) lets them through. On the client, only verified accounts count as signed in (`useAuth().pendingUser` holds the unverified one).
 
@@ -118,10 +116,10 @@ Sessions: `requireAuth` rejects unverified accounts with 403 `details.code = 'un
 
 - Reset link opens `/forgot-password?token=...` (that route is reserved for this module) rather than a separate `/reset-password` page.
 - Lockout answers 429 "try again in N minutes" only for accounts that exist, so a determined attacker can tell a locked account exists. Accepted trade-off for a usable message; the per-IP limiter slows probing.
-- Lint is not part of the module checks yet (tooling branch). SRS NFR security checklist still to be walked through on a real deployment (HTTPS is a deployment setting; cookies become `Secure` automatically when `NODE_ENV=production`).
+- ~~Lint is not part of the module checks yet.~~ Resolved: lint runs in `npm run check` and CI. SRS NFR security checklist still to be walked through on a real deployment (HTTPS is a deployment setting; cookies become `Secure` automatically when `NODE_ENV=production`).
 - Avatars are stored on local disk; swap behind one helper if Cloudinary is adopted.
 - `passwordChangedAt` is compared at 1-second resolution against the token issue time.
-- Core test `client/src/core/router/routes.test.jsx` ("guest is redirected from …", 34 cases) asserts the *placeholder's* heading "Login", so it fails now that the real Login page ("Welcome Back") exists. The redirect itself works. Needs a `core-change` to assert on the pathname only.
+- ~~Core test `client/src/core/router/routes.test.jsx` ("guest is redirected from …", 34 cases) asserts the *placeholder's* heading "Login", so it fails now that the real Login page ("Welcome Back") exists. The redirect itself works. Needs a `core change` to assert on the pathname only.~~ Resolved by PR #7 (tests now assert the pathname).
 - API tests use a mocked User model. Not yet run against a real MongoDB.
 
 ## QA log

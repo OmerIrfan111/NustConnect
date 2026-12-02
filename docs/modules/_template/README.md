@@ -1,13 +1,11 @@
-# <ID> — <Module name>
+# <Module name> (`<slug>`)
 
-> Owned by the `module/<slug>` branch. This file is edited only on that branch.
+> Module notes: scope, checklists, known issues and session log. Work happens on `module/<slug>` branches (`CONTRIBUTING.md`).
 > Claude sessions: read this first, and append to the **Session log** before ending.
 > Copy this template to `docs/modules/<slug>/README.md` and fill in the `<...>` parts.
 
 | | |
 |-|-|
-| Owner | <name> |
-| Cross-tester | <name> (Omer tests Musa, Musa tests Ali, Ali tests Omer) |
 | Branch | `module/<slug>` |
 | Folders | `client/src/modules/<slug>/`, `server/src/modules/<slug>/`, `docs/modules/<slug>/` |
 | Requirements | <FR-x, NFRs> |
@@ -18,7 +16,7 @@
 | Contracts provided | <searchProvider, summaryProvider, moderationHooks, notify use, ...> |
 | Contracts consumed | <what you call, through the registry or by route path> |
 
-Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTRACTS.md`. Registry contracts: `CLAUDE.md` section 7.
+Roadmap: `docs/PROJECT_PLAN.md` §3. Contracts: `docs/CONTRACTS.md`.
 
 ## Current state
 
@@ -31,7 +29,7 @@ Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTR
 
 - [ ] <copy from PROJECT_PLAN.md>
 
-**QA gate (plus the standard checklist in PROJECT_PLAN section 5.1)**
+**QA gate (plus the QA checklist in PROJECT_PLAN §5)**
 
 - [ ] <copy the QA-1 bullets>
 
