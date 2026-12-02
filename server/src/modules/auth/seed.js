@@ -15,9 +15,29 @@ const User = require('./models/User');
 const DEV_PASSWORD = 'Demo12345';
 
 const DEMO_USERS = [
-  { name: 'Demo Student', email: 'demo.student@students.nust.edu.pk', role: 'student', department: 'SEECS', batch: '2023' },
-  { name: 'Demo Alumni', email: 'demo.alumni@students.nust.edu.pk', role: 'alumni', department: 'SMME', batch: '2019', alumniStatus: 'approved', alumniGradYear: '2023' },
-  { name: 'Demo Moderator', email: 'demo.moderator@nust.edu.pk', role: 'moderator', department: 'Student Affairs', batch: 'Staff' },
+  {
+    name: 'Demo Student',
+    email: 'demo.student@students.nust.edu.pk',
+    role: 'student',
+    department: 'SEECS',
+    batch: '2023',
+  },
+  {
+    name: 'Demo Alumni',
+    email: 'demo.alumni@students.nust.edu.pk',
+    role: 'alumni',
+    department: 'SMME',
+    batch: '2019',
+    alumniStatus: 'approved',
+    alumniGradYear: '2023',
+  },
+  {
+    name: 'Demo Moderator',
+    email: 'demo.moderator@nust.edu.pk',
+    role: 'moderator',
+    department: 'Student Affairs',
+    batch: 'Staff',
+  },
   { name: 'Demo Admin', email: 'demo.admin@nust.edu.pk', role: 'admin', department: 'IT', batch: 'Staff' },
 ];
 

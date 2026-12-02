@@ -10,6 +10,7 @@
     "dev": "node --watch src/core/index.js",
     "start": "node src/core/index.js",
     "seed": "node src/core/seed.js",
+    "smoke": "node scripts/smoke.js",
     "test": "jest"
   },
   "jest": {
