@@ -1,12 +1,10 @@
-# B3 — Review Hub & Opportunities
+# Review Hub & Opportunities (`reviews`)
 
-> Owned by the `module/reviews` branch. This file is edited only on that branch.
+> Module notes: scope, checklists, known issues and session log. Work happens on `module/reviews` branches (`CONTRIBUTING.md`).
 > Claude sessions: read this first, and append to the **Session log** before ending.
 
 | | |
 |-|-|
-| Owner | Musa |
-| Cross-tester | Omer |
 | Branch | `module/reviews` |
 | Folders | `client/src/modules/reviews/`, `server/src/modules/reviews/`, `docs/modules/reviews/` |
 | Requirements | FR-4, FR-5 |
@@ -15,14 +13,14 @@
 | API prefix | `/api/reviews/*` |
 | Collections | `reviews_entities`, `reviews_reviews`, `reviews_opportunities`, `reviews_mentorship` |
 | Contracts provided | `searchProvider`, `summaryProvider` (Saved Reviews, Recommended opportunities), `moderationHooks` |
-| Contracts consumed | Session (A1, roles incl. alumni), `notify()` (A2), ReportButton (A3) |
+| Contracts consumed | Session (auth, roles incl. alumni), `notify()` (dashboard), ReportButton (admin) |
 
-Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTRACTS.md`.
+Roadmap: `docs/PROJECT_PLAN.md` §3. Contracts: `docs/CONTRACTS.md`.
 
 ## Current state
 
-**Phase:** not started (waiting for `v0.1-base`)  
-**Next step:** after the base is tagged, create `module/reviews` from `v0.1-base` and start Phase 1.
+**Phase:** not started (base stub only).  
+**Next step:** Stage 4 of `docs/PROJECT_PLAN.md`: branch `module/reviews` from `main` and build Phase 1.
 
 ## Phase 1 — Core
 
@@ -32,7 +30,7 @@ Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTR
 - [ ] Entity + Review models, list/search API, seeded sample data
 - [ ] Write a Review form → Review Confirmation
 
-**QA gate (plus the standard checklist in PROJECT_PLAN §5.1)**
+**QA gate (plus the QA checklist in PROJECT_PLAN §5)**
 
 - [ ] Journey 3b: Dashboard → Review Hub → Write Review → Confirmation
 - [ ] Tabs and filters combine; stars handle 0–5 and halves
@@ -45,7 +43,7 @@ Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTR
 - [ ] One review per user per entity; edit/delete own; helpful votes
 - [ ] Opportunities board: list, post, filter (internship / job / referral), deadlines
 
-**QA gate (plus the standard checklist in PROJECT_PLAN §5.1)**
+**QA gate (plus the QA checklist in PROJECT_PLAN §5)**
 
 - [ ] Second review by same user blocked / edit-only
 - [ ] Average recalculates after add/edit/delete
@@ -59,7 +57,7 @@ Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTR
 - [ ] `searchProvider`, `summaryProvider`, `notify()`, ReportButton, moderation hooks
 - [ ] Anonymous-style display (name hidden, Verified Student badge); tests
 
-**QA gate (plus the standard checklist in PROJECT_PLAN §5.1)**
+**QA gate (plus the QA checklist in PROJECT_PLAN §5)**
 
 - [ ] Reviewer identity not exposed in API to other students
 - [ ] Dashboard recommended-opportunities widget shows real data

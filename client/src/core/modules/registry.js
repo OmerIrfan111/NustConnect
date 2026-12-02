@@ -9,7 +9,7 @@
  *   nav: [{ label, path, icon, group: 'main' | 'more', order, roles? }],
  *   routes: [{ path, component, title?, roles? }],          // signed-in only, rendered in AppShell
  *   publicRoutes: [{ path, component, title?, layout? }],   // guests allowed; layout: 'adaptive' (default) | 'bare'
- *   adminRoutes: [{ label, path, component, roles? }],      // rendered inside the admin layout (A3)
+ *   adminRoutes: [{ label, path, component, roles? }],      // rendered inside the admin module's layout
  *   slots: { topbarSearch?, topbarNotifications?, adminLayout? },
  * }
  */

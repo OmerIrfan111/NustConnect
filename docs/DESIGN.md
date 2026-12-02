@@ -87,21 +87,20 @@ Tints used in the prototype: `teal-light #D9F5F1`, `navy-light #E3EAF3`, `amber-
 
 ## 8. Screen inventory
 
-| Screen | Source | File | Build owner |
+| Screen | Source | File | Module |
 |--------|--------|------|-------------|
-| Landing (low-fi) | WF-01 | `design/wireframes/WF-01.png` | Base-1 |
-| Landing (hi-fi) | UI-01 | `design/hifi/UI-01.png` | Base-1 |
-| Student Dashboard | WF-02 + prototype | `design/wireframes/WF-02.png` | A2 |
-| Find a Ride | WF-03 + prototype | `design/wireframes/WF-03.png` | B1 |
-| Student Marketplace | WF-04 + prototype | `design/wireframes/WF-04.png` | B2 |
-| Campus Review Hub | WF-05 + prototype | `design/wireframes/WF-05.png` | B3 |
-| Login | UI-06 | `design/hifi/UI-06.png` | A1 |
-| Registration | UI-07 | `design/hifi/UI-07.png` | A1 |
-| Ride Details, Ride Confirmation | prototype only (`ride`, `rideok`) | `design/prototype/index.html` | B1 |
-| Product Details | prototype only (`product`) | `design/prototype/index.html` | B2 |
-| Write Review, Review Confirmation | prototype only (`write`, `reviewok`) | `design/prototype/index.html` | B3 |
-| Design system board | — | `design/design-system.png` | Base-3 (UI kit) |
-
+| Landing (low-fi) | WF-01 | `design/wireframes/WF-01.png` | core (client) |
+| Landing (hi-fi) | UI-01 | `design/hifi/UI-01.png` | core (client) |
+| Student Dashboard | WF-02 + prototype | `design/wireframes/WF-02.png` | `dashboard` |
+| Find a Ride | WF-03 + prototype | `design/wireframes/WF-03.png` | `rideshare` |
+| Student Marketplace | WF-04 + prototype | `design/wireframes/WF-04.png` | `marketplace` |
+| Campus Review Hub | WF-05 + prototype | `design/wireframes/WF-05.png` | `reviews` |
+| Login | UI-06 | `design/hifi/UI-06.png` | `auth` |
+| Registration | UI-07 | `design/hifi/UI-07.png` | `auth` |
+| Ride Details, Ride Confirmation | prototype only (`ride`, `rideok`) | `design/prototype/index.html` | `rideshare` |
+| Product Details | prototype only (`product`) | `design/prototype/index.html` | `marketplace` |
+| Write Review, Review Confirmation | prototype only (`write`, `reviewok`) | `design/prototype/index.html` | `reviews` |
+| Design system board | — | `design/design-system.png` | core (UI kit) |
 Screens **not designed** (profile, settings, admin, lost & found, complaints, help box, FAQ, map, bills, trips, skillswap,
 opportunities page, donations) must reuse the shell, tokens and components above. Use the Marketplace list → detail → form
 pattern as the default layout.

@@ -1,12 +1,10 @@
-# C2 — Complaint Tracker, Help Box & FAQ Wiki
+# Complaint Tracker, Help Box & FAQ Wiki (`support`)
 
-> Owned by the `module/support` branch. This file is edited only on that branch.
+> Module notes: scope, checklists, known issues and session log. Work happens on `module/support` branches (`CONTRIBUTING.md`).
 > Claude sessions: read this first, and append to the **Session log** before ending.
 
 | | |
 |-|-|
-| Owner | Ali |
-| Cross-tester | Musa |
 | Branch | `module/support` |
 | Folders | `client/src/modules/support/`, `server/src/modules/support/`, `docs/modules/support/` |
 | Requirements | FR-6, FR-12 (O4 Privacy) |
@@ -15,14 +13,14 @@
 | API prefix | `/api/support/*` |
 | Collections | `support_complaints`, `support_complaint_history`, `support_helpbox`, `support_faq` |
 | Contracts provided | `searchProvider` (FAQ only), `summaryProvider` (resolution stats), `moderationHooks`, staff complaint screen via `adminRoutes` |
-| Contracts consumed | Session (A1, roles), `notify()` (A2), ReportButton (A3) |
+| Contracts consumed | Session (auth, roles), `notify()` (dashboard), ReportButton (admin) |
 
-Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTRACTS.md`.
+Roadmap: `docs/PROJECT_PLAN.md` §3. Contracts: `docs/CONTRACTS.md`.
 
 ## Current state
 
-**Phase:** Phases 1, 2, and 3 built (complaints workflow + history, zero-identity anonymous Help Box + in-memory rate limiter, public FAQ/wiki, admin queue, tests).  
-**Next step:** Merge with `main` and cross-test with Musa; verify against live MongoDB.
+**Phase:** Phases 1, 2 and 3 are built and covered by tests with mocked models.  
+**Next step:** Stage 1 of `docs/PROJECT_PLAN.md`: run it against a real MongoDB (`npm run seed -- support`), check it in a browser at 1440 / 768 / 375 px, tick any unticked QA bullets below, and add a QA log row. Then review the known issues.
 
 ## Phase 1 — Core
 
@@ -32,7 +30,7 @@ Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTR
 - [x] Help Box: anonymous form – **no user id stored**
 - [x] FAQ/wiki: categorised browse + search (public)
 
-**QA gate (plus the standard checklist in PROJECT_PLAN §5.1)**
+**QA gate (plus the QA checklist in PROJECT_PLAN §5)**
 
 - [x] Complaint appears in owner's tracker as Submitted
 - [x] DB check: help-box docs contain no user reference
@@ -46,7 +44,7 @@ Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTR
 - [x] Staff complaint management via `adminRoutes` (`/admin/support`, role-gated)
 - [x] Moderators answer help-box questions and publish as FAQ; FAQ editor
 
-**QA gate (plus the standard checklist in PROJECT_PLAN §5.1)**
+**QA gate (plus the QA checklist in PROJECT_PLAN §5)**
 
 - [x] Only owner + staff read a complaint; others 403
 - [x] Invalid status transitions rejected
@@ -60,7 +58,7 @@ Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTR
 - [x] Help-box rate limiting without storing identity (IP held in memory only as ephemeral HMAC key)
 - [x] `summaryProvider` (7d complaint progression % + per-user summary), `searchProvider` (FAQ only), ReportButton, tests
 
-**QA gate (plus the standard checklist in PROJECT_PLAN §5.1)**
+**QA gate (plus the QA checklist in PROJECT_PLAN §5)**
 
 - [x] Privacy test script: no endpoint joins help-box data with accounts
 - [x] Complaint notification deep link opens the right complaint

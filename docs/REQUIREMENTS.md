@@ -88,7 +88,7 @@ A responsive web application with **13 modules**: RideShare, Unified Review Hub,
 Anonymous Help Box & FAQ Wiki, FYP/ESE Hardware Exchange, Interactive Map & Guide, Trip & Meetup Organizer,
 Lost & Found with OCR, General Marketplace, SkillSwap & Team Finder, Facility Complaint Tracker, Donation Tracker,
 and Sharing & Bill-Splitting. Common services: authentication, search, notifications, profiles, moderation, admin dashboard.
-(These 13 are packed into 9 build modules. See `PROJECT_PLAN.md` §4.)
+(These 13 are packed into 9 code modules; see the module table in `PROJECT_PLAN.md` §1.)
 
 **Glossary:** FYP/ESE = Final Year Project / Embedded Systems Engineering (hardware). Freshie = first-year student.
 OCR = optical character recognition. RBAC = role-based access control.
@@ -108,26 +108,25 @@ University rules on FYP sales, IDs and data apply. Moderators are available.
 
 ## 3. Functional requirements
 
-| ID | Requirement | Build module |
+| ID | Requirement | Module |
 |----|-------------|--------------|
-| FR-1 | **Authentication:** register/login with a verified NUST email. Password reset by email. Alumni use an approved verification process. | A1 |
-| FR-2 | **Profiles:** edit profile, set privacy and contact preferences. | A1 |
-| FR-3 | **RideShare:** post rides (route, time, seats, cost share), search/filter, request a seat, see pickup points. | B1 |
-| FR-4 | **Review Hub:** rate and review teachers, cafes, hostels, messes, schools. Search, filter, compare. | B3 |
-| FR-5 | **Opportunities:** post/browse internships, jobs, referrals. Alumni profiles. Mentorship requests. | B3 |
-| FR-6 | **Help Box & FAQ:** submit anonymous questions. Browse/search a categorised FAQ/wiki edited by moderators. | C2 |
-| FR-7 | **Marketplaces:** list, edit, search, mark as sold in the General Marketplace and FYP/ESE Hardware Exchange (images, price, condition, contact). | B2 |
-| FR-8 | **Map & Guide:** interactive campus map with searchable locations, plus a freshie guide. | C3 |
-| FR-9 | **Trip & Meetup Organizer:** create events, invite, manage attendance, link to RideShare and bill splitting. | B1 |
-| FR-10 | **Lost & Found:** post lost/found items with photos. OCR extracts text to suggest matches and notify owners (privacy-compliant). | C1 |
-| FR-11 | **SkillSwap & Team Finder:** post skill requests/offers, find teammates, list student services. | B2 |
-| FR-12 | **Complaint Tracker:** submit with category, description, photo, location. Track status (submitted, under review, assigned, in progress, resolved, reopened). | C2 |
-| FR-13 | **Donations:** admins create campaigns with targets. Show progress, updates, contribution records. | A3 |
-| FR-14 | **Bill Splitting:** create a bill, add participants, enter items or a total, choose a split method, record payments, show balances. | C3 |
-| FR-15 | **Search & Notifications:** global search with filters. In-app and email alerts (messages, bills, deadlines, complaint status, events). | A2 |
-| FR-16 | **Moderation:** users report content. Moderators review, hide or remove content, and warn or suspend users. | A3 |
-| FR-17 | **Admin Dashboard:** manage users, categories, reports, listings, campaigns, complaints. Usage analytics. | A3 |
-
+| FR-1 | **Authentication:** register/login with a verified NUST email. Password reset by email. Alumni use an approved verification process. | `auth` |
+| FR-2 | **Profiles:** edit profile, set privacy and contact preferences. | `auth` |
+| FR-3 | **RideShare:** post rides (route, time, seats, cost share), search/filter, request a seat, see pickup points. | `rideshare` |
+| FR-4 | **Review Hub:** rate and review teachers, cafes, hostels, messes, schools. Search, filter, compare. | `reviews` |
+| FR-5 | **Opportunities:** post/browse internships, jobs, referrals. Alumni profiles. Mentorship requests. | `reviews` |
+| FR-6 | **Help Box & FAQ:** submit anonymous questions. Browse/search a categorised FAQ/wiki edited by moderators. | `support` |
+| FR-7 | **Marketplaces:** list, edit, search, mark as sold in the General Marketplace and FYP/ESE Hardware Exchange (images, price, condition, contact). | `marketplace` |
+| FR-8 | **Map & Guide:** interactive campus map with searchable locations, plus a freshie guide. | `campus` |
+| FR-9 | **Trip & Meetup Organizer:** create events, invite, manage attendance, link to RideShare and bill splitting. | `rideshare` |
+| FR-10 | **Lost & Found:** post lost/found items with photos. OCR extracts text to suggest matches and notify owners (privacy-compliant). | `lostfound` |
+| FR-11 | **SkillSwap & Team Finder:** post skill requests/offers, find teammates, list student services. | `marketplace` |
+| FR-12 | **Complaint Tracker:** submit with category, description, photo, location. Track status (submitted, under review, assigned, in progress, resolved, reopened). | `support` |
+| FR-13 | **Donations:** admins create campaigns with targets. Show progress, updates, contribution records. | `admin` |
+| FR-14 | **Bill Splitting:** create a bill, add participants, enter items or a total, choose a split method, record payments, show balances. | `campus` |
+| FR-15 | **Search & Notifications:** global search with filters. In-app and email alerts (messages, bills, deadlines, complaint status, events). | `dashboard` |
+| FR-16 | **Moderation:** users report content. Moderators review, hide or remove content, and warn or suspend users. | `admin` |
+| FR-17 | **Admin Dashboard:** manage users, categories, reports, listings, campaigns, complaints. Usage analytics. | `admin` |
 ## 4. Non-functional requirements
 
 | Category | Requirement |

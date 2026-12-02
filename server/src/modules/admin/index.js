@@ -1,4 +1,4 @@
-/** admin (A3) server manifest. Mounted at /api/admin. See docs/modules/admin/README.md. */
+/** admin server manifest. Mounted at /api/admin. See docs/modules/admin/README.md. */
 const express = require('express');
 const { requireAuth, requireRole } = require('../auth/session');
 const reports = require('./controllers/reportController');

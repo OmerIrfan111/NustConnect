@@ -1,4 +1,4 @@
-/** marketplace (B2) server manifest: BASE STUB. Owner replaces this file; keep `slug` and `router`. See docs/CONTRACTS.md §1. */
+/** marketplace server manifest: BASE STUB. Replace this file when the module is built; keep `slug` and `router`. See docs/CONTRACTS.md §1. */
 const express = require('express');
 
 const router = express.Router();

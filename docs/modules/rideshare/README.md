@@ -1,12 +1,10 @@
-# B1 — RideShare & Trip / Meetup Organizer
+# RideShare & Trip / Meetup Organizer (`rideshare`)
 
-> Owned by the `module/rideshare` branch. This file is edited only on that branch.
+> Module notes: scope, checklists, known issues and session log. Work happens on `module/rideshare` branches (`CONTRIBUTING.md`).
 > Claude sessions: read this first, and append to the **Session log** before ending.
 
 | | |
 |-|-|
-| Owner | Musa |
-| Cross-tester | Omer |
 | Branch | `module/rideshare` |
 | Folders | `client/src/modules/rideshare/`, `server/src/modules/rideshare/`, `docs/modules/rideshare/` |
 | Requirements | FR-3, FR-9 |
@@ -15,14 +13,14 @@
 | API prefix | `/api/rideshare/*` |
 | Collections | `rideshare_rides`, `rideshare_requests`, `rideshare_trips` |
 | Contracts provided | `searchProvider`, `summaryProvider` (Active Rides, Upcoming Events), `moderationHooks` |
-| Contracts consumed | Session (A1), `notify()` (A2), campus locations (C3, free-text fallback), ReportButton (A3); links to `/bills/:id` by path |
+| Contracts consumed | Session (auth), `notify()` (dashboard), campus locations (campus, free-text fallback), ReportButton (admin); links to `/bills/:id` by path |
 
-Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTRACTS.md`.
+Roadmap: `docs/PROJECT_PLAN.md` §3. Contracts: `docs/CONTRACTS.md`.
 
 ## Current state
 
-**Phase:** not started (waiting for `v0.1-base`)  
-**Next step:** after the base is tagged, create `module/rideshare` from `v0.1-base` and start Phase 1.
+**Phase:** not started (base stub only).  
+**Next step:** Stage 2 of `docs/PROJECT_PLAN.md`: branch `module/rideshare` from `main` and build Phase 1.
 
 ## Phase 1 — Core
 
@@ -33,7 +31,7 @@ Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTR
 - [ ] Ride Details page; "Request seat" → Request Confirmation
 - [ ] Post a Ride form with validation
 
-**QA gate (plus the standard checklist in PROJECT_PLAN §5.1)**
+**QA gate (plus the QA checklist in PROJECT_PLAN §5)**
 
 - [ ] Journey 2: Dashboard → RideShare → Details → Confirmation
 - [ ] Search + filters narrow results; empty state on no match
@@ -48,7 +46,7 @@ Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTR
 - [ ] Auto-archive expired rides (TTL index or job)
 - [ ] Trips & Meetups basics: create event, invite, attendance list
 
-**QA gate (plus the standard checklist in PROJECT_PLAN §5.1)**
+**QA gate (plus the QA checklist in PROJECT_PLAN §5)**
 
 - [ ] Cannot request own / full ride; double request blocked
 - [ ] Expired rides never in search
@@ -63,7 +61,7 @@ Full spec: `docs/PROJECT_PLAN.md` (module section). Contract shapes: `docs/CONTR
 - [ ] `searchProvider`, `summaryProvider`, ReportButton on rides and events
 - [ ] Request lifecycle tests; mobile polish
 
-**QA gate (plus the standard checklist in PROJECT_PLAN §5.1)**
+**QA gate (plus the QA checklist in PROJECT_PLAN §5)**
 
 - [ ] Murree trip: trip → ride → bill links open correct pages
 - [ ] Bell notifications for each lifecycle event

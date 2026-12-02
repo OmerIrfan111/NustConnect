@@ -1,119 +1,105 @@
 # NUSTConnect: Module Contracts
 
-Contracts are the **only** allowed coupling between modules. Each one is defined once, stubbed in the base, and later
-replaced by its real owner **without changing the exported names or shapes**. Build against the stub. Never import
-another module's files.
+Contracts are the **only** coupling between modules. Modules never import each other's files (ESLint enforces this). They
+use the members below, or link to each other by route path. Changing a contract's shape is allowed, but update this file and
+every caller in the same commit, and keep all module tests green.
 
-> Changing a contract shape is a `core-change`: open an issue and agree on it with all three developers first.
+## 1. Module manifests (every module)
 
-## 1. Module manifest (every module)
-
-**Client:** `client/src/modules/<slug>/module.config.js`
+**Client:** `client/src/modules/<slug>/module.config.js` (default export), discovered by `client/src/core/modules/registry.js`.
 
 ```js
 export default {
-  slug: 'rideshare',
-  title: 'RideShare',
-  nav: [ { label: 'RideShare', path: '/rides', icon: 'car', group: 'main' | 'more', order: 20 } ],
-  routes: [ { path: '/rides', element: lazy(() => import('./pages/FindRide.jsx')), auth: true } ],
-  publicRoutes: [ /* routes guests can open, e.g. /map, /faq */ ],
-  adminRoutes: [ { label: 'Rides', path: '/admin/rides', element: … } ],   // rendered by A3's admin layout
-  slots: { /* optional named UI slots, e.g. topbar widgets (A2 only) */ },
+  slug: 'rideshare',                       // must equal the folder name
+  title: 'RideShare & Trips',
+  nav: [{ label: 'RideShare', path: '/rides', icon: Car, group: 'main', order: 20 }],
+  routes: [{ path: '/rides', component: lazy(() => import('./pages/FindRide.jsx')), title: 'Find a Ride' }],
+  publicRoutes: [],                        // guests allowed (e.g. /map, /faq)
+  adminRoutes: [{ label: 'Rides', path: '/admin/rides', component: AdminRides }],
+  slots: {},
 };
 ```
 
-**Server:** `server/src/modules/<slug>/index.js`
+- Route objects are `{ path, component, title?, roles? }`. `component` is a React component (use `lazy()` for big pages).
+  `routes[]` are signed-in only (AppShell); guests are redirected to `/login?next=…`.
+- `publicRoutes[].layout`: `'adaptive'` (default: AppShell when signed in, visitor shell otherwise), `'visitor'` or `'bare'`.
+- `adminRoutes[]` render inside the admin module's layout (moderators and admins only); `roles` narrows further.
+- `nav[].icon` is a `lucide-react` component. `group: 'main'` holds the 12 designed sidebar items (`order` 10, 20, …, 120);
+  everything else goes in `group: 'more'` (`order` 200+). `roles` hides an item from other roles.
+- Allowed `slots`: `topbarSearch` and `topbarNotifications` (provided by `dashboard`), `adminLayout` (provided by `admin`,
+  must render `<Outlet />`).
+- The registry reports slug/folder mismatches, duplicate paths and unknown slots; `registry.test.js` fails on them.
+
+**Server:** `server/src/modules/<slug>/index.js`, discovered by `server/src/core/loader.js` and mounted at `/api/<slug>`.
 
 ```js
 module.exports = {
   slug: 'rideshare',
-  router,                                         // Express router, mounted at /api/<slug>
-  searchProvider: async (q, { limit }) => [...],  // optional
-  summaryProvider: async (userId) => ({...}),     // optional
-  moderationHooks: { hide: async (id) => {}, restore: async (id) => {} }, // optional, modules with user content
+  router,                                          // Express router
+  searchProvider, summaryProvider, moderationHooks, deleteUserData, // optional, see §3
 };
 ```
 
-Base stub: a placeholder page ("Coming soon – owned by module/&lt;slug&gt;") and `GET /api/<slug>/ping → { ok: true, slug }`.
+Every module answers `GET /api/<slug>/ping → { ok: true, slug }`.
 
-**Client manifest details (as built in the base):**
+## 2. Session and roles (provided by `auth`)
 
-- Route objects are `{ path, component, title?, roles? }`. `component` is a React component (use `lazy()` for big pages).
-- `publicRoutes[].layout`: `'adaptive'` (default: AppShell when signed in, visitor shell otherwise), `'visitor'` or `'bare'`.
-- `nav[].icon` is a `lucide-react` component. `group: 'main'` items are the 12 designed sidebar items (ordered by `order`:
-  10, 20, …, 120). Everything else goes in `group: 'more'` (`order` 200+).
-- Allowed `slots`: `topbarSearch` and `topbarNotifications` (A2), and `adminLayout` (A3, must render `<Outlet />`).
-- The registry reports slug/folder mismatches, duplicate paths and unknown slots as console warnings, and unit tests fail on them.
-- Full guide: `client/src/core/README.md`.
+| Side | File | Exports |
+|------|------|---------|
+| Server | `server/src/modules/auth/session.js` | `requireAuth`, `optionalAuth`, `requireRole(...roles)` (Express middleware; sets `req.user = { id, name, role, verified }`). State-changing requests also need the CSRF header. |
+| Client | `client/src/modules/auth/useAuth.js` | `<AuthProvider>` (core wraps the app) and `useAuth() → { user, isAuthenticated, login, logout }`, `user = { id, name, email, role, verified, department, batch }` |
 
-## 2. Session / roles (owner: A1)
+Roles: `student`, `alumni`, `moderator`, `admin`. With `VITE_DEV_FAKE_AUTH=true`, the demo user "Ahmed Khan" is signed in
+(`VITE_DEV_FAKE_ROLE` sets the role). These two files are the **only** sanctioned cross-module imports.
 
-| Side | Location | Exports |
-|------|----------|---------|
-| Server | `server/src/modules/auth/session.js` | `requireAuth`, `optionalAuth`, `requireRole(role)` (Express middleware; sets `req.user = { id, name, role, verified }`) |
-| Client | `client/src/modules/auth/useAuth.js` | `<AuthProvider>` (core wraps the app in it) and `useAuth() → { user, isAuthenticated, login, logout }`, where `user = { id, name, email, role, verified, department, batch }` |
+## 3. Server registry members
 
-Roles: `student`, `alumni`, `moderator`, `admin`.
-**Stub:** when `VITE_DEV_FAKE_AUTH=true`, the demo user "Ahmed Khan" is logged in. The role is switchable in `.env`.
+The server loader keeps every manifest in `app.locals.modules` (slug → manifest); `providersOf()` collects them. All members are
+optional: callers must handle "missing", "throws" and "slow" (1.5 s timeout) by skipping that module.
 
-> These are the one sanctioned cross-module import: every module may import `useAuth` / `session.js` from `auth`.
-> The ESLint boundary rule whitelists exactly these two paths.
+| Member | Provided by | Called by | Shape / meaning |
+|--------|-------------|-----------|-----------------|
+| `searchProvider(q, { limit })` | every module | `dashboard` (`/api/dashboard/search`) | `[{ id, title, snippet, type, url }]` with a same-site `url`. `reviews` returns opportunities as `type: 'opportunity'` for the dashboard widget. |
+| `summaryProvider(userId)` | every module | `dashboard` (`/api/dashboard/summary`) | `{ stat: { label, value }, recent: [{ text, url, at }] }`. Labels match the dashboard cards: "Active Rides", "Marketplace Listings", "Saved Reviews", "Upcoming Events". |
+| `summaryProvider(null, { scope: 'all' })` | every module | `admin` analytics | Platform-wide figure, no user. Only `stat` is used. |
+| `moderationHooks.hide(id)` / `restore(id)` (+ optional `targetTypes: [...]`) | modules with user content | `admin` moderation | Hidden content is invisible to students (lists, search, direct URL) and visible to moderators. Resolve `true` on success. |
+| `userModeration = { warn, suspend, unsuspend }` | `auth` | `admin` | `(userId, note) => true / false` |
+| `contactForNotifications(userIds)` | `auth` | `dashboard` email digest | In-process only; returns verified users who allow email. No HTTP route may ever return an email. |
+| `deleteUserData(userId)` | any module storing personal data | `auth` "delete my data" | Delete or anonymise that user's data. |
 
-## 3. `notify()` (owner: A2)
+## 4. `notify()` (provided by `dashboard`)
 
 ```js
 // server/src/modules/dashboard/notify.js
-notify(userId, { type, title, body, link })   // link = client route, e.g. '/rides/123'
+notify(userId, { type, title, body, link, important })   // link = client route, e.g. '/rides/123'
 ```
 
-**Stub:** `console.log` only.
+`important: true` also puts the item in the daily email digest. Never throws.
+**Known debt (Stage 1):** `campus`, `lostfound` and `support` currently reach this file through a `path.resolve` workaround in
+their `notifyHelper.js`. It is to become a sanctioned import like the session contract.
 
-## 4. Search provider (A2 aggregates, every module supplies)
+## 5. Reporting
 
-```js
-searchProvider(q, { limit }) → [{ id, title, snippet, type, url }]
-```
+Core UI component `<ReportButton targetType="ride" targetId="123" />` POSTs to `/api/admin/reports`; reports appear in the
+admin moderation queue, and actions go through `moderationHooks`.
 
-**Stub:** no aggregator. Providers are optional, and the aggregator skips modules without one.
-
-## 5. Summary provider (A2 aggregates, every module supplies)
-
-```js
-summaryProvider(userId) → { stat: { label, value }, recent: [{ text, url, at }] }
-```
-
-**Stub:** the dashboard uses sample JSON.
-
-## 6. Reporting / moderation (owner: A3)
-
-- Core component `<ReportButton targetType="ride" targetId="123" />` POSTs to `/api/admin/reports`.
-- Modules with user content export `moderationHooks.hide(id)` / `restore(id)`. Hidden items must not be returned to
-  students (lists, search or direct URL) but remain visible to moderators.
-
-**Stub:** the button renders, and the POST returns 202.
-
-## 7. User lookup (owner: A1)
+## 6. User lookup (provided by `auth`)
 
 ```
 GET /api/auth/users/lookup?q=<text>  →  [{ id, name, verified }]
 ```
 
-Never returns email or phone. **Stub:** returns 3 sample users.
+Needs a session. Never returns email or phone. Used by bill splitting and admin user search.
 
-## 8. Campus locations (owner: C3)
+## 7. Campus locations (provided by `campus`)
 
 ```
 GET /api/campus/locations  →  [{ id, name, category, lat, lng }]
 ```
 
-**Stub:** returns 5 sample points. Consumers (RideShare pickup points) must fall back to free text if it fails.
+Public. Consumers (RideShare pickup points) must fall back to free text if it fails.
 
-## 9. Admin panels (A3 renders)
-
-A module may list `adminRoutes[]` in its client manifest. A3's admin layout renders them in its sidebar.
-**Stub:** empty list.
-
-## 10. Cross-module links
+## 8. Cross-module links
 
 Modules link to each other only by **route path** with IDs, for example a trip storing `rideId` and `billId` and linking to
 `/rides/:id` and `/bills/:id`. No shared models, no imports.

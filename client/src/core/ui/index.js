@@ -1,5 +1,5 @@
 /**
- * NUSTConnect UI kit (Base-3). Import from here: `import { Button, Input, Badge } from '@core/ui';`
+ * NUSTConnect UI kit. Import from here: `import { Button, Input, Badge } from '@core/ui';`
  * Built from the design board (docs/design/design-system.png) with the tokens in core/theme/tokens.css.
  * Live demo of every component: /dev/ui (development only).
  */

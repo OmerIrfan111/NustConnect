@@ -1,4 +1,4 @@
-/** dashboard (A2) server manifest. Mounted at /api/dashboard. See docs/modules/dashboard/README.md. */
+/** dashboard server manifest. Mounted at /api/dashboard. See docs/modules/dashboard/README.md. */
 const crypto = require('node:crypto');
 const express = require('express');
 const { requireAuth } = require('../auth/session');

@@ -1,5 +1,5 @@
 /**
- * Session contract: client side (docs/CONTRACTS.md §2). Owner: A1.
+ * Session contract: client side (docs/CONTRACTS.md §2). Provided by the auth module.
  * Exported names and shapes are stable:
  *   <AuthProvider>            wraps the app (mounted by core)
  *   useAuth() → { user, isAuthenticated, login, logout, register }

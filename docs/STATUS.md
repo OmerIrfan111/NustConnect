@@ -1,52 +1,54 @@
 # NUSTConnect: Project Status
 
-> Updated **only on `main`**, as part of a phase-gate PR or a base merge. Never edit this from a module branch
-> (it would cause merge conflicts). Day-to-day progress lives in `docs/modules/<slug>/README.md`.
+> Updated on `main` when a stage gate passes or something significant changes. Day-to-day progress lives in
+> `docs/modules/<slug>/README.md`. The roadmap is in `docs/PROJECT_PLAN.md` §3.
 
-## Current phase: **Pre-base (repo initialised, docs only)**
+## Current stage: **Stage 1: verify the built modules** (Stage 0 housekeeping done 2026-12-02)
 
 ## Milestones
 
-| Milestone | Tag | Status | Date |
-|-----------|-----|--------|------|
+| Stage | Tag | Status | Date |
+|-------|-----|--------|------|
 | Repo + planning docs | — | ✅ Done | 2026-11-23 |
-| Base version (QA gate 0) | `v0.1-base` | ⏳ Not started | |
-| Phase 1: Core (QA-1) | `phase-1` | ⬜ | |
-| Phase 2: Depth (QA-2) | `phase-2` | ⬜ | |
-| Phase 3: Integration & hardening (QA-3) | `phase-3` | ⬜ | |
-| Phase 4: Release (QA-4) | `v1.0` | ⬜ | |
+| Base version (client core, server core, UI kit, tooling) | `v0.1-base` | ✅ Done | 2026-11-25 |
+| 0: Housekeeping (single developer) | — | ✅ Done | 2026-12-02 |
+| 1: Verify built modules on a real DB + tech debt | `v0.2-verified` | ⏳ Next | |
+| 2: RideShare & Trips | `v0.3-rideshare` | ⬜ | |
+| 3: Marketplace & SkillSwap | `v0.4-marketplace` | ⬜ | |
+| 4: Review Hub & Opportunities | `v0.5-reviews` | ⬜ | |
+| 5: Integration & release | `v1.0` | ⬜ | |
 
-## Base tasks
+## Modules
 
-| Task | Owner | Branch | Status |
-|------|-------|--------|--------|
-| Base-1: client shell, landing, auto-loader, placeholders, fake auth | Musa | `base/client` | ⬜ |
-| Base-2: server core, loader, contract stubs, seed runner | Omer | `base/server` | ⬜ |
-| Base-3: UI kit, tooling, CI, CODEOWNERS, doc templates | Ali | `base/tooling` | ⬜ |
+| Module | Phase 1 | Phase 2 | Phase 3 | Verified on real DB + browser |
+|--------|---------|---------|---------|-------------------------------|
+| auth | ✅ built | ✅ built | ✅ built | ⬜ |
+| dashboard | ✅ built | ✅ built | ✅ built | ⬜ |
+| admin | ✅ built | ✅ built | ✅ built | ⬜ |
+| lostfound | ✅ built | ✅ built | ✅ built | ⬜ |
+| support | ✅ built | ✅ built | ✅ built | ⬜ |
+| campus | ✅ built | ✅ built | ✅ built | ⬜ |
+| rideshare | ⬜ | ⬜ | ⬜ | ⬜ |
+| marketplace | ⬜ | ⬜ | ⬜ | ⬜ |
+| reviews | ⬜ | ⬜ | ⬜ | ⬜ |
 
-## Module gate status
+Legend: ⬜ not started · ⏳ in progress · ✅ done
 
-| ID | Module | Owner | QA-1 | QA-2 | QA-3 |
-|----|--------|-------|------|------|------|
-| A1 | auth | Omer | ⬜ | ⬜ | ⬜ |
-| A2 | dashboard | Omer | ⬜ | ⬜ | ⬜ |
-| A3 | admin | Omer | ⬜ | ⬜ | ⬜ |
-| B1 | rideshare | Musa | ⬜ | ⬜ | ⬜ |
-| B2 | marketplace | Musa | ⬜ | ⬜ | ⬜ |
-| B3 | reviews | Musa | ⬜ | ⬜ | ⬜ |
-| C1 | lostfound | Ali | ⬜ | ⬜ | ⬜ |
-| C2 | support | Ali | ⬜ | ⬜ | ⬜ |
-| C3 | campus | Ali | ⬜ | ⬜ | ⬜ |
+**Automated checks on `main` (2026-12-02):** lint clean · 17 tooling tests · 223 client tests · 234 server tests · build OK.
+All tests use mocked models.
 
-Legend: ⬜ not started · ⏳ in progress · 🔍 in cross-test · ✅ passed
+## Tech debt (Stage 1)
 
-## Open core-change requests
-
-_None._
+- `campus`, `lostfound` and `support` reach `dashboard/notify` through a `path.resolve` workaround. Make it a sanctioned contract import.
+- Landing page and shell use local button and card styles instead of the `@core/ui` kit.
+- Route tests print harmless network errors from real pages calling the API in jsdom.
+- No scheduler for the dashboard email digest and campus bill reminders.
 
 ## Decisions log
 
 | Date | Decision |
 |------|----------|
 | 2026-11-23 | Repo initialised. Word/PDF docs converted to Markdown in `docs/`. Originals kept outside git. |
-| 2026-11-23 | Base branches named `base/client`, `base/server`, `base/tooling`. Client module stubs belong to Base-1. |
+| 2026-11-25 | Base merged into `main` (PRs #1, #3, #6). Tagged `v0.1-base` retroactively on 2026-12-02 at `d4b858e`. |
+| 2026-11-26 | `auth`, `dashboard`, `admin`, `lostfound`, `support`, `campus` merged (PRs #2, #4, #5, #9, #10, #11). |
+| 2026-12-02 | Single developer from now on. Ownership split, CODEOWNERS, path-ownership CI check and cross-testing removed. Modular architecture and import-boundary lint kept. New roadmap in `PROJECT_PLAN.md`. Merged branches deleted from GitHub. |
