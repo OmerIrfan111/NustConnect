@@ -25,7 +25,7 @@ const toRoute = (r) => ({
   handle: { title: r.title ?? r.label, module: r.module },
 });
 
-/** Base-3 (core/ui) may add DevUiPage.jsx; it is mounted at /dev/ui in development only. */
+/** core/ui/DevUiPage.jsx (the UI kit demo) is mounted at /dev/ui in development only. */
 const devUi = import.meta.glob('../ui/DevUiPage.jsx');
 const devUiLoader = Object.values(devUi)[0];
 

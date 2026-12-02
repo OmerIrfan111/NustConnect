@@ -1,4 +1,4 @@
-/* Landing page — UI-01. Local styles until the core UI kit (Base-3) lands; tokens only. */
+/* Landing page — UI-01. Local styles (tokens only); switching to @core/ui is Stage 1 tech debt. */
 
 /* ---------- shared bits ---------- */
 .btn {

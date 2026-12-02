@@ -12,7 +12,7 @@ const userSchema = new mongoose.Schema(
     role: { type: String, enum: ROLES, default: 'student' },
     // Phase 1 marks accounts verified at registration (domain rule only). Phase 2 replaces this with the email-link flow.
     verified: { type: Boolean, default: false },
-    suspended: { type: Boolean, default: false }, // set by A3 moderation (Phase 2)
+    suspended: { type: Boolean, default: false }, // set by admin moderation
     warnings: [{ reason: { type: String, maxlength: 500 }, at: { type: Date, default: Date.now }, _id: false }],
     alumniStatus: { type: String, enum: ['none', 'pending', 'approved', 'rejected'], default: 'none' },
     alumniGradYear: { type: String, default: '' },

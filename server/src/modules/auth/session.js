@@ -1,5 +1,5 @@
 /**
- * Session contract: server side (docs/CONTRACTS.md §2). Owner: A1.
+ * Session contract: server side (docs/CONTRACTS.md §2). Provided by the auth module.
  * Exports (stable): requireAuth, optionalAuth, requireRole(...roles). Sets req.user = { id, name, role, verified }.
  *
  * The JWT lives in an httpOnly cookie. The user is re-read from the database on every request, so role changes and
