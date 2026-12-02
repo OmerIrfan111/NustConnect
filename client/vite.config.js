@@ -26,6 +26,8 @@ export default defineConfig(({ mode }) => {
     },
     test: {
       environment: 'jsdom',
+      // Tests must not depend on the developer's .env (e.g. VITE_DEV_FAKE_AUTH=true would skip the session check).
+      env: { VITE_DEV_FAKE_AUTH: 'false', VITE_DEV_FAKE_ROLE: 'student', VITE_API_URL: '' },
       globals: true,
       setupFiles: ['./src/test/setup.js'],
       css: { modules: { classNameStrategy: 'non-scoped' } },
