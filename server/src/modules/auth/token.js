@@ -3,7 +3,7 @@ const crypto = require('node:crypto');
 const jwt = require('jsonwebtoken');
 const config = require('../../core/config');
 
-const COOKIE_NAME = 'nc_token';
+const COOKIE_NAME = config.sessionCookie; // 'nc_token', shared with the core rate limiter
 // Axios reads the XSRF-TOKEN cookie and sends it back as the X-XSRF-TOKEN header on same-origin requests, with no client code.
 const CSRF_COOKIE = 'XSRF-TOKEN';
 const CSRF_HEADER = 'x-xsrf-token';
