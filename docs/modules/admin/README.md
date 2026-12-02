@@ -142,6 +142,7 @@ Account actions use `registry.get('auth').userModeration = { warn(userId, note),
 | Date | Gate | Tester | Result | Issues |
 |------|------|--------|--------|--------|
 | 2026-11-24 | QA-1..3 (partial) | Omer (self) | Self-QA, API level, live server + real MongoDB: report intake and de-duplication, queue (no reporter identity), dismiss, filters, campaign progress 0 / 50 / 100 %, updates feed, categories, audit entries with actor and time, analytics, role denials. 58-check script, all pass. NOT covered: browser design at 1440/768/375, Lighthouse, screen reader, other modules' hooks and providers. | none found |
+| 2026-12-03 | Stage 1: real MongoDB + browser | Musa | Pass: report → queue → hide (404 for students, visible to moderators) → restore, both in the audit log; audit is admin-only, the queue moderator+. All 12 admin pages checked at 1440/768/375. | Fixed: the admin layout stretched past the screen on phones (715e001). |
 
 ## Session log
 

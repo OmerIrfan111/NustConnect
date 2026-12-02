@@ -127,6 +127,7 @@ Sessions: `requireAuth` rejects unverified accounts with 403 `details.code = 'un
 | Date | Gate | Tester | Result | Issues |
 |------|------|--------|--------|--------|
 | 2026-11-24 | QA-1..3 (partial) | Omer (self) | Self-QA, API level, live server + real MongoDB: 58-check script covering register, verify, login, CSRF, lockout, reset, session invalidation, profile, alumni, delete-my-data (all pass). NOT covered: browser design at 1440/768/375, Lighthouse, screen reader, other modules' hooks and providers. | none found |
+| 2026-12-03 | Stage 1: real MongoDB + browser | Musa | Pass: `npm run smoke` (login per role, same 401 for wrong password and unknown email, non-NUST email rejected, unverified account refused on verified routes, lookup never returns email/phone, CSRF enforced, delete-my-data removes the account). Login, register, forgot-password, profile, settings checked signed in at 1440/768/375. | Fixed: /profile overflowed at 375 px (715e001); a 429 on /auth/me signed the user out (bee4a4f). Not yet exercised end to end: email-link verification and reset via the console mailer (unit tested only). |
 
 ## Session log
 
