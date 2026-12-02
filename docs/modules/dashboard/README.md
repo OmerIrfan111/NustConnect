@@ -107,6 +107,7 @@ Aggregation lives in `aggregate.js`. A module with no provider, a provider that 
 | Date | Gate | Tester | Result | Issues |
 |------|------|--------|--------|--------|
 | 2026-11-24 | QA-1..3 (partial) | Omer (self) | Self-QA, API level, live server + real MongoDB: notify() then unread count, list, mark read, read-all, other user's id is 404, search / summary answer with no providers; email digest run against the real collections (sends once, never twice). 58-check script, all pass. NOT covered: browser design at 1440/768/375, Lighthouse, screen reader, other modules' hooks and providers. | none found |
+| 2026-12-03 | Stage 1: real MongoDB + browser | Musa | Pass: notifications from campus and support reach the bell, mark-all-read clears the count, summary and search aggregate live providers. Dashboard, notifications, search checked at 1440/768/375 with no console or HTTP errors. | Open: Lighthouse mobile run and a keyboard / screen-reader pass. |
 
 ## Session log
 
