@@ -4,16 +4,17 @@ const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
-const rateLimit = require('express-rate-limit');
 
 const config = require('./config');
 const { loadModules } = require('./loader');
 const { notFound, errorHandler } = require('./errors');
 const { dbState } = require('./db');
+const { apiLimiters } = require('./limits');
 
 function createApp({ modulesDir } = {}) {
   const app = express();
   app.disable('x-powered-by');
+  if (config.trustProxy) app.set('trust proxy', config.trustProxy);
 
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
   app.use(cors({ origin: config.clientUrl, credentials: true }));
@@ -22,16 +23,7 @@ function createApp({ modulesDir } = {}) {
   app.use(cookieParser());
 
   if (!config.isTest) {
-    app.use(
-      '/api',
-      rateLimit({
-        windowMs: config.rateLimit.windowMs,
-        limit: config.rateLimit.max,
-        standardHeaders: 'draft-7',
-        legacyHeaders: false,
-        message: { status: 429, message: 'Too many requests, please try again later', error: 'Too many requests, please try again later' },
-      }),
-    );
+    app.use('/api', ...apiLimiters(config.rateLimit, config.sessionCookie));
   }
 
   fs.mkdirSync(config.uploadDir, { recursive: true });
