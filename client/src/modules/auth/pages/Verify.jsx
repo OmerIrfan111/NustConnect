@@ -24,7 +24,8 @@ export default function Verify() {
     http
       .post('/auth/verify-email', { token })
       .then(async () => {
-        await refresh();
+        // The account is verified at this point; a failed session refresh (rate limit, blip) must not hide that.
+        await refresh().catch(() => {});
         setState('done');
       })
       .catch((err) => {

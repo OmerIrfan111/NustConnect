@@ -12,6 +12,7 @@
 import { createContext, createElement, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import http from '@core/api/http.js';
 import PageLoading from '@core/pages/PageLoading.jsx';
+import SessionUnavailable from './components/SessionUnavailable.jsx';
 
 export const ROLES = ['student', 'alumni', 'moderator', 'admin'];
 
@@ -31,6 +32,11 @@ export const DEMO_USER = Object.freeze({
 
 const AuthContext = createContext(null);
 
+/** Back-off between retries of the session check when the server answers with anything but 401. */
+export const SESSION_RETRY_MS = [1000, 3000, 8000];
+/** Only 401 means "not signed in". 429, 5xx and network errors (status 0) say nothing about the session. */
+const isSignedOut = (err) => err?.status === 401;
+
 /**
  * `initialUser` (even `null`) skips the server check. Tests use it; leave it out in the real app.
  */
@@ -38,19 +44,47 @@ export function AuthProvider({ children, initialUser }) {
   const skipCheck = initialUser !== undefined || FAKE_AUTH;
   const [account, setAccount] = useState(initialUser !== undefined ? initialUser : FAKE_AUTH ? DEMO_USER : null);
   const [checking, setChecking] = useState(!skipCheck);
+  const [unavailable, setUnavailable] = useState(null); // error message when the check keeps failing
+  const [attemptKey, setAttemptKey] = useState(0);
 
   useEffect(() => {
     if (skipCheck) return undefined;
     let active = true;
-    http
-      .get('/auth/me')
-      .then(({ data }) => active && setAccount(data.user))
-      .catch(() => active && setAccount(null)) // 401 = guest. A network error also leaves the visitor signed out.
-      .finally(() => active && setChecking(false));
+    let timer;
+    let attempt = 0;
+    const check = () =>
+      http
+        .get('/auth/me')
+        .then(({ data }) => {
+          if (!active) return;
+          setAccount(data.user);
+          setChecking(false);
+        })
+        .catch((err) => {
+          if (!active) return;
+          if (isSignedOut(err)) {
+            setAccount(null);
+            setChecking(false);
+          } else if (attempt < SESSION_RETRY_MS.length) {
+            timer = setTimeout(check, SESSION_RETRY_MS[attempt++]);
+          } else {
+            // Don't treat a rate limit or an outage as "signed out": that would bounce a signed-in user to /login.
+            setUnavailable(err?.message || 'The server did not answer.');
+            setChecking(false);
+          }
+        });
+    check();
     return () => {
       active = false;
+      clearTimeout(timer);
     };
-  }, [skipCheck]);
+  }, [skipCheck, attemptKey]);
+
+  const retry = useCallback(() => {
+    setUnavailable(null);
+    setChecking(true);
+    setAttemptKey((k) => k + 1);
+  }, []);
 
   const login = useCallback(async (email, password, remember = false) => {
     const { data } = await http.post('/auth/login', { email, password, remember });
@@ -78,7 +112,8 @@ export function AuthProvider({ children, initialUser }) {
       const { data } = await http.get('/auth/me');
       setAccount(data.user);
       return data.user;
-    } catch {
+    } catch (err) {
+      if (!isSignedOut(err)) throw err; // a rate limit or outage keeps the current session
       setAccount(null);
       return null;
     }
@@ -92,7 +127,10 @@ export function AuthProvider({ children, initialUser }) {
     [user, pendingUser, login, logout, register, refresh],
   );
 
-  return createElement(AuthContext.Provider, { value }, checking ? createElement(PageLoading) : children);
+  let content = children;
+  if (checking) content = createElement(PageLoading);
+  else if (unavailable) content = createElement(SessionUnavailable, { message: unavailable, onRetry: retry });
+  return createElement(AuthContext.Provider, { value }, content);
 }
 
 export function useAuth() {
