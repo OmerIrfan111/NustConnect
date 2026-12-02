@@ -99,6 +99,7 @@ Roadmap: `docs/PROJECT_PLAN.md` §3. Contracts: `docs/CONTRACTS.md`.
 | Date | Gate | Tester | Result | Issues |
 |------|------|--------|--------|--------|
 | 2026-11-25 | Self-QA (1–3) | Ali | Pass (mocked DB tests, privacy tests, lint, ownership, build) | Pending live MongoDB + Musa cross-test |
+| 2026-12-03 | Stage 1: real MongoDB + browser | Musa | Pass: complaints readable by owner and staff only, invalid transition rejected, valid one notifies the owner, help-box document has no identity field (checked in the DB), FAQ searchable by guests. All pages checked at 1440/768/375. | Fixed: the photo input overflowed /complaints/new at 375 px (715e001). Open: the seeded sample complaint belongs to the old fake-auth id, so no real account sees it. |
 
 ## Session log
 

@@ -92,6 +92,7 @@ Roadmap: `docs/PROJECT_PLAN.md` §3. Contracts: `docs/CONTRACTS.md`.
 | Date | Gate | Tester | Result | Issues |
 |------|------|--------|--------|--------|
 | 2026-11-25 | Self-QA (1–3) | Ali | Pass (mocked DB + OCR tests, lint, ownership, build) | Pending live MongoDB + Musa cross-test |
+| 2026-12-03 | Stage 1: real MongoDB + browser | Musa | Pass: lost and found items posted, match suggestions only for the owner (403 otherwise), no raw OCR text in responses, moderation hide/restore through its hooks. Board, post form and detail checked at 1440/768/375. | Open: real tesseract OCR on sample photos (only text posts were exercised). |
 
 ## Session log
 

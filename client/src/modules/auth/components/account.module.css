@@ -3,6 +3,11 @@
   gap: var(--nc-space-5);
   max-width: 640px;
 }
+/* Grid/flex children default to min-width: auto, so a long email would widen the page on phones. */
+.page > *,
+.identity > * {
+  min-width: 0;
+}
 .title {
   margin: 0;
   font-size: var(--nc-fs-page);
@@ -47,6 +52,7 @@
   margin: 2px 0 var(--nc-space-2);
   color: var(--nc-text-2);
   font-size: var(--nc-fs-small);
+  overflow-wrap: anywhere;
 }
 .badge {
   display: inline-flex;

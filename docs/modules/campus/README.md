@@ -95,6 +95,7 @@ Roadmap: `docs/PROJECT_PLAN.md` §3. Contracts: `docs/CONTRACTS.md`.
 | Date | Gate | Tester | Result | Issues |
 |------|------|--------|--------|--------|
 | 2026-11-25 | Self-QA (1–3) | Ali | Pass: 47 server + 112 client tests, lint, ownership check, build | Real MongoDB run and visual check at 1440 / 768 / 375 px still to do; cross-test by Musa pending |
+| 2026-12-03 | Stage 1: real MongoDB + browser | Musa | Pass: guests read locations (contract shape) and the guide, a 3-person equal split sums exactly, a non-participant admin gets 403, participants are notified. Map (tiles load), guide and bill pages checked at 1440/768/375. | Open: the seeded sample bill belongs to the old fake-auth id; the bill table is cramped at 375 px (S3). |
 
 ## Session log
 
