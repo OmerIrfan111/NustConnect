@@ -18,7 +18,7 @@ export default function Placeholder({ slug, title, homeHref = '/dashboard', home
           {title}
         </h1>
         <p className={styles.body}>
-          This page is a placeholder in the base version. It is owned by{' '}
+          This page is a placeholder in the base version. It belongs to{' '}
           <code className={styles.code}>module/{slug}</code> and will be built in that module&apos;s Phase 1.
         </p>
         <Link to={homeHref} className={styles.btn}>

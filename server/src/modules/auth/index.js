@@ -1,4 +1,4 @@
-/** auth (A1) server manifest. Mounted at /api/auth. See docs/modules/auth/README.md for the endpoint list. */
+/** auth server manifest. Mounted at /api/auth. See docs/modules/auth/README.md for the endpoint list. */
 const express = require('express');
 const { requireAuth, requireSession, requireRole } = require('./session');
 const { makeLimiter } = require('./limits');

@@ -3,7 +3,7 @@ const path = require('node:path');
 const notifyModulePath = path.resolve(__dirname, '../dashboard/notify');
 
 /**
- * Optional call to A2's notify() contract without violating the module import boundary.
+ * Optional call to the dashboard module's notify() contract without violating the module import boundary.
  * Never throws so callers never fail when dashboard/DB is absent.
  */
 async function notifyUser(userId, payload) {

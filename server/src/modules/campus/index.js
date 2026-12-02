@@ -1,4 +1,4 @@
-/** campus (C3) server manifest. Mounted at /api/campus. See docs/modules/campus/README.md. */
+/** campus server manifest. Mounted at /api/campus. See docs/modules/campus/README.md. */
 const express = require('express');
 const { requireAuth, requireRole } = require('../auth/session');
 const pub = require('./controllers/publicController');
