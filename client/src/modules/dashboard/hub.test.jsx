@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
@@ -63,7 +63,8 @@ describe('Dashboard with summaries', () => {
     http.get.mockRejectedValue({ status: 500, message: 'x' });
     renderAt('/dashboard', <Dashboard />);
     expect(await screen.findByRole('heading', { name: 'Welcome back, Ahmed' })).toBeInTheDocument();
-    expect(screen.getAllByText('Sample data').length).toBeGreaterThanOrEqual(6);
+    // The fallback appears only after the rejected request settles, so wait for it.
+    await waitFor(() => expect(screen.getAllByText('Sample data').length).toBeGreaterThanOrEqual(6));
   });
 });
 
