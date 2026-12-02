@@ -1,5 +1,7 @@
 .wrap {
   display: grid;
+  /* minmax(0, 1fr): an admin page with wide content (tab rows, tables) must not stretch the layout past the screen. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--nc-space-6);
 }
 .tabs {
