@@ -19,35 +19,35 @@ Roadmap: `docs/PROJECT_PLAN.md` §3. Contracts: `docs/CONTRACTS.md`.
 
 ## Current state
 
-**Phase:** not started (base stub only).  
-**Next step:** Stage 3 of `docs/PROJECT_PLAN.md`: branch `module/marketplace` from `main` and build Phase 1.
+**Phase:** 1 (Core) built and verified on a real MongoDB and in a browser (2026-12-03), plus mark-as-sold, delete and My listings from Phase 2. Built for Assignment 3.  
+**Next step:** the rest of Phase 2 (edit listing, contact preference, FYP/ESE fields, auto-archive) after the Assignment 3 submission.
 
 ## Phase 1 — Core
 
 **Deliverables**
 
-- [ ] Marketplace per WF-04: search, chips (All, Electronics, Books, Hostel Essentials, FYP/ESE Hardware, Other), filters (category, price, condition, availability), 3-col product cards
-- [ ] Item model, list/search API, seeded sample items
-- [ ] Product Details page; Post an Item with image upload (multer, type/size limits)
+- [x] Marketplace per WF-04: search, chips (All, Electronics, Books, Hostel Essentials, FYP/ESE Hardware, Other), filters (category, price, condition, availability), 3-col product cards
+- [x] Item model, list/search API, seeded sample items
+- [x] Product Details page; Post an Item with image upload (multer, type/size limits)
 
 **QA gate (plus the QA checklist in PROJECT_PLAN §5)**
 
-- [ ] Journey 3a: Dashboard → Marketplace → Product Details
-- [ ] Chips and filters combine; price formatted "PKR 2,500"
-- [ ] Upload rejects non-images and oversize files
+- [x] Journey 3a: Dashboard → Marketplace → Product Details
+- [x] Chips and filters combine; price formatted "PKR 2,500"
+- [x] Upload rejects non-images and oversize files
 
 ## Phase 2 — Depth
 
 **Deliverables**
 
-- [ ] Edit, delete, mark as sold; "My listings"
+- [ ] Edit, delete, mark as sold; "My listings" *(delete, mark as sold and My listings done for Assignment 3; edit still to do)*
 - [ ] Seller profile card with verified badge + contact preference
 - [ ] FYP/ESE Hardware fields: component list, project type, hardware condition
 - [ ] Auto-archive stale listings
 
 **QA gate (plus the QA checklist in PROJECT_PLAN §5)**
 
-- [ ] Only seller can edit/mark sold; Sold badge, dropped from default results
+- [x] Only seller can edit/mark sold; Sold badge, dropped from default results *(mark sold verified; edit not built yet)*
 - [ ] Contact info respects seller's privacy preference
 
 ## Phase 3 — Integration & hardening
@@ -68,11 +68,27 @@ Roadmap: `docs/PROJECT_PLAN.md` §3. Contracts: `docs/CONTRACTS.md`.
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| | | | |
+| GET | /api/marketplace/items | verified | Query: `q` (title/description), `category` (electronics, books, hostel, fyp, other), `condition` (new, like-new, good, used), `minPrice`, `maxPrice`, `status` (available default, sold, all), `sort` (newest, price-asc, price-desc), `mine=true`, `limit`. Returns `{ items, total }` |
+| POST | /api/marketplace/items | verified | Post an Item: multipart (`title, description, category, condition, price` + up to 3 `photos`: JPEG/PNG/WebP, `MAX_UPLOAD_MB` each, random file names) or JSON. The signed-in user is the seller. 400 with per-field `details` |
+| GET | /api/marketplace/items/:id | verified | `{ item, isSeller, contacted, interestCount? }` (count only for the seller). Hidden items 404 for students |
+| PATCH | /api/marketplace/items/:id/status | seller | `{ status: 'available' \| 'sold' }`; others 403 |
+| DELETE | /api/marketplace/items/:id | seller / admin | Removes the listing and its photo files; others 403 |
+| POST | /api/marketplace/items/:id/interest | verified | "Contact Seller": notifies the seller once per buyer; 409 on your own or a sold item |
 
 ## Models
 
-_Document each Mongoose model (collection name, key fields, indexes)._
+- `marketplace_items` (`Item`): title, description, category, condition, price (PKR, index), photos[], status
+  (`available`/`sold`), sellerId, sellerName, sellerVerified, sellerDepartment, sellerBatch, interestedIds (never sent to
+  clients), hidden, isSample, timestamps.
+
+## Deviations from the Assignment 2 design
+
+- Listings without a photo show a tinted category tile with an icon (the prototype's coloured blocks) instead of WF-04's grey
+  "Image placeholder".
+- Added a "Sort by" control and a "My listings only" checkbox to the filters; filters apply on change.
+- Contact Seller sends the seller an in-app notification (there is no chat yet, see the SRS future work); the button then
+  reads "Seller notified".
+- Post an Item is not in the wireframes; it uses the design system's form pattern with photo previews.
 
 ## Known issues
 
@@ -82,7 +98,7 @@ _None yet._
 
 | Date | Gate | Tester | Result | Issues |
 |------|------|--------|--------|--------|
-| | | | | |
+| 2026-12-03 | QA-1 (Phase 1) | Musa | Pass: chips, filters, price range and sort verified as database queries; photo upload (PNG stored and served, .txt and 6 MB rejected, no leftover files); contact seller once; seller-only sold/delete with photo cleanup; `npm run smoke` marketplace section; pages at 1440/768/375 compared with WF-04 and the prototype. 14 server + 6 client tests. | Edit listing and contact preference are Phase 2 |
 
 ## Session log
 
@@ -90,4 +106,4 @@ _None yet._
 
 | Date | Dev | Done | Next / blockers |
 |------|-----|------|-----------------|
-| | | | |
+| 2026-12-03 | Musa | Phase 1 built: Item model, search/chips/filters/sort API, photo upload, details, mark sold, delete, Contact Seller with notify, providers, seed (prototype items); Student Marketplace, Product Details, Post an Item pages. | Review Hub Phase 1 (Assignment 3) |

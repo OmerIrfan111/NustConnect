@@ -23,7 +23,7 @@
 | Login (UI-06), Register (UI-07) | auth | ✅ (badge copy still says "prototype") |
 | Student Dashboard (WF-02) | dashboard | ✅ |
 | Find a Ride (WF-03), Ride Details, Request Confirmation (prototype), Post a Ride | rideshare | ✅ Phase 1 (2026-12-03) |
-| Student Marketplace (WF-04), Product Details (prototype) | marketplace | ⬜ Phase 1 |
+| Student Marketplace (WF-04), Product Details (prototype), Post an Item | marketplace | ✅ Phase 1 + sold/delete (2026-12-03) |
 | Campus Review Hub (WF-05), Write Review, Review Confirmation (prototype) | reviews | ⬜ Phase 1 |
 | Not in A2 wireframes (design system only): map, guide, lost & found, complaints, help box, FAQ, bills, donations, admin, profile, settings | various | ✅ |
 

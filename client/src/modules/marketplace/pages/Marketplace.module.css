@@ -1,0 +1,102 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nc-space-5);
+}
+.layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: var(--nc-space-6);
+  align-items: start;
+}
+.filters {
+  display: grid;
+  gap: var(--nc-space-1);
+  padding: var(--nc-space-5);
+  background: var(--nc-surface);
+  border: 1px solid var(--nc-border);
+  border-radius: var(--nc-radius-md);
+  box-shadow: var(--nc-shadow-card);
+  position: sticky;
+  top: calc(var(--nc-topbar-h) + var(--nc-space-4));
+}
+.filtersTitle {
+  font-size: var(--nc-fs-card);
+  margin-bottom: var(--nc-space-3);
+}
+.mine {
+  display: flex;
+  align-items: center;
+  gap: var(--nc-space-2);
+  margin: var(--nc-space-2) 0 var(--nc-space-3);
+  font-size: var(--nc-fs-small);
+  cursor: pointer;
+}
+.mine input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--nc-teal);
+}
+.results {
+  display: grid;
+  gap: var(--nc-space-4);
+  min-width: 0;
+}
+.resultsHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--nc-space-3);
+}
+.count {
+  font-size: var(--nc-fs-card);
+  padding-bottom: var(--nc-space-3);
+}
+.sort {
+  min-width: 200px;
+}
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--nc-space-5);
+}
+
+@media (max-width: 1279px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1023px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .filters {
+    position: static;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--nc-space-4);
+  }
+  .filtersTitle,
+  .mine {
+    grid-column: 1 / -1;
+  }
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--nc-space-3);
+  }
+  .sort {
+    min-width: 0;
+    width: 100%;
+  }
+}
