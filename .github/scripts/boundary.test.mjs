@@ -1,5 +1,6 @@
 /**
- * Proves the ESLint import-boundary rule works: modules may not import each other, except the session contract.
+ * Proves the ESLint import-boundary rule works: modules may not import each other, except the contract files
+ * (session contract, dashboard notify).
  * Lints in-memory snippets under real module paths with the repo's own eslint.config.mjs.
  */
 import { test } from 'node:test';
@@ -59,4 +60,10 @@ test('UI kit: may use the session contract, but not any module', async () => {
   const ui = 'client/src/core/ui/ReportButton.jsx';
   assert.equal((await boundaryErrors(ui, "import { useAuth } from '../../modules/auth/useAuth.js';\nexport default useAuth;\n")).length, 0);
   assert.equal((await boundaryErrors(ui, "import x from '../../modules/rideshare/x.js';\nexport default x;\n")).length, 1);
+});
+
+test('server: dashboard notify() is a sanctioned contract import, the rest of dashboard is not', async () => {
+  const CAMPUS_SERVER = 'server/src/modules/campus/controllers/billController.js';
+  assert.equal((await boundaryErrors(CAMPUS_SERVER, "const { notify } = require('../../dashboard/notify');\nmodule.exports = notify;\n")).length, 0);
+  assert.equal((await boundaryErrors(CAMPUS_SERVER, "const m = require('../../dashboard/models/Notification');\nmodule.exports = m;\n")).length, 1);
 });

@@ -21,7 +21,8 @@ The rules below keep the code modular, private and shippable.
    sidebar items, slots and API routers are declared in the module's manifest, never in a shared table.
 3. **Modules never import each other.** Coupling goes through `docs/CONTRACTS.md` (server registry members such as
    `searchProvider`, `notify()`, `moderationHooks`) or route-path links (`/bills/:id`). ESLint enforces it. The only allowed
-   cross-module imports are the session contract: `client/src/modules/auth/useAuth.js` and `server/src/modules/auth/session.js`.
+   cross-module imports are the session contract (`client/src/modules/auth/useAuth.js`, `server/src/modules/auth/session.js`)
+   and `server/src/modules/dashboard/notify.js`.
 4. **Core is shared code.** `client/src/core/`, `server/src/core/`, root configs and `.github/` may be edited directly, but a core
    change must keep every module's tests green. If it changes a contract, update `docs/CONTRACTS.md` in the same commit.
 5. **DB collections are prefixed with the module slug** (`rideshare_rides`). Seeds live in `server/src/modules/<slug>/seed.js`.

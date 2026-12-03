@@ -2,8 +2,9 @@
  * ESLint (flat config) for the whole repo.
  *
  * The important part is the IMPORT BOUNDARY (docs/PROJECT_PLAN.md section 2.1 rule 4, CLAUDE.md rule 3):
- * a module may never import another module. The only sanctioned exceptions are the session contract:
- *   client: client/src/modules/auth/useAuth.js        server: server/src/modules/auth/session.js
+ * a module may never import another module. The only sanctioned exceptions are the contract files in CONTRACT_FILES:
+ *   the session contract (client/src/modules/auth/useAuth.js, server/src/modules/auth/session.js)
+ *   notify()             (server/src/modules/dashboard/notify.js)
  * Everything else crosses modules through the contracts in docs/CONTRACTS.md (the server registry, route paths, HTTP).
  */
 import js from '@eslint/js';
@@ -17,6 +18,12 @@ export const SLUGS = ['auth', 'dashboard', 'admin', 'rideshare', 'marketplace', 
 /** The files every module may import from the auth module (the session contract), with and without the extension. */
 export const SESSION_CONTRACT = ['useAuth', 'useAuth.js', 'session', 'session.js'];
 
+/** Contract files other modules may import, per providing module (docs/CONTRACTS.md). Everything else is off limits. */
+export const CONTRACT_FILES = {
+  auth: SESSION_CONTRACT,
+  dashboard: ['notify', 'notify.js'],
+};
+
 /** How a relative import reaches a sibling module from different folder depths, plus the absolute-ish `modules/<slug>` form. */
 const reach = (other) => [`**/modules/${other}/**`, `../${other}/**`, `../../${other}/**`, `../../../${other}/**`, `../../../../${other}/**`];
 const reachBare = (other) => [`**/modules/${other}`, `../${other}`, `../../${other}`, `../../../${other}`];
@@ -24,15 +31,16 @@ const reachBare = (other) => [`**/modules/${other}`, `../${other}`, `../../${oth
 /**
  * Gitignore-style patterns that forbid module `own` from importing module `other`.
  *
- * Note for `auth`: gitignore cannot re-include a file whose parent folder is excluded, so for auth we exclude the CONTENTS
- * (`auth/**`) and then re-include the two session-contract files. The bare `../auth` form is therefore not matched; importing
+ * Note for modules with contract files: gitignore cannot re-include a file whose parent folder is excluded, so we exclude the
+ * CONTENTS (`auth/**`) and then re-include the contract files. The bare `../auth` form is therefore not matched; importing
  * the auth folder's index is covered by the contents rule anyway when it resolves to a file path with a subfolder.
  */
 export function boundaryPatterns(own) {
   return SLUGS.filter((s) => s !== own).map((other) => {
-    if (other !== 'auth') return { other, group: [...reach(other), ...reachBare(other)] };
-    const allow = SESSION_CONTRACT.flatMap((f) => [`!**/modules/auth/${f}`, ...[1, 2, 3, 4].map((n) => `!${'../'.repeat(n)}auth/${f}`)]);
-    return { other, group: [...reach('auth'), ...allow] };
+    const files = CONTRACT_FILES[other];
+    if (!files) return { other, group: [...reach(other), ...reachBare(other)] };
+    const allow = files.flatMap((f) => [`!**/modules/${other}/${f}`, ...[1, 2, 3, 4].map((n) => `!${'../'.repeat(n)}${other}/${f}`)]);
+    return { other, group: [...reach(other), ...allow] };
   });
 }
 
