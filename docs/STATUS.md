@@ -3,7 +3,7 @@
 > Updated on `main` when a stage gate passes or something significant changes. Day-to-day progress lives in
 > `docs/modules/<slug>/README.md`. The roadmap is in `docs/PROJECT_PLAN.md` §3.
 
-## Current stage: **Stage 1: verify the built modules** (in progress; real-stack checks done 2026-12-03, tech debt next)
+## Current stage: **Assignment 3 submission** (see `docs/ASSIGNMENT3.md`): building RideShare, Marketplace and Review Hub Phase 1, then the report. Stage 1 tech debt resumes after submission.
 
 ## Milestones
 
@@ -28,7 +28,7 @@
 | lostfound | ✅ built | ✅ built | ✅ built | ⏳ API + browser ✅, see module QA log |
 | support | ✅ built | ✅ built | ✅ built | ⏳ API + browser ✅, see module QA log |
 | campus | ✅ built | ✅ built | ✅ built | ⏳ API + browser ✅, see module QA log |
-| rideshare | ⬜ | ⬜ | ⬜ | ⬜ |
+| rideshare | ✅ built | ⬜ | ⬜ | ✅ Phase 1 (smoke + browser) |
 | marketplace | ⬜ | ⬜ | ⬜ | ⬜ |
 | reviews | ⬜ | ⬜ | ⬜ | ⬜ |
 
