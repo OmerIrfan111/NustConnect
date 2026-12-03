@@ -1,6 +1,6 @@
 /**
  * Session contract: server side (docs/CONTRACTS.md §2). Provided by the auth module.
- * Exports (stable): requireAuth, optionalAuth, requireRole(...roles). Sets req.user = { id, name, role, verified }.
+ * Exports (stable): requireAuth, optionalAuth, requireRole(...roles). Sets req.user = { id, name, role, verified, department, batch }.
  *
  * The JWT lives in an httpOnly cookie. The user is re-read from the database on every request, so role changes and
  * suspensions take effect immediately. Dev: with VITE_DEV_FAKE_AUTH=true and no real session, requests are the demo
@@ -15,9 +15,18 @@ const DEMO_USER = Object.freeze({
   name: 'Ahmed Khan',
   role: config.fakeRole,
   verified: true,
+  department: 'SEECS',
+  batch: '2023',
 });
 
-const toSessionUser = (u) => ({ id: String(u._id), name: u.name, role: u.role, verified: u.verified });
+const toSessionUser = (u) => ({
+  id: String(u._id),
+  name: u.name,
+  role: u.role,
+  verified: u.verified,
+  department: u.department || '',
+  batch: u.batch || '',
+});
 
 /** Resolves the user for a request: real session first, then the dev fake user, else null. */
 async function resolveUser(req) {
@@ -39,7 +48,9 @@ async function resolveUser(req) {
 
 /** CSRF: a state-changing request carried by the real session cookie must echo the XSRF-TOKEN cookie in a header. */
 const csrfProblem = (req) =>
-  req.sessionSource === 'cookie' && !csrfOk(req) ? new HttpError(403, 'Security check failed. Refresh the page and try again.', { code: 'csrf' }) : null;
+  req.sessionSource === 'cookie' && !csrfOk(req)
+    ? new HttpError(403, 'Security check failed. Refresh the page and try again.', { code: 'csrf' })
+    : null;
 
 /** Sets req.user when a session exists, never fails with 401. */
 const optionalAuth = async (req, res, next) => {

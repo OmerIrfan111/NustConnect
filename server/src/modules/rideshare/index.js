@@ -1,13 +1,16 @@
-/** rideshare server manifest: BASE STUB. Replace this file when the module is built; keep `slug` and `router`. See docs/CONTRACTS.md §1. */
+/** rideshare server manifest. Mounted at /api/rideshare. See docs/modules/rideshare/README.md. */
 const express = require('express');
+const { requireAuth } = require('../auth/session');
+const rides = require('./controllers/rideController');
+const { searchProvider, summaryProvider, moderationHooks, deleteUserData } = require('./providers');
 
 const router = express.Router();
+
 router.get('/ping', (req, res) => res.json({ ok: true, slug: 'rideshare' }));
 
-module.exports = {
-  slug: 'rideshare',
-  router,
-  // searchProvider: async (q, { limit }) => [],
-  // summaryProvider: async (userId) => ({ stat: { label: '', value: 0 }, recent: [] }),
-  // moderationHooks: { hide: async (id) => {}, restore: async (id) => {} },
-};
+router.get('/rides', requireAuth, rides.listRides);
+router.post('/rides', requireAuth, rides.createRide);
+router.get('/rides/:id', requireAuth, rides.getRide);
+router.post('/rides/:id/requests', requireAuth, rides.requestSeat);
+
+module.exports = { slug: 'rideshare', router, searchProvider, summaryProvider, moderationHooks, deleteUserData };
