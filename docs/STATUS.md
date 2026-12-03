@@ -40,7 +40,6 @@ moderator/admin, guest) at 1440 / 768 / 375 px: no console or HTTP errors, no ho
 
 ## Tech debt (Stage 1)
 
-- `campus`, `lostfound` and `support` reach `dashboard/notify` through a `path.resolve` workaround. Make it a sanctioned contract import.
 - Landing page and shell use local button and card styles instead of the `@core/ui` kit.
 - Route tests print harmless network errors from real pages calling the API in jsdom.
 - No scheduler for the dashboard email digest and campus bill reminders.
@@ -50,7 +49,7 @@ moderator/admin, guest) at 1440 / 768 / 375 px: no console or HTTP errors, no ho
 
 **Fixed in Stage 1 so far:** dev ports configurable (`CLIENT_PORT`, `PORT`); demo account per role (`npm run seed -- auth`);
 real-stack smoke test; per-session rate limiting + `TRUST_PROXY`; a 429 or outage no longer signs users out; tests no
-longer read the developer's `.env`; flaky dashboard test; horizontal scroll on /profile, /complaints/new and admin pages.
+longer read the developer's `.env`; flaky dashboard test; `notify()` is a sanctioned contract import (no lint workaround); horizontal scroll on /profile, /complaints/new and admin pages.
 
 ## Decisions log
 
