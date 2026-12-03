@@ -376,6 +376,60 @@ async function main() {
   const faq = await guest.get('/api/support/faq?q=library');
   check('guest can search the FAQ', faq.status === 200, faq.status);
 
+  // ------------------------------------------------------------------ rideshare (Assignment 2 journey 2)
+  section('rideshare');
+  const sampleRides = await student.get('/api/rideshare/rides');
+  check(
+    'find a ride lists upcoming rides',
+    sampleRides.status === 200 && Array.isArray(sampleRides.data?.rides),
+    sampleRides.status,
+  );
+  const toNust = await student.get('/api/rideshare/rides?to=NUST&maxPrice=250');
+  check(
+    'search + filters narrow the results',
+    toNust.status === 200 && toNust.data.rides.every((r) => /nust/i.test(r.to) && r.pricePerSeat <= 250),
+    toNust.data?.rides?.slice(0, 2),
+  );
+  const pkt = new Date(Date.now() + 5 * 3600000 + 86400000).toISOString().slice(0, 10);
+  const posted = await alumni.post('/api/rideshare/rides', {
+    from: `[smoke] Islamabad F-7 ${RUN}`,
+    to: 'NUST H-12',
+    date: pkt,
+    time: '08:10',
+    seats: 2,
+    pricePerSeat: 220,
+  });
+  const rideIdSmoke = posted.data?.ride?.id;
+  check('post a ride', posted.status === 201 && rideIdSmoke, posted.data);
+  const driverUnreadBefore = (await alumni.get('/api/dashboard/notifications/unread-count')).data?.unread ?? 0;
+  const ownReq = await alumni.post(`/api/rideshare/rides/${rideIdSmoke}/requests`, { seats: 1 });
+  check('driver cannot request a seat on their own ride', ownReq.status === 409, ownReq.status);
+  const seatReq = await student.post(`/api/rideshare/rides/${rideIdSmoke}/requests`, { seats: 1, message: '[smoke]' });
+  check(
+    'passenger requests a seat',
+    seatReq.status === 201 && seatReq.data?.request?.status === 'requested',
+    seatReq.data,
+  );
+  const dupReq = await student.post(`/api/rideshare/rides/${rideIdSmoke}/requests`, { seats: 1 });
+  check('a second request on the same ride is refused', dupReq.status === 409, dupReq.status);
+  const driverUnreadAfter = (await alumni.get('/api/dashboard/notifications/unread-count')).data?.unread ?? 0;
+  check('the driver is notified of the request', driverUnreadAfter === driverUnreadBefore + 1, {
+    driverUnreadBefore,
+    driverUnreadAfter,
+  });
+  const asDriver = await alumni.get(`/api/rideshare/rides/${rideIdSmoke}`);
+  check(
+    'the driver sees the request on the ride page',
+    asDriver.data?.isDriver === true && asDriver.data?.requests?.length === 1,
+    asDriver.data,
+  );
+  const rideSummary = await student.get('/api/dashboard/summary');
+  check(
+    'dashboard "Active Rides" comes from rideshare',
+    (rideSummary.data?.stats || []).some((s) => s.module === 'rideshare' && s.value >= 1),
+    rideSummary.data?.stats,
+  );
+
   // ------------------------------------------------------------------ database privacy checks
   section('database privacy');
   await mongoose.connect(config.mongoUri);
@@ -410,6 +464,12 @@ async function main() {
 
   // ------------------------------------------------------------------ cleanup
   await db.collection('campus_bills').deleteMany({ title: /^\[smoke\]/ });
+  const smokeRides = await db
+    .collection('rideshare_rides')
+    .find({ from: /^\[smoke\]/ })
+    .toArray();
+  await db.collection('rideshare_requests').deleteMany({ rideId: { $in: smokeRides.map((r) => String(r._id)) } });
+  await db.collection('rideshare_rides').deleteMany({ from: /^\[smoke\]/ });
   await db.collection('lostfound_items').deleteMany({ title: /^\[smoke\]/ });
   await db.collection('support_complaints').deleteMany({ title: /^\[smoke\]/ });
   await db.collection('support_helpbox').deleteMany({ question: /^\[smoke\]/ });
