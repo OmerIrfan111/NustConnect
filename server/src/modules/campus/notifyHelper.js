@@ -1,18 +1,17 @@
-const path = require('node:path');
-
-const notifyModulePath = path.resolve(__dirname, '../dashboard/notify');
+/**
+ * Sends an in-app notification through the dashboard module's notify() contract (docs/CONTRACTS.md §4).
+ * dashboard/notify.js is a sanctioned cross-module import (eslint.config.mjs CONTRACT_FILES).
+ * Never throws: a failed notification must not fail the request that triggered it.
+ */
+const { notify } = require('../dashboard/notify');
 
 async function notifyUser(userId, payload) {
   if (!userId || !payload?.title) return null;
   try {
-    const mod = require(notifyModulePath);
-    if (typeof mod?.notify === 'function') {
-      return await mod.notify(String(userId), payload);
-    }
+    return await notify(String(userId), payload);
   } catch {
-    // Optional contract
+    return null;
   }
-  return null;
 }
 
 module.exports = { notifyUser };

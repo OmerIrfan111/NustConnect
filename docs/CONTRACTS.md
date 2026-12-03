@@ -50,7 +50,7 @@ Every module answers `GET /api/<slug>/ping → { ok: true, slug }`.
 | Client | `client/src/modules/auth/useAuth.js` | `<AuthProvider>` (core wraps the app) and `useAuth() → { user, isAuthenticated, login, logout }`, `user = { id, name, email, role, verified, department, batch }` |
 
 Roles: `student`, `alumni`, `moderator`, `admin`. With `VITE_DEV_FAKE_AUTH=true`, the demo user "Ahmed Khan" is signed in
-(`VITE_DEV_FAKE_ROLE` sets the role). These two files are the **only** sanctioned cross-module imports.
+(`VITE_DEV_FAKE_ROLE` sets the role). These two files and `dashboard/notify.js` (§4) are the **only** sanctioned cross-module imports.
 
 ## 3. Server registry members
 
@@ -75,8 +75,8 @@ notify(userId, { type, title, body, link, important })   // link = client route,
 ```
 
 `important: true` also puts the item in the daily email digest. Never throws.
-**Known debt (Stage 1):** `campus`, `lostfound` and `support` currently reach this file through a `path.resolve` workaround in
-their `notifyHelper.js`. It is to become a sanctioned import like the session contract.
+Modules call it with `require('../dashboard/notify')`: it is a sanctioned cross-module import like the session contract
+(`CONTRACT_FILES` in `eslint.config.mjs`). Nothing else in `dashboard` may be imported.
 
 ## 5. Reporting
 

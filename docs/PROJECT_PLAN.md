@@ -37,7 +37,7 @@ code easy to change and is what the SRS asks for (NFR Maintainability, O5):
 2. **Auto-discovery, no central lists.** Client manifests (`module.config.js`) and server manifests (`index.js`) are found by glob.
    Adding a route, sidebar item or API never means editing a shared table.
 3. **Modules don't import each other.** They talk through the contracts in `docs/CONTRACTS.md` or link by route path. ESLint
-   enforces this. The only allowed cross-module imports are the session contract (`auth/useAuth.js`, `auth/session.js`).
+   enforces this. The only allowed cross-module imports are the session contract (`auth/useAuth.js`, `auth/session.js`) and `dashboard/notify.js`.
 4. **Core is shared code, not frozen.** `client/src/core/`, `server/src/core/` and root configs can be changed directly. A core
    change must keep every module's tests green and, if it changes a contract, update `docs/CONTRACTS.md` in the same commit.
 5. **Collections are prefixed with the module slug** (`rideshare_rides`). Seeds live in `server/src/modules/<slug>/seed.js`.
@@ -78,9 +78,8 @@ back to sample data until it lands.
 - [ ] `campus`: map with tiles and with tiles blocked (fallback list). Guide public. Bill with 3 people, all split methods, payments, settle-up.
 
 **Tech debt to clear**
-- [ ] `notify()` access: `campus`, `lostfound` and `support` each reach `dashboard/notify` through a `path.resolve` workaround that
-      dodges the lint rule. Make `dashboard/notify.js` an allowed contract import in `eslint.config.mjs` (like the session contract),
-      replace the three `notifyHelper.js` files with a direct require, and update `docs/CONTRACTS.md`.
+- [x] `notify()` access: `dashboard/notify.js` is now a sanctioned contract import (`CONTRACT_FILES` in `eslint.config.mjs`);
+      the `path.resolve` workaround in `campus`, `lostfound` and `support` is gone.
 - [ ] Landing page and shell use their own button and card styles. Switch them to the `@core/ui` kit (Button, Card, ServiceCard, Badge).
 - [ ] Route tests print harmless network errors because real pages now call the API in jsdom. Add a default axios mock in `client/src/test/setup.js`.
 - [ ] Reminder jobs (dashboard email digest, campus bill reminders) need a trigger. Add a small in-process daily scheduler (dev) or document a cron line.
