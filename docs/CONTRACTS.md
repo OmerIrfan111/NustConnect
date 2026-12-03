@@ -46,7 +46,7 @@ Every module answers `GET /api/<slug>/ping → { ok: true, slug }`.
 
 | Side | File | Exports |
 |------|------|---------|
-| Server | `server/src/modules/auth/session.js` | `requireAuth`, `optionalAuth`, `requireRole(...roles)` (Express middleware; sets `req.user = { id, name, role, verified }`). State-changing requests also need the CSRF header. |
+| Server | `server/src/modules/auth/session.js` | `requireAuth`, `optionalAuth`, `requireRole(...roles)` (Express middleware; sets `req.user = { id, name, role, verified, department, batch }`). State-changing requests also need the CSRF header. |
 | Client | `client/src/modules/auth/useAuth.js` | `<AuthProvider>` (core wraps the app) and `useAuth() → { user, isAuthenticated, login, logout }`, `user = { id, name, email, role, verified, department, batch }` |
 
 Roles: `student`, `alumni`, `moderator`, `admin`. With `VITE_DEV_FAKE_AUTH=true`, the demo user "Ahmed Khan" is signed in
