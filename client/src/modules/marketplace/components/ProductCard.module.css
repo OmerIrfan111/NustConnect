@@ -1,0 +1,43 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 100%;
+  padding: var(--nc-space-3);
+  background: var(--nc-surface);
+  border: 1px solid var(--nc-border);
+  border-radius: var(--nc-radius-md);
+  box-shadow: var(--nc-shadow-card);
+  transition:
+    border-color var(--nc-dur) var(--nc-ease),
+    box-shadow var(--nc-dur) var(--nc-ease);
+}
+.card:hover {
+  border-color: var(--nc-amber);
+  box-shadow: var(--nc-shadow-card-hover);
+}
+.title {
+  margin-top: var(--nc-space-2);
+  font-size: var(--nc-fs-body);
+  font-weight: var(--nc-fw-semibold);
+  line-height: 1.3;
+}
+.price {
+  display: flex;
+  align-items: center;
+  gap: var(--nc-space-2);
+  font-size: var(--nc-fs-card);
+  font-weight: var(--nc-fw-bold);
+  color: var(--nc-navy);
+}
+.meta {
+  font-size: var(--nc-fs-small);
+  color: var(--nc-text-2);
+}
+/* Push View Details to the bottom so buttons line up across a row of cards. */
+.meta:last-of-type {
+  margin-bottom: var(--nc-space-3);
+}
+.card > :last-child {
+  margin-top: auto;
+}

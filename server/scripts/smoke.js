@@ -430,6 +430,59 @@ async function main() {
     rideSummary.data?.stats,
   );
 
+  // ------------------------------------------------------------------ marketplace (Assignment 2 journey 3a + CRUD)
+  section('marketplace');
+  const market = await student.get('/api/marketplace/items?category=electronics&sort=price-asc');
+  const prices = (market.data?.items || []).map((i) => i.price);
+  check(
+    'category chip + sort come from the database',
+    market.status === 200 &&
+      prices.every((p, i) => i === 0 || prices[i - 1] <= p) &&
+      market.data.items.every((i) => i.category === 'electronics'),
+    prices,
+  );
+  const listed = await alumni.post('/api/marketplace/items', {
+    title: `[smoke] Graphing Calculator ${RUN}`,
+    description: 'TI-84 Plus, works fine, cover included.',
+    category: 'electronics',
+    condition: 'good',
+    price: 6000,
+  });
+  const itemId = listed.data?.item?.id;
+  check('post an item', listed.status === 201 && itemId, listed.data);
+  const sellerUnreadBefore = (await alumni.get('/api/dashboard/notifications/unread-count')).data?.unread ?? 0;
+  const interest = await student.post(`/api/marketplace/items/${itemId}/interest`);
+  await student.post(`/api/marketplace/items/${itemId}/interest`);
+  const sellerUnreadAfter = (await alumni.get('/api/dashboard/notifications/unread-count')).data?.unread ?? 0;
+  check(
+    'contact seller notifies the seller exactly once',
+    interest.status === 200 && sellerUnreadAfter === sellerUnreadBefore + 1,
+    { sellerUnreadBefore, sellerUnreadAfter },
+  );
+  const itemView = await student.get(`/api/marketplace/items/${itemId}`);
+  check(
+    'item details never expose who contacted the seller',
+    itemView.status === 200 && !hasKeyDeep(itemView.data, ['interestedIds']),
+    Object.keys(itemView.data || {}),
+  );
+  const soldByOther = await student.patch(`/api/marketplace/items/${itemId}/status`, { status: 'sold' });
+  const soldBySeller = await alumni.patch(`/api/marketplace/items/${itemId}/status`, { status: 'sold' });
+  check(
+    'only the seller can mark the item sold',
+    soldByOther.status === 403 && soldBySeller.data?.item?.status === 'sold',
+    [soldByOther.status, soldBySeller.status],
+  );
+  const afterSold = await student.get(`/api/marketplace/items?q=${encodeURIComponent(`Graphing Calculator ${RUN}`)}`);
+  check('sold items drop out of the default list', afterSold.data?.total === 0, afterSold.data?.total);
+  const delOther = await student.del(`/api/marketplace/items/${itemId}`);
+  const delSeller = await alumni.del(`/api/marketplace/items/${itemId}`);
+  const goneItem = await student.get(`/api/marketplace/items/${itemId}`);
+  check(
+    'only the seller can delete; then it is gone',
+    delOther.status === 403 && delSeller.status === 204 && goneItem.status === 404,
+    [delOther.status, delSeller.status, goneItem.status],
+  );
+
   // ------------------------------------------------------------------ database privacy checks
   section('database privacy');
   await mongoose.connect(config.mongoUri);
@@ -471,6 +524,7 @@ async function main() {
   await db.collection('rideshare_requests').deleteMany({ rideId: { $in: smokeRides.map((r) => String(r._id)) } });
   await db.collection('rideshare_rides').deleteMany({ from: /^\[smoke\]/ });
   await db.collection('lostfound_items').deleteMany({ title: /^\[smoke\]/ });
+  await db.collection('marketplace_items').deleteMany({ title: /^\[smoke\]/ });
   await db.collection('support_complaints').deleteMany({ title: /^\[smoke\]/ });
   await db.collection('support_helpbox').deleteMany({ question: /^\[smoke\]/ });
   await mongoose.disconnect();
