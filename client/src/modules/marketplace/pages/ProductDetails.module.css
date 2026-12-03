@@ -1,0 +1,126 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nc-space-5);
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nc-space-1);
+  justify-self: start;
+  font-size: var(--nc-fs-small);
+  font-weight: var(--nc-fw-semibold);
+  color: var(--nc-teal-700);
+}
+.back:hover {
+  text-decoration: underline;
+}
+/* Prototype: photo on the left, details on the right (1fr 1fr) */
+.layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--nc-space-8);
+  align-items: start;
+}
+.gallery {
+  display: grid;
+  gap: var(--nc-space-3);
+}
+.thumbs {
+  display: flex;
+  gap: var(--nc-space-2);
+}
+.thumb,
+.thumbOn {
+  width: 72px;
+  height: 56px;
+  padding: 0;
+  border: 2px solid var(--nc-border);
+  border-radius: var(--nc-radius-sm);
+  overflow: hidden;
+  background: none;
+}
+.thumbOn {
+  border-color: var(--nc-teal);
+}
+.thumb img,
+.thumbOn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.info {
+  display: grid;
+  gap: var(--nc-space-4);
+  align-content: start;
+  min-width: 0;
+}
+.category {
+  font-size: var(--nc-fs-xs);
+  font-weight: var(--nc-fw-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--nc-teal-700);
+}
+.title {
+  font-size: var(--nc-fs-page);
+  color: var(--nc-navy);
+  margin-top: calc(-1 * var(--nc-space-3));
+}
+.price {
+  font-size: 28px;
+  font-weight: var(--nc-fw-bold);
+  color: var(--nc-navy);
+}
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nc-space-2);
+}
+.h2 {
+  font-size: var(--nc-fs-card);
+  margin-bottom: var(--nc-space-2);
+}
+.seller {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nc-space-2);
+  font-weight: var(--nc-fw-semibold);
+}
+.muted {
+  font-size: var(--nc-fs-small);
+  color: var(--nc-text-2);
+}
+.description {
+  color: var(--nc-text-2);
+  white-space: pre-line;
+}
+.manage {
+  border-color: var(--nc-teal);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nc-space-3);
+  margin-top: var(--nc-space-2);
+}
+.error {
+  color: var(--nc-danger);
+  font-size: var(--nc-fs-small);
+}
+.notice {
+  padding: var(--nc-space-3) var(--nc-space-4);
+  border-radius: var(--nc-radius-sm);
+  background: var(--nc-teal-light);
+  color: var(--nc-teal-700);
+  font-size: var(--nc-fs-small);
+}
+
+@media (max-width: 1023px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--nc-space-5);
+  }
+}
