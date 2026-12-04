@@ -47,7 +47,8 @@ New accounts can register with any `@nust.edu.pk` or `@students.nust.edu.pk` ema
 server console in development (no SMTP needed).
 
 **Ports in use?** Set `PORT` (API), `CLIENT_PORT` and `CLIENT_URL` in `.env`, for example `PORT=5050`, `CLIENT_PORT=5199`,
-`CLIENT_URL=http://localhost:5199`. The Vite proxy follows `PORT`.
+`CLIENT_URL=http://localhost:5199`. The Vite proxy follows `PORT`. Avoid ports that browsers block (for example 5060, 5061, 6000):
+`fetch` refuses them with "bad port".
 
 **Check it works:** with the app running, `npm run smoke` drives the real API and database (sign-in, every role, all
 modules, privacy rules) and prints a pass / fail line per check.
