@@ -43,7 +43,7 @@ Done 2026-12-04 with axe-core 4.10 (WCAG 2.0/2.1 A + AA rules) in headless Chrom
 - [x] Keyboard: "Skip to content" is the first Tab stop, focus order follows the layout, every focused element shows the
       focus ring.
 
-## 3. Report (4–6 pages, PDF)
+## 3. Report (4–6 pages, PDF): ✅ written 2026-12-04
 
 1. Project recap and refinements: concept, changes since A2, FRs implemented (one-line reason each), future work.
 2. Technology stack with a short justification per choice.
@@ -56,8 +56,12 @@ Done 2026-12-04 with axe-core 4.10 (WCAG 2.0/2.1 A + AA rules) in headless Chrom
 
 ## 4. Submission package (single compressed folder)
 
-- [ ] PDF report
-- [ ] Complete source code (front end and back end), without `node_modules`, `.env` or uploads
-- [ ] README with setup and run instructions (tested on a clean clone)
-- [ ] Database scripts / sample data (`npm run seed -- all`, demo accounts)
-- [ ] Link to the shared Git repository (also in the report)
+Built 2026-12-04 in `WebEngProject/Assignment 3/submission/` (outside the repo, because the report carries student IDs):
+`Assignment3_MuhammadOmer502830_MusaNadeem501775_AliAbdullah501454.zip`.
+
+- [x] PDF report: 6 pages (sections 1–7) + Appendix A (screenshots of the remaining pages). Source: `WebEngProject/Assignment 3/report/report.html`.
+- [x] Complete source code: `git archive` of `main` (no `node_modules`, `.env` or uploads)
+- [x] README with setup and run instructions, tested on a fresh clone (`npm ci`, `npm run seed -- all`, `npm run dev`, smoke 97/97)
+- [x] Database scripts / sample data: Mongoose models + `seed.js` per module, demo accounts (`SUBMISSION.txt` explains)
+- [x] Link to the shared Git repository (in the report and `SUBMISSION.txt`)
+- [ ] Submitted on LMS (by the team)
