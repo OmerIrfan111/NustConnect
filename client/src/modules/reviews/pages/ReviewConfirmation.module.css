@@ -1,0 +1,40 @@
+.card {
+  max-width: 620px;
+  margin: var(--nc-space-10) auto;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: var(--nc-space-4);
+}
+.ok {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--nc-teal-light);
+  color: var(--nc-teal-700);
+}
+.title {
+  font-size: 28px;
+  color: var(--nc-navy);
+}
+.text {
+  color: var(--nc-text-2);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--nc-space-3);
+  margin-top: var(--nc-space-2);
+}
+
+@media (max-width: 767px) {
+  .card {
+    margin: var(--nc-space-4) auto;
+  }
+  .title {
+    font-size: var(--nc-fs-section);
+  }
+}

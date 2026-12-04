@@ -1,0 +1,116 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nc-space-5);
+}
+/* WF-05 filter bar: four fields in one row */
+.filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--nc-space-4);
+  align-items: end;
+}
+.filters > * {
+  min-width: 0;
+}
+/* Reviews + "Popular on campus" (prototype: 1fr 320px) */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: var(--nc-space-6);
+  align-items: start;
+}
+.list {
+  display: grid;
+  gap: var(--nc-space-4);
+  min-width: 0;
+}
+.items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--nc-space-4);
+}
+.popular {
+  padding: var(--nc-space-5);
+  background: var(--nc-surface);
+  border: 1px solid var(--nc-border);
+  border-radius: var(--nc-radius-md);
+  box-shadow: var(--nc-shadow-card);
+  position: sticky;
+  top: calc(var(--nc-topbar-h) + var(--nc-space-4));
+}
+.popularTitle {
+  font-size: var(--nc-fs-card);
+  margin-bottom: var(--nc-space-4);
+}
+.popularList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--nc-space-2);
+}
+.popularItem {
+  display: flex;
+  align-items: center;
+  gap: var(--nc-space-3);
+  padding: var(--nc-space-2);
+  border-radius: var(--nc-radius-sm);
+}
+.popularItem:hover {
+  background: var(--nc-bg);
+}
+.rank {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: var(--nc-radius-md);
+  display: grid;
+  place-items: center;
+  font-weight: var(--nc-fw-bold);
+}
+.tone0 {
+  background: var(--nc-teal-light);
+  color: var(--nc-teal-700);
+}
+.tone1 {
+  background: var(--nc-amber-light);
+  color: var(--nc-amber-ink);
+}
+.tone2 {
+  background: var(--nc-navy-light);
+  color: var(--nc-navy);
+}
+.popularText {
+  display: grid;
+  min-width: 0;
+  font-size: var(--nc-fs-small);
+}
+.muted {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--nc-fs-xs);
+  color: var(--nc-text-2);
+}
+
+@media (max-width: 1023px) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .popular {
+    position: static;
+  }
+}
+@media (max-width: 767px) {
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
