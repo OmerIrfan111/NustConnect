@@ -19,8 +19,8 @@
   transform: translateY(1px);
 }
 .btnTeal {
-  background: var(--nc-teal);
-  border-color: var(--nc-teal);
+  background: var(--nc-teal-700);
+  border-color: var(--nc-teal-700);
   color: var(--nc-on-primary);
 }
 .btnWhite {
@@ -259,7 +259,7 @@
   color: var(--nc-navy);
 }
 .ctaSub {
-  color: var(--nc-text-2);
+  color: var(--nc-text-2-strong);
   margin: var(--nc-space-3) 0 var(--nc-space-5);
 }
 

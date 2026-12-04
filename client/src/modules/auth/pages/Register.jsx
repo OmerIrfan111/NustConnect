@@ -68,7 +68,7 @@ export default function Register() {
     <AuthLayout>
       <h2 className={styles.title}>Join the NUST Community</h2>
       <p className={styles.lead}>
-        Institutional email verification is required to keep our community trusted (prototype only).
+        Institutional email verification is required to keep our community trusted.
       </p>
 
       {formError && (
