@@ -1,7 +1,11 @@
+import { lazy } from 'react';
 import { Star, Briefcase, GraduationCap } from 'lucide-react';
 import { placeholder } from '@core/pages/Placeholder.jsx';
 
-const P = (title) => placeholder('reviews', title);
+const ReviewHub = lazy(() => import('./pages/ReviewHub.jsx'));
+const WriteReview = lazy(() => import('./pages/WriteReview.jsx'));
+const ReviewConfirmation = lazy(() => import('./pages/ReviewConfirmation.jsx'));
+const ReviewDetail = lazy(() => import('./pages/ReviewDetail.jsx'));
 
 export default {
   slug: 'reviews',
@@ -12,12 +16,13 @@ export default {
     { label: 'Alumni', path: '/alumni', icon: GraduationCap, group: 'more', order: 220 },
   ],
   routes: [
-    { path: '/reviews', component: P('Campus Review Hub'), title: 'Review Hub' },
-    { path: '/reviews/new', component: P('Write a Review'), title: 'Write a Review' },
-    { path: '/reviews/confirmation', component: P('Review Confirmation'), title: 'Review submitted' },
-    { path: '/reviews/:id', component: P('Review details'), title: 'Review' },
-    { path: '/opportunities', component: P('Opportunities'), title: 'Opportunities' },
-    { path: '/alumni', component: P('Alumni Directory'), title: 'Alumni' },
+    { path: '/reviews', component: ReviewHub, title: 'Review Hub' },
+    { path: '/reviews/new', component: WriteReview, title: 'Write a Review' },
+    { path: '/reviews/confirmation', component: ReviewConfirmation, title: 'Review submitted' },
+    { path: '/reviews/:id', component: ReviewDetail, title: 'Review' },
+    // Opportunities is Phase 2, alumni directory Phase 3 (docs/modules/reviews/README.md).
+    { path: '/opportunities', component: placeholder('reviews', 'Opportunities'), title: 'Opportunities' },
+    { path: '/alumni', component: placeholder('reviews', 'Alumni Directory'), title: 'Alumni' },
   ],
   publicRoutes: [],
   adminRoutes: [],

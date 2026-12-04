@@ -483,6 +483,60 @@ async function main() {
     [delOther.status, delSeller.status, goneItem.status],
   );
 
+  // ------------------------------------------------------------------ reviews (Assignment 2 journey 3b)
+  section('reviews');
+  const cafes = (await student.get('/api/reviews/entities?type=cafe')).data?.entities || [];
+  check('review hub lists places with their average rating', cafes.length > 0, cafes.length);
+  const popularList = (await student.get('/api/reviews/popular?type=teacher')).data?.popular || [];
+  const avgs = popularList.map((p) => p.avgRating);
+  check(
+    'popular on campus is ranked by average rating',
+    avgs.every((a, i) => i === 0 || avgs[i - 1] >= a),
+    avgs,
+  );
+  const filteredReviews = await student.get('/api/reviews/reviews?type=teacher&minRating=4');
+  check(
+    'tab + rating filter',
+    filteredReviews.data.reviews.every((r) => r.entity.type === 'teacher' && r.rating >= 4),
+    filteredReviews.data.total,
+  );
+  check('reviews never expose the author id', !hasKeyDeep(filteredReviews.data, ['authorId']), null);
+  const target = cafes[0];
+  const before = target.avgRating;
+  const written = await student.post('/api/reviews/reviews', {
+    entityId: target.id,
+    rating: 1,
+    title: `[smoke] review ${RUN}`,
+    body: 'Smoke test review, removed at the end of the run.',
+    anonymous: true,
+  });
+  check(
+    'write an anonymous review',
+    written.status === 201 && written.data?.review?.author?.name === 'Anonymous Student',
+    written.data,
+  );
+  const again = await student.post('/api/reviews/reviews', {
+    entityId: target.id,
+    rating: 5,
+    title: 'Again',
+    body: 'A second review of the same place should be refused.',
+  });
+  check('one review per student per place', again.status === 409, again.status);
+  const after = ((await student.get('/api/reviews/entities?type=cafe')).data?.entities || []).find(
+    (e) => e.id === target.id,
+  );
+  check(
+    'average rating recalculates',
+    after && after.reviewCount === target.reviewCount + 1 && (before === null || after.avgRating <= before),
+    { before, after: after?.avgRating },
+  );
+  const othersView = await alumni.get(`/api/reviews/reviews/${written.data?.review?.id}`);
+  check(
+    "another student sees 'Anonymous Student', not the author",
+    othersView.data?.review?.author?.name === 'Anonymous Student' && othersView.data?.review?.mine === false,
+    othersView.data?.review?.author,
+  );
+
   // ------------------------------------------------------------------ database privacy checks
   section('database privacy');
   await mongoose.connect(config.mongoUri);
@@ -525,6 +579,7 @@ async function main() {
   await db.collection('rideshare_rides').deleteMany({ from: /^\[smoke\]/ });
   await db.collection('lostfound_items').deleteMany({ title: /^\[smoke\]/ });
   await db.collection('marketplace_items').deleteMany({ title: /^\[smoke\]/ });
+  await db.collection('reviews_reviews').deleteMany({ title: /^\[smoke\]/ });
   await db.collection('support_complaints').deleteMany({ title: /^\[smoke\]/ });
   await db.collection('support_helpbox').deleteMany({ question: /^\[smoke\]/ });
   await mongoose.disconnect();
