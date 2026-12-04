@@ -55,7 +55,7 @@
 }
 .active,
 .active:hover {
-  background: var(--nc-teal);
+  background: var(--nc-teal-700);
   color: var(--nc-on-primary);
   font-weight: var(--nc-fw-semibold);
 }

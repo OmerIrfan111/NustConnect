@@ -102,7 +102,7 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--nc-teal);
+  background: var(--nc-teal-700);
   color: var(--nc-on-primary);
   font-size: var(--nc-fs-label);
   font-weight: var(--nc-fw-semibold);

@@ -118,3 +118,9 @@
   color: var(--nc-text-2);
   font-size: var(--nc-fs-small);
 }
+
+/* Supporting text on the light-teal unread background needs the stronger grey for WCAG AA. */
+.unread .itemBody,
+.unread .itemWhen {
+  color: var(--nc-text-2-strong);
+}
