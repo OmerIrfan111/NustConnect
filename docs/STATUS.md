@@ -30,7 +30,7 @@
 | campus | ✅ built | ✅ built | ✅ built | ⏳ API + browser ✅, see module QA log |
 | rideshare | ✅ built | ⬜ | ⬜ | ✅ Phase 1 (smoke + browser) |
 | marketplace | ✅ built | ⏳ sold/delete done | ⬜ | ✅ Phase 1 (smoke + browser) |
-| reviews | ⬜ | ⬜ | ⬜ | ⬜ |
+| reviews | ✅ built | ⏳ ratings + one per user done | ⏳ anonymity done | ✅ Phase 1 (smoke + browser) |
 
 Legend: ⬜ not started · ⏳ in progress · ✅ done
 
