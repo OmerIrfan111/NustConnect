@@ -23,7 +23,7 @@
 }
 .full {
   background: var(--nc-border);
-  color: var(--nc-text-2);
+  color: var(--nc-text-2-strong);
 }
 .neutral {
   background: var(--nc-navy-light);

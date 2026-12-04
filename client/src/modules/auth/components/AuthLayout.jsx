@@ -12,7 +12,7 @@ export default function AuthLayout({ children }) {
           <h1 className={styles.headline}>One campus. One community. Everything connected.</h1>
           <p className={styles.sub}>A trusted, verified student community for rides, reviews, marketplace and more.</p>
           <p className={styles.badge}>
-            <Check size={16} aria-hidden="true" /> Verified NUST community (prototype — no real verification)
+            <Check size={16} aria-hidden="true" /> Verified NUST community: sign-up needs a NUST email
           </p>
         </div>
       </aside>

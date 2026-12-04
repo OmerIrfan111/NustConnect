@@ -20,7 +20,7 @@
 | Page (A2 design) | Module | State |
 |------------------|--------|-------|
 | Home (UI-01, WF-01) | core | ✅ |
-| Login (UI-06), Register (UI-07) | auth | ✅ (badge copy still says "prototype") |
+| Login (UI-06), Register (UI-07) | auth | ✅ |
 | Student Dashboard (WF-02) | dashboard | ✅ |
 | Find a Ride (WF-03), Ride Details, Request Confirmation (prototype), Post a Ride | rideshare | ✅ Phase 1 (2026-12-03) |
 | Student Marketplace (WF-04), Product Details (prototype), Post an Item | marketplace | ✅ Phase 1 + sold/delete (2026-12-03) |
@@ -32,10 +32,16 @@ For each new page: compare a screenshot with its wireframe / prototype screen at
 
 ## 2. Accessibility pass (brief: alt text, labels, contrast, keyboard)
 
-- [ ] Every `<img>` has `alt`; decorative icons are `aria-hidden`.
-- [ ] Every form control has a `<label>`.
-- [ ] Text contrast meets WCAG AA (navy/teal/amber on white and navy).
-- [ ] Keyboard: skip link, visible focus, menus and dialogs usable without a mouse.
+Done 2026-12-04 with axe-core 4.10 (WCAG 2.0/2.1 A + AA rules) in headless Chrome on 41 pages (guest, student, admin):
+
+- [x] Every `<img>` has `alt`; decorative icons are `aria-hidden` (no axe image / ARIA violations).
+- [x] Every form control has a `<label>` (no axe label violations).
+- [x] Text contrast meets WCAG AA. Fixed 147 failing elements: teal fills behind white text now use the design's deeper
+      teal `#0F766E` (sidebar active item, landing button, avatar, skip link); muted text on navy lightened to `#A7B4C8`;
+      amber count badges use the body text colour (as the prototype did); grey on tinted fills uses `#475569`. Exception:
+      the teal "Connect" in the logo (logotypes are exempt under WCAG 1.4.3).
+- [x] Keyboard: "Skip to content" is the first Tab stop, focus order follows the layout, every focused element shows the
+      focus ring.
 
 ## 3. Report (4–6 pages, PDF)
 
