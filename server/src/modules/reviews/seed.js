@@ -1,4 +1,256 @@
-/** Seed data for reviews. Run: npm run seed -- reviews. Collections must be prefixed `reviews_`. */
+/**
+ * Seed data for reviews. Run: npm run seed -- reviews.
+ * Replaces only sample entities and reviews (isSample). Teachers are fictional ("Dr. Sample (CS)", as in the prototype) so no
+ * real person is reviewed; every review is labelled sample data in the UI.
+ */
+const Entity = require('./models/Entity');
+const Review = require('./models/Review');
+
+const ENTITIES = [
+  {
+    key: 'cs',
+    name: 'Dr. Sample (CS)',
+    type: 'teacher',
+    department: 'SEECS',
+    description: 'Sample teacher profile: Data Structures and Algorithms.',
+  },
+  {
+    key: 'ee',
+    name: 'Dr. Sample (EE)',
+    type: 'teacher',
+    department: 'SEECS',
+    description: 'Sample teacher profile: Circuit Analysis.',
+  },
+  {
+    key: 'me',
+    name: 'Dr. Sample (ME)',
+    type: 'teacher',
+    department: 'SMME',
+    description: 'Sample teacher profile: Thermodynamics.',
+  },
+  {
+    key: 'bba',
+    name: 'Ms. Sample (Business)',
+    type: 'teacher',
+    department: 'NBS',
+    description: 'Sample teacher profile: Principles of Marketing.',
+  },
+  {
+    key: 'concordia',
+    name: 'Concordia Food Court',
+    type: 'cafe',
+    department: '',
+    description: 'Central food court with several stalls.',
+  },
+  {
+    key: 'seecscafe',
+    name: 'SEECS Cafe',
+    type: 'cafe',
+    department: 'SEECS',
+    description: 'Small cafe near the SEECS labs.',
+  },
+  {
+    key: 'nbscafe',
+    name: 'NBS Coffee Corner',
+    type: 'cafe',
+    department: 'NBS',
+    description: 'Coffee and snacks at NBS.',
+  },
+  { key: 'h2', name: 'Hostel H-2', type: 'hostel', department: '', description: 'Boys hostel, double rooms.' },
+  {
+    key: 'h10',
+    name: 'Hostel H-10',
+    type: 'hostel',
+    department: '',
+    description: 'Boys hostel, single and double rooms.',
+  },
+  { key: 'h2mess', name: 'Hostel H-2 Mess', type: 'mess', department: '', description: 'Mess for H-2 residents.' },
+  { key: 'h10mess', name: 'Hostel H-10 Mess', type: 'mess', department: '', description: 'Mess for H-10 residents.' },
+  {
+    key: 'seecs',
+    name: 'SEECS',
+    type: 'school',
+    department: 'SEECS',
+    description: 'School of Electrical Engineering and Computer Science.',
+  },
+  {
+    key: 'smme',
+    name: 'SMME',
+    type: 'school',
+    department: 'SMME',
+    description: 'School of Mechanical and Manufacturing Engineering.',
+  },
+  { key: 'nbs', name: 'NBS', type: 'school', department: 'NBS', description: 'NUST Business School.' },
+];
+
+// [entity key, rating, title, body, anonymous, days ago]
+const REVIEWS = [
+  [
+    'cs',
+    5,
+    'Clear and well organised lectures',
+    'Explains every algorithm with a worked example before the code. Assignments are tough but fair, and office hours actually help.',
+    true,
+    2,
+  ],
+  [
+    'cs',
+    4,
+    'Helpful teaching staff',
+    'Quizzes are frequent, so you cannot leave everything for the end. Slides are shared on time and the grading rubric is clear.',
+    false,
+    9,
+  ],
+  [
+    'ee',
+    3,
+    'Good content, fast pace',
+    'Knows the subject well but moves quickly through the derivations. Practising the past papers made a big difference for me.',
+    true,
+    6,
+  ],
+  [
+    'me',
+    4,
+    'Practical examples from industry',
+    'Connects the theory to real plants and machines, which keeps the class interesting. Lab reports are marked strictly.',
+    true,
+    14,
+  ],
+  [
+    'bba',
+    5,
+    'Engaging and interactive classes',
+    'Case studies every week and a lot of class discussion. Presentations are part of the grade, so come prepared.',
+    true,
+    4,
+  ],
+  [
+    'concordia',
+    4,
+    'Affordable and convenient',
+    'Lots of options at reasonable prices. It gets crowded at lunch, so go a little early if you have a lab right after.',
+    false,
+    1,
+  ],
+  [
+    'concordia',
+    3,
+    'Good variety, slow at peak hours',
+    'Food is decent and portions are fair. Queues between 1 and 2 PM can be long.',
+    true,
+    8,
+  ],
+  [
+    'seecscafe',
+    4,
+    'Best tea near the labs',
+    'Quick service and good chai. Seating is limited, but it is perfect for a short break between classes.',
+    true,
+    3,
+  ],
+  [
+    'nbscafe',
+    5,
+    'Great coffee and quiet seating',
+    'Good coffee and a calm place to study between classes. Slightly pricier than the food court but worth it.',
+    true,
+    11,
+  ],
+  [
+    'h2',
+    3,
+    'Decent rooms, Wi-Fi could be better',
+    'Rooms are spacious and clean. The Wi-Fi drops in the evenings when everyone is online.',
+    true,
+    5,
+  ],
+  [
+    'h10',
+    4,
+    'Quiet and well maintained',
+    'Maintenance requests are handled within a day or two. Common room is a nice place to study.',
+    true,
+    12,
+  ],
+  [
+    'h2mess',
+    3,
+    'Consistent but repetitive menu',
+    'Food is hygienic and on time, but the weekly menu repeats a lot. Friday dinner is the highlight.',
+    true,
+    7,
+  ],
+  [
+    'h10mess',
+    4,
+    'Good portions and clean kitchen',
+    'Breakfast is the best meal of the day. The mess committee listens to feedback.',
+    true,
+    10,
+  ],
+  [
+    'seecs',
+    5,
+    'Great labs and active societies',
+    'Well equipped labs and plenty of tech societies and events. Course load is heavy in the second year.',
+    true,
+    15,
+  ],
+  [
+    'smme',
+    4,
+    'Strong workshops',
+    'Hands-on workshops and a good final year project culture. Some classrooms need better projectors.',
+    true,
+    13,
+  ],
+  [
+    'nbs',
+    4,
+    'Good career support',
+    'Career fairs and alumni talks are frequent. The building is modern and comfortable.',
+    true,
+    16,
+  ],
+];
+
 module.exports = async function seed() {
-  console.log('[seed] reviews: nothing to seed yet (base stub)');
+  const oldEntities = await Entity.countDocuments({ isSample: true });
+  await Review.deleteMany({ isSample: true });
+  await Entity.deleteMany({ isSample: true });
+
+  const created = await Entity.insertMany(
+    ENTITIES.map((e) => ({
+      name: e.name,
+      type: e.type,
+      department: e.department,
+      description: e.description,
+      isSample: true,
+    })),
+  );
+  const byKey = Object.fromEntries(ENTITIES.map((e, i) => [e.key, created[i]]));
+  const now = Date.now();
+  await Review.insertMany(
+    REVIEWS.map(([key, rating, title, body, anonymous, daysAgo], i) => {
+      const e = byKey[key];
+      return {
+        entityId: String(e._id),
+        entityType: e.type,
+        entityName: e.name,
+        department: e.department,
+        authorId: `sample-student-${i + 1}`,
+        authorName: 'Sample Student',
+        anonymous,
+        rating,
+        title,
+        body,
+        isSample: true,
+        createdAt: new Date(now - daysAgo * 86400000),
+      };
+    }),
+  );
+  console.log(
+    `[seed] reviews: ${ENTITIES.length} places/people (replaced ${oldEntities}) and ${REVIEWS.length} sample reviews`,
+  );
 };
