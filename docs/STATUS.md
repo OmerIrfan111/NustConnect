@@ -3,7 +3,7 @@
 > Updated on `main` when a stage gate passes or something significant changes. Day-to-day progress lives in
 > `docs/modules/<slug>/README.md`. The roadmap is in `docs/PROJECT_PLAN.md` §3.
 
-## Current stage: **Assignment 3 submission** (see `docs/ASSIGNMENT3.md`): building RideShare, Marketplace and Review Hub Phase 1, then the report. Stage 1 tech debt resumes after submission.
+## Current stage: **Assignment 3 ready to submit** (2026-12-04, see `docs/ASSIGNMENT3.md`). After submission: Stage 1 tech debt, then Phase 2 of RideShare, Marketplace and Review Hub.
 
 ## Milestones
 
@@ -61,3 +61,4 @@ longer read the developer's `.env`; flaky dashboard test; `notify()` is a sancti
 | 2026-12-02 | Single developer from now on. Ownership split, CODEOWNERS, path-ownership CI check and cross-testing removed. Modular architecture and import-boundary lint kept. New roadmap in `PROJECT_PLAN.md`. Merged branches deleted from GitHub. |
 | 2026-12-03 | Global API rate limit counts per session (hashed cookie), guests per IP, under a 5000-per-IP ceiling; `TRUST_PROXY` for reverse proxies. Only a 401 signs a user out. Tests never read the local `.env`. |
 | 2026-12-03 | Local dev runs on 5050 / 5199 / MongoDB 27018 (Docker `nustconnect-mongo`) beside the Lab 9 app; defaults stay 5000 / 5173 / 27017. |
+| 2026-12-04 | Assignment 3: RideShare, Marketplace and Review Hub Phase 1 built; WCAG AA contrast on all 41 pages; README verified on a fresh clone; report (6 pages + appendix) and submission zip built outside the repo. |
