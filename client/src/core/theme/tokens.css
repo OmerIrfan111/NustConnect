@@ -9,7 +9,7 @@
   --nc-navy-600: #24507f; /* hero panel, badges on navy */
   --nc-navy-light: #e3eaf3;
   --nc-teal: #14b8a6;
-  --nc-teal-700: #0f766e; /* teal text on light backgrounds (AA) */
+  --nc-teal-700: #0f766e; /* teal text on light backgrounds, and teal fills behind white text (AA) */
   --nc-teal-light: #d9f5f1;
   --nc-teal-on-navy: #9fe9e0;
   --nc-amber: #f59e0b;
@@ -22,8 +22,9 @@
   --nc-on-primary: #ffffff; /* text/icons on navy or teal fills */
   --nc-text: #1e293b;
   --nc-text-2: #64748b;
+  --nc-text-2-strong: #475569; /* supporting text on tinted / grey fills, keeps AA contrast */
   --nc-text-on-navy: #cbd5e1;
-  --nc-text-on-navy-muted: #94a3b8;
+  --nc-text-on-navy-muted: #a7b4c8; /* 5.4:1 on navy (WCAG AA) */
   --nc-sidebar-icon: #7e9bc2;
   --nc-border: #e2e8f0;
   --nc-on-navy-hover: rgba(255, 255, 255, 0.08); /* hover fill on navy surfaces */
