@@ -37,7 +37,7 @@ export default function Privacy() {
         </div>
 
         <p className={styles.note}>
-          Draft policy for a CS-313 student project. Not a legal document and not affiliated with NUST.
+          Draft policy for a CS344 student project. Not a legal document and not affiliated with NUST.
         </p>
       </div>
     </section>

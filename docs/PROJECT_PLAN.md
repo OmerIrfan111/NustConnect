@@ -2,7 +2,7 @@
 
 > **Single developer:** Musa Nadeem maintains and builds the project from here on. This plan replaces the original
 > three-person division plan, which is still in git history (commit `55a9997`, `docs/PROJECT_PLAN.md`).
-> **Stack:** React (Vite) + Node/Express + MongoDB · CS-313 Web Engineering.
+> **Stack:** React (Vite) + Node/Express + MongoDB · CS344 Web Engineering.
 > Last revised: 2026-12-02.
 
 The work is ordered so that the app is always runnable on `main`. Each stage ends with a self-QA gate and a tag.

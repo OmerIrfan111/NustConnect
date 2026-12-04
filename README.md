@@ -6,7 +6,7 @@ A NUST-only student community platform that brings everyday campus services into
 Review Hub, Marketplace, Lost & Found (with OCR), Complaint Tracker, Anonymous Help Box & FAQ, Campus Map, Bill Splitting,
 Opportunities, Trips & Meetups, SkillSwap and Donations.
 
-CS-313 Web Engineering semester project. Maintained and developed by **Muhammad Musa Nadeem**. Earlier contributions by
+CS344 Web Engineering semester project. Maintained and developed by **Muhammad Musa Nadeem**. Earlier contributions by
 Muhammad Omer Irfan and Ali Abdullah Wasif are in the git history (see `docs/PROJECT_PLAN.md` §7).
 
 ## Stack
@@ -19,27 +19,48 @@ See [`docs/STATUS.md`](docs/STATUS.md) for the current phase.
 
 ## Run it
 
-Requirements: Node 20.19 or newer, and a MongoDB (local, or a free Atlas cluster).
+**Requirements:** Node.js 20.19 or newer, npm, and MongoDB 6+ (local install, Docker, or a free Atlas cluster).
 
 ```bash
-cp .env.example .env        # then edit MONGODB_URI if yours is not on localhost
-npm ci                      # installs the client and the server exactly from the lockfile (npm workspaces)
-npm run dev                 # client on http://localhost:5173, API on http://localhost:5000
+# 1. MongoDB (skip if you already have one). With Docker:
+docker run -d --name nustconnect-mongo -p 127.0.0.1:27017:27017 mongo:7
+
+# 2. Configuration
+cp .env.example .env        # defaults work for a local MongoDB on 27017; set MONGODB_URI otherwise
+
+# 3. Install, load the sample data, start
+npm ci                      # client + server, exactly from the lockfile (npm workspaces)
+npm run seed -- all         # demo accounts and sample data for every module
+npm run dev                 # client http://localhost:5173 · API http://localhost:5000
 ```
 
-With `VITE_DEV_FAKE_AUTH=true` (the default in `.env.example`) you are signed in as the demo user "Ahmed Khan"; change
-`VITE_DEV_FAKE_ROLE` to try the other roles. In development the server also starts without MongoDB (`/api/health` then
-shows `db: "disconnected"`), and emails are printed to the server console instead of being sent.
+Open http://localhost:5173 and sign in with a demo account (password `Demo12345`, set `SEED_DEMO_PASSWORD` to change it):
+
+| Role | Email |
+|------|-------|
+| Student | `demo.student@students.nust.edu.pk` |
+| Alumni | `demo.alumni@students.nust.edu.pk` |
+| Moderator | `demo.moderator@nust.edu.pk` |
+| Admin | `demo.admin@nust.edu.pk` |
+
+New accounts can register with any `@nust.edu.pk` or `@students.nust.edu.pk` email; the verification email is printed in the
+server console in development (no SMTP needed).
+
+**Ports in use?** Set `PORT` (API), `CLIENT_PORT` and `CLIENT_URL` in `.env`, for example `PORT=5050`, `CLIENT_PORT=5199`,
+`CLIENT_URL=http://localhost:5199`. The Vite proxy follows `PORT`. Avoid ports that browsers block (for example 5060, 5061, 6000):
+`fetch` refuses them with "bad port".
+
+**Check it works:** with the app running, `npm run smoke` drives the real API and database (sign-in, every role, all
+modules, privacy rules) and prints a pass / fail line per check.
 
 | Command | What it does |
 |---------|--------------|
 | `npm run dev` | Client + server together with reload |
-| `npm test` | Client (Vitest) and server (Jest) tests |
+| `npm run seed -- all` | (Re)load sample data and demo accounts (`-- <module>` for one module). Only sample rows are replaced |
+| `npm run smoke` | End-to-end checks against the running app and database |
+| `npm test` | Client (Vitest) and server (Jest) unit / API tests, no database needed |
 | `npm run lint` | ESLint, including the rule that modules may not import each other |
-| `npm run test:tooling` | Tests for the import-boundary lint rule |
-| `npm run check` | Lint + tooling tests + all tests (run this before a PR) |
-| `npm run format` | Prettier |
-| `npm run seed -- all` | Load demo data (`-- <slug>` for one module) |
+| `npm run check` | Lint + tooling tests + all tests |
 | `npm run build` | Production build of the client |
 
 The UI kit (buttons, inputs, badges, star rating, ...) is shown at `/dev/ui` while developing.
@@ -64,15 +85,15 @@ Figma: https://www.figma.com/design/w48djUFeKM5mkgF7JCW7bu
 
 | Module | Slug | State |
 |--------|------|-------|
-| Auth & Profiles | `auth` | Built, verification pending |
-| Dashboard, Notifications & Search | `dashboard` | Built, verification pending |
-| Admin, Moderation & Donations | `admin` | Built, verification pending |
-| RideShare & Trips/Meetups | `rideshare` | Planned (Stage 2) |
-| Marketplace, FYP/ESE Hardware & SkillSwap | `marketplace` | Planned (Stage 3) |
-| Review Hub & Opportunities | `reviews` | Planned (Stage 4) |
-| Lost & Found with OCR | `lostfound` | Built, verification pending |
-| Complaints, Help Box & FAQ | `support` | Built, verification pending |
-| Campus Map & Guide + Bill Splitting | `campus` | Built, verification pending |
+| Auth & Profiles | `auth` | Built (Phases 1–3) |
+| Dashboard, Notifications & Search | `dashboard` | Built (Phases 1–3) |
+| Admin, Moderation & Donations | `admin` | Built (Phases 1–3) |
+| RideShare & Trips/Meetups | `rideshare` | Find / post rides, seat requests (Phase 1) |
+| Marketplace, FYP/ESE Hardware & SkillSwap | `marketplace` | Listings with photos, filters, sold / delete (Phase 1) |
+| Review Hub & Opportunities | `reviews` | Reviews, ratings, Popular on campus (Phase 1) |
+| Lost & Found with OCR | `lostfound` | Built (Phases 1–3) |
+| Complaints, Help Box & FAQ | `support` | Built (Phases 1–3) |
+| Campus Map & Guide + Bill Splitting | `campus` | Built (Phases 1–3) |
 
 See [`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md) for the roadmap.
 

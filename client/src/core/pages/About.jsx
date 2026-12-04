@@ -39,7 +39,7 @@ export default function About() {
           </p>
         </div>
         <p className={styles.note}>
-          CS-313 Web Engineering student project. All data shown is sample data. Not officially affiliated with or
+          CS344 Web Engineering student project. All data shown is sample data. Not officially affiliated with or
           endorsed by NUST.
         </p>
       </div>
