@@ -108,26 +108,42 @@ export default function BillDetail() {
 
       <Card>
         <h2 className={styles.sectionTitle}>Who owes what</h2>
+        {/* Phones (<= 640px): each person becomes a card and the header row is visually hidden (see Campus.module.css). Stacking
+            with display: block drops the native table semantics in some screen readers, so the roles are set explicitly. */}
         <div className={styles.tableWrap}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th scope="col">Person</th>
-                <th scope="col">Share</th>
-                <th scope="col">Paid</th>
-                <th scope="col">Balance</th>
+          <table className={styles.table} role="table">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th scope="col" role="columnheader">
+                  Person
+                </th>
+                <th scope="col" role="columnheader">
+                  Share
+                </th>
+                <th scope="col" role="columnheader">
+                  Paid
+                </th>
+                <th scope="col" role="columnheader">
+                  Balance
+                </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {bill.participants.map((p) => (
-                <tr key={p.userId}>
-                  <th scope="row">
+                <tr key={p.userId} role="row">
+                  <th scope="row" role="rowheader">
                     {p.name}
                     {p.userId === bill.creatorId ? ' (paid the bill)' : ''}
                   </th>
-                  <td>{formatPKR(p.owedAmount)}</td>
-                  <td>{formatPKR(p.paidAmount)}</td>
-                  <td>{p.balanceCents > 0 ? formatPKR(p.balanceAmount) : 'Settled'}</td>
+                  <td role="cell" data-label="Share">
+                    {formatPKR(p.owedAmount)}
+                  </td>
+                  <td role="cell" data-label="Paid">
+                    {formatPKR(p.paidAmount)}
+                  </td>
+                  <td role="cell" data-label="Balance">
+                    {p.balanceCents > 0 ? formatPKR(p.balanceAmount) : 'Settled'}
+                  </td>
                 </tr>
               ))}
             </tbody>
