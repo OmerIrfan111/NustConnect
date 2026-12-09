@@ -1,9 +1,7 @@
 /**
- * Privacy-first OCR & matching utilities for Lost & Found (C1).
- * Privacy rule (CLAUDE.md §2.7, PROJECT_PLAN §8 C1):
- *   - Mask CNICs, CMS/student IDs, phone numbers, card numbers, and emails immediately.
- *   - Never store raw OCR text or expose OCR text in any API response.
- *   - Timeout/failure never blocks posting: falls back cleanly to manual keywords.
+ * Keyword matching utilities for Lost & Found.
+ * Privacy rule: keywords typed by users are masked before they are stored, so CNICs, CMS/student IDs,
+ * phone numbers, card numbers and emails never end up in the matching index.
  */
 
 const STOP_WORDS = new Set([
@@ -32,7 +30,7 @@ const STOP_WORDS = new Set([
 
 /**
  * Mask sensitive numbers (CNIC, phone, CMS/Reg IDs, bank/card numbers, emails)
- * and return sanitized matching text plus safe lowercase keywords.
+ * and return sanitized text plus safe lowercase keywords.
  */
 function maskSensitiveText(rawText) {
   const input = String(rawText || '');
@@ -71,38 +69,8 @@ function tokenizeItemText(item) {
     .replace(/[^a-z0-9\s]/g, ' ')
     .split(/\s+/)
     .filter((w) => w.length >= 3 && !/^\d{5,}$/.test(w) && !STOP_WORDS.has(w));
-  const ocrTokens = Array.isArray(item.ocrKeywords) ? item.ocrKeywords : [];
-  return new Set([...tokens, ...ocrTokens]);
-}
-
-/**
- * Run tesseract.js OCR on a local image path with a hard timeout so posting never hangs or fails.
- * Accepts an optional `recognizer` for deterministic testing without network/traineddata.
- */
-async function extractOcrFromImage(filePath, { timeoutMs = 8000, recognizer } = {}) {
-  const runOcr = async () => {
-    if (typeof recognizer === 'function') {
-      return recognizer(filePath);
-    }
-    const tesseract = require('tesseract.js');
-    const result = await tesseract.recognize(filePath, 'eng');
-    return result?.data?.text || '';
-  };
-
-  let timer;
-  const timeout = new Promise((_, reject) => {
-    timer = setTimeout(() => reject(new Error('OCR timed out')), timeoutMs);
-  });
-
-  try {
-    const raw = await Promise.race([runOcr(), timeout]);
-    const { maskedText, keywords } = maskSensitiveText(raw);
-    return { ok: true, ocrStatus: 'completed', maskedText, keywords };
-  } catch (err) {
-    return { ok: false, ocrStatus: 'failed', maskedText: '', keywords: [], error: err.message };
-  } finally {
-    clearTimeout(timer);
-  }
+  const keywordTokens = Array.isArray(item.keywords) ? item.keywords : [];
+  return new Set([...tokens, ...keywordTokens]);
 }
 
 /**
@@ -161,4 +129,4 @@ function findMatchesForItem(source, candidates, { minScore = 25, limit = 5 } = {
   return scored.sort((a, b) => b.score - a.score).slice(0, limit);
 }
 
-module.exports = { maskSensitiveText, tokenizeItemText, extractOcrFromImage, findMatchesForItem };
+module.exports = { maskSensitiveText, tokenizeItemText, findMatchesForItem };

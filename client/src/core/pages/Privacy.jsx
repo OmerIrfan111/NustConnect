@@ -23,7 +23,7 @@ export default function Privacy() {
           <ul>
             <li>Help Box questions store no account identity, ever.</li>
             <li>Complaints are visible only to you and authorised staff.</li>
-            <li>Lost &amp; Found OCR masks ID and CNIC-like numbers and never shows raw extracted text.</li>
+            <li>Lost &amp; Found masks ID and CNIC-like numbers in matching keywords and never shows them.</li>
             <li>Reviews can be displayed without your name; other students never see reviewer identity.</li>
           </ul>
         </div>

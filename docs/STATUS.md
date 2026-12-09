@@ -45,7 +45,7 @@ moderator/admin, guest) at 1440 / 768 / 375 px: no console or HTTP errors, no ho
 - No scheduler for the dashboard email digest and campus bill reminders.
 - Seeded sample bill (`campus`) and complaint (`support`) belong to the old fake-auth id `demo-ahmed-khan`, so no real account sees them.
 - Bill detail table is cramped at 375 px (S3).
-- Still to verify by hand: email-link verification/reset via the console mailer, real tesseract OCR on photos, Lighthouse mobile ≥ 80, keyboard / screen-reader pass.
+- Still to verify by hand: email-link verification/reset via the console mailer, Lighthouse mobile ≥ 80, keyboard / screen-reader pass.
 
 **Fixed in Stage 1 so far:** dev ports configurable (`CLIENT_PORT`, `PORT`); demo account per role (`npm run seed -- auth`);
 real-stack smoke test; per-session rate limiting + `TRUST_PROXY`; a 429 or outage no longer signs users out; tests no
@@ -62,3 +62,4 @@ longer read the developer's `.env`; flaky dashboard test; `notify()` is a sancti
 | 2026-12-03 | Global API rate limit counts per session (hashed cookie), guests per IP, under a 5000-per-IP ceiling; `TRUST_PROXY` for reverse proxies. Only a 401 signs a user out. Tests never read the local `.env`. |
 | 2026-12-03 | Local dev runs on 5050 / 5199 / MongoDB 27018 (Docker `nustconnect-mongo`) beside the Lab 9 app; defaults stay 5000 / 5173 / 27017. |
 | 2026-12-04 | Assignment 3: RideShare, Marketplace and Review Hub Phase 1 built; WCAG AA contrast on all 41 pages; README verified on a fresh clone; report (6 pages + appendix) and submission zip built outside the repo. |
+| 2026-12-09 | OCR removed from Lost & Found (tesseract.js too heavy for free hosting). Matching uses text fields and masked keywords. |

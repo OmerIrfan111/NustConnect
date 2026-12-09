@@ -15,7 +15,7 @@
 ## Hard rules
 
 - [ ] No import from another module (only the session contract: `auth/useAuth.js`, `auth/session.js`)
-- [ ] Privacy: help box stores no user id; complaints visible only to owner and staff; OCR text masked; lookup never returns email or phone; reviewer identity hidden
+- [ ] Privacy: help box stores no user id; complaints visible only to owner and staff; Lost & Found keywords masked; lookup never returns email or phone; reviewer identity hidden
 - [ ] No AI attribution in commits or in this description
 - [ ] `package.json` and `package-lock.json` committed together if dependencies changed
 

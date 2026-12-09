@@ -60,11 +60,11 @@ lost & found, trips and meetups, bill splitting, facility complaints and donatio
 |------|----------|----------|
 | Mess Menu (mess-menu-six.vercel.app) | Focused NUST mess menus | Single purpose, no accounts, ratings or moderation |
 | RateDeezNUST (ratedeeznust.com) | Anonymous professor ratings, good SEO | Faculty only, no other services |
-| CampusAxis (campusaxis.pk) | Dedicated NUST lost & found | One module, no OCR, no integration |
+| CampusAxis (campusaxis.pk) | Dedicated NUST lost & found | One module, no integration |
 | NustMarkaz (nustmarkaz.com) | Broader community portal | Unclear features, no verified-only access, no bill split / complaints / help box |
 
 **Differentiators:** one verified account for every module, cross-module workflows (trip → ride → bill), a unified Review Hub,
-accountable complaints and donations, OCR lost & found with privacy safeguards, and moderation by design.
+accountable complaints and donations, lost & found with privacy-safe matching, and moderation by design.
 
 ## 6. Success criteria (first semester)
 
@@ -86,12 +86,12 @@ accountable complaints and donations, OCR lost & found with privacy safeguards, 
 
 A responsive web application with **13 modules**: RideShare, Unified Review Hub, Internship & Alumni Referral Board,
 Anonymous Help Box & FAQ Wiki, FYP/ESE Hardware Exchange, Interactive Map & Guide, Trip & Meetup Organizer,
-Lost & Found with OCR, General Marketplace, SkillSwap & Team Finder, Facility Complaint Tracker, Donation Tracker,
+Lost & Found, General Marketplace, SkillSwap & Team Finder, Facility Complaint Tracker, Donation Tracker,
 and Sharing & Bill-Splitting. Common services: authentication, search, notifications, profiles, moderation, admin dashboard.
 (These 13 are packed into 9 code modules; see the module table in `PROJECT_PLAN.md` §1.)
 
 **Glossary:** FYP/ESE = Final Year Project / Embedded Systems Engineering (hardware). Freshie = first-year student.
-OCR = optical character recognition. RBAC = role-based access control.
+RBAC = role-based access control.
 
 ## 2. User classes
 
@@ -103,7 +103,7 @@ OCR = optical character recognition. RBAC = role-based access control.
 | Administrator | Technical or administrative staff | Users, categories, complaints, campaigns, analytics |
 | Guest | Unverified visitor | Public info only (map, FAQ) |
 
-**Assumptions:** users have a NUST email (or alumni verification). Email, map tiles and OCR come from third-party libraries or services.
+**Assumptions:** users have a NUST email (or alumni verification). Email and map tiles come from third-party libraries or services.
 University rules on FYP sales, IDs and data apply. Moderators are available.
 
 ## 3. Functional requirements
@@ -119,7 +119,7 @@ University rules on FYP sales, IDs and data apply. Moderators are available.
 | FR-7 | **Marketplaces:** list, edit, search, mark as sold in the General Marketplace and FYP/ESE Hardware Exchange (images, price, condition, contact). | `marketplace` |
 | FR-8 | **Map & Guide:** interactive campus map with searchable locations, plus a freshie guide. | `campus` |
 | FR-9 | **Trip & Meetup Organizer:** create events, invite, manage attendance, link to RideShare and bill splitting. | `rideshare` |
-| FR-10 | **Lost & Found:** post lost/found items with photos. OCR extracts text to suggest matches and notify owners (privacy-compliant). | `lostfound` |
+| FR-10 | **Lost & Found:** post lost/found items with photos. Keyword and category matching suggests matches and notifies owners (privacy-compliant). OCR was dropped on 2026-12-09 (too heavy for free hosting). | `lostfound` |
 | FR-11 | **SkillSwap & Team Finder:** post skill requests/offers, find teammates, list student services. | `marketplace` |
 | FR-12 | **Complaint Tracker:** submit with category, description, photo, location. Track status (submitted, under review, assigned, in progress, resolved, reopened). | `support` |
 | FR-13 | **Donations:** admins create campaigns with targets. Show progress, updates, contribution records. | `admin` |
@@ -134,7 +134,7 @@ University rules on FYP sales, IDs and data apply. Moderators are available.
 | Performance | Pages load < 3 s on typical mobile. Search < 2 s. ≥ 500 concurrent users. Images compressed and lazy-loaded. |
 | Usability | Responsive, mobile-first. Consistent navigation. Core tasks need no training. Clear errors. Basic a11y (contrast, keyboard, alt text). |
 | Security | HTTPS everywhere. Hashed passwords. RBAC (user, moderator, admin). Validation against injection and XSS. Upload type/size limits. Rate limiting. CSRF protection. |
-| Privacy | Anonymous posts are not linked to accounts. Complaint and OCR data access restricted. Users can delete their data. Minimum data stored. |
+| Privacy | Anonymous posts are not linked to accounts. Complaint data access restricted. Users can delete their data. Minimum data stored. |
 | Reliability | 99 % availability. Regular DB backups. Graceful third-party outages. |
 | Maintainability | Modular: new modules added without changing existing ones. Documented code and APIs. |
 | Compatibility | Current Chrome, Edge, Firefox, Safari, on mobile and desktop. |

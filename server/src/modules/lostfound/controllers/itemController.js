@@ -7,7 +7,7 @@ const config = require('../../../core/config');
 const { HttpError } = require('../../../core/errors');
 const Item = require('../models/Item');
 const Claim = require('../models/Claim');
-const { extractOcrFromImage, findMatchesForItem, maskSensitiveText } = require('../ocr');
+const { findMatchesForItem, maskSensitiveText } = require('../matching');
 const { validateCreateItem, validateUpdateItem } = require('../validation');
 const { notifyUser } = require('../notifyHelper');
 
@@ -115,25 +115,8 @@ async function createItem(req, res) {
     const data = validateCreateItem(req.body);
     const photos = uploadedFiles.map((f) => `/uploads/lostfound/${f.filename}`);
 
-    let ocrTextMasked = '';
-    let ocrKeywords = [];
-    let ocrStatus = data.manualKeywords ? 'manual' : 'none';
-
-    // Run server-side OCR on found-item photos (privacy-masked, timeout-safe fallback).
-    if (data.type === 'found' && uploadedFiles.length > 0) {
-      const ocrOut = await extractOcrFromImage(uploadedFiles[0].path, {
-        recognizer: req.app?.locals?.lostfoundOcrRecognizer,
-      });
-      if (ocrOut.ok) {
-        ocrTextMasked = ocrOut.maskedText;
-        ocrKeywords = ocrOut.keywords;
-        ocrStatus = 'completed';
-      } else {
-        ocrStatus = data.manualKeywords ? 'manual' : 'failed';
-      }
-    } else if (data.manualKeywords) {
-      ocrKeywords = maskSensitiveText(data.manualKeywords).keywords;
-    }
+    // Typed keywords are masked so ID, phone and card numbers never reach the matching index.
+    const keywords = data.manualKeywords ? maskSensitiveText(data.manualKeywords).keywords : [];
 
     const item = await Item.create({
       ...data,
@@ -141,9 +124,7 @@ async function createItem(req, res) {
       ownerId: req.user.id,
       ownerName: req.user.name,
       ownerVerified: Boolean(req.user.verified),
-      ocrTextMasked,
-      ocrKeywords,
-      ocrStatus,
+      keywords,
     });
 
     // Find probable matches among opposite-type open items and notify owners.
@@ -190,9 +171,8 @@ async function updateItem(req, res) {
 
   const patch = validateUpdateItem(req.body);
   Object.assign(item, patch);
-  if (patch.manualKeywords !== undefined && item.ocrStatus !== 'completed') {
-    item.ocrStatus = patch.manualKeywords ? 'manual' : item.ocrStatus;
-    item.ocrKeywords = maskSensitiveText(patch.manualKeywords).keywords;
+  if (patch.manualKeywords !== undefined) {
+    item.keywords = maskSensitiveText(patch.manualKeywords).keywords;
   }
   await item.save();
   res.json({ item: item.toPublic() });

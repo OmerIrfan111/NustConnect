@@ -306,8 +306,8 @@ async function main() {
   check('owner sees match suggestions', matchesOwner.status === 200, matchesOwner.data);
   check('someone else cannot see the match suggestions', matchesOther.status === 403, matchesOther.status);
   check(
-    'raw OCR text is never returned',
-    !hasKeyDeep([lost.data, found.data, matchesOwner.data], ['ocrText', 'rawText', 'ocrRaw']),
+    'masked matching keywords are never returned',
+    !hasKeyDeep([lost.data, found.data, matchesOwner.data], ['keywords', 'ocrTextMasked']),
     lost.data,
   );
 

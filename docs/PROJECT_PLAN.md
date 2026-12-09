@@ -17,7 +17,7 @@ The work is ordered so that the app is always runnable on `main`. Each stage end
 | Auth & Profiles (`auth`) | Login, register, verify, reset, profile, settings, roles | FR-1, FR-2 | 🟡 Built (Phases 1–3), **not yet verified on a real DB** |
 | Dashboard, Notifications & Search (`dashboard`) | Dashboard, bell, notifications, global search, digest | FR-15 | 🟡 Built, not yet verified |
 | Admin, Moderation & Donations (`admin`) | Moderation queue, audit log, categories, campaigns, analytics | FR-13, FR-16, FR-17 | 🟡 Built, not yet verified |
-| Lost & Found with OCR (`lostfound`) | Board, posting, OCR masking, matching, claims | FR-10 | 🟡 Built, not yet verified |
+| Lost & Found (`lostfound`) | Board, posting, keyword matching, masking, claims | FR-10 | 🟡 Built, not yet verified |
 | Complaints, Help Box & FAQ (`support`) | Complaint tracker, anonymous help box, FAQ wiki, staff queue | FR-6, FR-12 | 🟡 Built, not yet verified |
 | Campus Map & Guide + Bill Splitting (`campus`) | Leaflet map, freshie guide, bills | FR-8, FR-14 | 🟡 Built, not yet verified |
 | RideShare & Trips/Meetups (`rideshare`) | Find/post rides, seat requests, trips | FR-3, FR-9 | ⬜ Base stub only |
@@ -42,7 +42,7 @@ code easy to change and is what the SRS asks for (NFR Maintainability, O5):
    change must keep every module's tests green and, if it changes a contract, update `docs/CONTRACTS.md` in the same commit.
 5. **Collections are prefixed with the module slug** (`rideshare_rides`). Seeds live in `server/src/modules/<slug>/seed.js`.
 6. **Privacy rules are hard requirements.** Help-box data stores no user id. Complaints are visible only to the owner and staff.
-   OCR text is masked and never returned raw. User lookup never returns email or phone. Reviewer identity is never exposed.
+   Lost & Found matching keywords are masked and never returned. User lookup never returns email or phone. Reviewer identity is never exposed.
 
 Branching and the day-to-day loop are in `CONTRIBUTING.md`.
 
@@ -73,7 +73,7 @@ back to sample data until it lands.
 - [ ] `auth`: register → verify (console mailer) → login → refresh keeps session. Reset token single-use. Role matrix. Delete-my-data.
 - [ ] `dashboard`: stats and recent activity from real providers. Bell + notifications page. Global search across modules. Lighthouse mobile ≥ 80. Keyboard pass.
 - [ ] `admin`: report → queue → hide/restore (content disappears for students only). Audit log. Campaign + pledges. Moderator vs admin matrix.
-- [ ] `lostfound`: post lost + found with photos. Real tesseract OCR on a few sample images. Masking. Matches only visible to the two owners. Claim flow.
+- [ ] `lostfound`: post lost + found with photos. Keyword masking. Matches only visible to the two owners. Claim flow.
 - [ ] `support`: complaint lifecycle + history. Help-box documents have no user reference (check in the DB). FAQ public search. Staff queue.
 - [ ] `campus`: map with tiles and with tiles blocked (fallback list). Guide public. Bill with 3 people, all split methods, payments, settle-up.
 
@@ -129,7 +129,7 @@ Collections `reviews_entities`, `reviews_reviews`, `reviews_opportunities`, `rev
 | Journey 2: Find a ride | Dashboard → RideShare → Details → Request → driver gets a notification. |
 | Journey 3: Marketplace & reviews | Dashboard → Marketplace → Product Details. Dashboard → Review Hub → Write Review → Confirmation. Both appear in dashboard activity and global search. |
 | Cross-module scenarios | Murree trip (trip → ride → bill). Lost item match → notification. Complaint status change → notification. Report → hide → gone for students. |
-| Privacy | Help box has no identity link. Complaint access limited. OCR masked. Lookup exposes no email. Reviewer identity hidden. |
+| Privacy | Help box has no identity link. Complaint access limited. Lost & Found keywords masked. Lookup exposes no email. Reviewer identity hidden. |
 | Non-functional | Page load < 3 s on throttled mobile, search < 2 s, keyboard navigation and contrast, HTTPS-ready config, backup/seed documented. |
 | Release | `npm run seed -- all` loads demo data for every module. README run steps tested on a clean clone. Demo script written. Tag `v1.0`. |
 

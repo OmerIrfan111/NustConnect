@@ -1,4 +1,7 @@
-# Lost & Found with OCR (`lostfound`)
+# Lost & Found (`lostfound`)
+
+> OCR (tesseract.js text extraction from photos) was removed on 2026-12-09: too heavy for free hosting (512 MB RAM,
+> about 0.1 CPU). Matching now uses title, description, location, category and masked user keywords.
 
 > Module notes: scope, checklists, known issues and session log. Work happens on `module/lostfound` branches (`CONTRIBUTING.md`).
 > Claude sessions: read this first, and append to the **Session log** before ending.
@@ -39,14 +42,13 @@ Roadmap: `docs/PROJECT_PLAN.md` §3. Contracts: `docs/CONTRACTS.md`.
 
 **Deliverables**
 
-- [x] Server-side OCR (tesseract.js) on found-item photos
-- [x] Match suggestions: OCR text + keywords + category
+- [x] Match suggestions: title/description/location terms + masked keywords + category
 - [x] Claim flow: request to claim, finder approves
-- [x] Privacy: mask ID/CNIC-like numbers, store only matching text, never show raw OCR
+- [x] Privacy: mask ID/CNIC-like numbers in keywords, never return matching keywords
 
 **QA gate (plus the QA checklist in PROJECT_PLAN §5)**
 
-- [x] OCR test set of 10 cases – accuracy + failures recorded (see `lostfound.test.js`, 10/10 masking + extraction cases pass, timeout/error fallback verified)
+- [x] Masking test set of 10 cases (see `lostfound.test.js`)
 - [x] Sensitive numbers never in any API response
 - [x] Matches visible only to the two owners
 
@@ -56,11 +58,10 @@ Roadmap: `docs/PROJECT_PLAN.md` §3. Contracts: `docs/CONTRACTS.md`.
 
 - [x] `notify()` on probable match and claim status; statuses open / claimed / returned; auto-archive
 - [x] `searchProvider`, `summaryProvider`, ReportButton, moderation hooks
-- [x] OCR failure fallback (manual entry); tests
+- [x] Tests
 
 **QA gate (plus the QA checklist in PROJECT_PLAN §5)**
 
-- [x] OCR timeout/failure doesn't block posting
 - [x] Matched owner gets bell notification with deep link
 
 ## API endpoints
@@ -69,7 +70,7 @@ Roadmap: `docs/PROJECT_PLAN.md` §3. Contracts: `docs/CONTRACTS.md`.
 |--------|------|------|-------------|
 | GET | `/api/lostfound/ping` | Public | Module health check |
 | GET | `/api/lostfound/items` | `requireAuth` | List/filter items (`type`, `category`, `location`, `status`, `fromDate`, `toDate`, `mine`, `q`, `page`, `limit`) |
-| POST | `/api/lostfound/items` | `requireAuth` | Create lost/found item with optional multipart photos (max 3 images, JPEG/PNG/WebP); runs masked OCR on found photos |
+| POST | `/api/lostfound/items` | `requireAuth` | Create lost/found item with optional multipart photos (max 3 images, JPEG/PNG/WebP); masks `manualKeywords` into matching keywords |
 | GET | `/api/lostfound/items/:id` | `requireAuth` | Get item details + relevant claims (`hidden` items return 404 to non-staff) |
 | PATCH | `/api/lostfound/items/:id` | `requireAuth` | Update item details/status (`open`, `claimed`, `returned`) — owner or staff only |
 | DELETE | `/api/lostfound/items/:id` | `requireAuth` | Delete item and its claims — owner or admin only |
@@ -79,13 +80,12 @@ Roadmap: `docs/PROJECT_PLAN.md` §3. Contracts: `docs/CONTRACTS.md`.
 
 ## Models
 
-- **`LostFoundItem` (`lostfound_items`)**: `type` (`lost`|`found`), `title`, `description`, `category`, `location`, `eventDate`, `photos`, `status` (`open`|`claimed`|`returned`), `ownerId`, `ownerName`, `ownerVerified`, `ocrTextMasked` (`select: false`, never serialized), `ocrKeywords`, `ocrStatus`, `manualKeywords`, `isSample`, `hidden`, `hiddenAt`, `expiresAt` (90-day auto-archive).
+- **`LostFoundItem` (`lostfound_items`)**: `type` (`lost`|`found`), `title`, `description`, `category`, `location`, `eventDate`, `photos`, `status` (`open`|`claimed`|`returned`), `ownerId`, `ownerName`, `ownerVerified`, `manualKeywords`, `keywords` (masked, never serialized), `isSample`, `hidden`, `hiddenAt`, `expiresAt` (90-day auto-archive).
 - **`LostFoundClaim` (`lostfound_claims`)**: `itemId` (ref `LostFoundItem`), `claimantId`, `claimantName`, `claimantVerified`, `message`, `status` (`pending`|`approved`|`rejected`|`cancelled`), `decisionNote`, `decidedAt`.
 
 ## Known issues
 
-- `eslint.config.mjs` only whitelists `auth/session` and `auth/useAuth`, so `notifyHelper.js` resolves `../dashboard/notify` dynamically via `path.resolve` to respect the lint boundary while using the real `notify()` implementation when merged.
-- Live-DB and real `tesseract.js` traineddata image OCR should be verified once connected to MongoDB and network.
+- None open.
 
 ## QA log
 
@@ -101,3 +101,4 @@ Roadmap: `docs/PROJECT_PLAN.md` §3. Contracts: `docs/CONTRACTS.md`.
 | Date | Dev | Done | Next / blockers |
 |------|-----|------|-----------------|
 | 2026-11-25 | Ali | Built full C1 Lost & Found module (Phases 1–3): Item/Claim models, privacy-masked OCR + timeout fallback + matching engine, CRUD & claim controllers, `searchProvider`/`summaryProvider`/`moderationHooks`/`deleteUserData`, seed script, React pages (`LostFoundBoard`, `PostLostFound`, `LostFoundDetail`), Jest + Vitest suites. | Merge `main` / cross-test on `main` with Musa; run live MongoDB + real photo OCR check. |
+| 2026-12-09 | Musa | Removed OCR (tesseract.js) for free-tier deployment: `ocr.js` → `matching.js`, `ocrKeywords` → `keywords`, `ocrStatus`/`ocrTextMasked` dropped, UI text updated. | Re-seed (`npm run seed -- lostfound`) on existing DBs. |

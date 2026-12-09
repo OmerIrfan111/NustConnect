@@ -180,10 +180,6 @@ export default function LostFoundDetail() {
               <span className={styles.metaLabel}>Posted by</span>
               <span className={styles.metaValue}>{item.ownerName}</span>
             </div>
-            <div>
-              <span className={styles.metaLabel}>OCR / Matching</span>
-              <span className={styles.metaValue}>{item.ocrStatus === 'completed' ? 'Privacy-masked OCR active' : item.ocrStatus}</span>
-            </div>
           </div>
 
           {isOwner && (
