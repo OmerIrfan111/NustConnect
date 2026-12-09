@@ -483,6 +483,43 @@ async function main() {
     [delOther.status, delSeller.status, goneItem.status],
   );
 
+  // SkillSwap & Team Finder
+  const post = await alumni.post('/api/marketplace/skills', {
+    kind: 'offer',
+    title: `[smoke] Python tutoring ${RUN}`,
+    description: 'Happy to help with CS-101 problem sets.',
+    skills: 'python, smoke-test',
+  });
+  const postId = post.data?.post?.id;
+  check('post a SkillSwap offer', post.status === 201 && postId, post.data);
+  const skillFound = await student.get('/api/marketplace/skills?kind=offer&skill=smoke-test');
+  check(
+    'skill filter comes from the database',
+    skillFound.data?.posts?.some((p) => p.id === postId),
+    skillFound.data?.total,
+  );
+  const skillUnreadBefore = (await alumni.get('/api/dashboard/notifications/unread-count')).data?.unread ?? 0;
+  await student.post(`/api/marketplace/skills/${postId}/interest`);
+  await student.post(`/api/marketplace/skills/${postId}/interest`);
+  const skillUnreadAfter = (await alumni.get('/api/dashboard/notifications/unread-count')).data?.unread ?? 0;
+  check('contacting a post notifies the author exactly once', skillUnreadAfter === skillUnreadBefore + 1, [
+    skillUnreadBefore,
+    skillUnreadAfter,
+  ]);
+  const editOther = await student.patch(`/api/marketplace/skills/${postId}`, { title: 'Hijacked' });
+  const closeOwn = await alumni.patch(`/api/marketplace/skills/${postId}`, { status: 'closed' });
+  check(
+    'only the author can edit or close a post',
+    editOther.status === 403 && closeOwn.data?.post?.status === 'closed',
+    [editOther.status, closeOwn.status],
+  );
+  const skillDelOther = await student.del(`/api/marketplace/skills/${postId}`);
+  const skillDelOwn = await alumni.del(`/api/marketplace/skills/${postId}`);
+  check('only the author can delete a post', skillDelOther.status === 403 && skillDelOwn.status === 204, [
+    skillDelOther.status,
+    skillDelOwn.status,
+  ]);
+
   // ------------------------------------------------------------------ reviews (Assignment 2 journey 3b)
   section('reviews');
   const cafes = (await student.get('/api/reviews/entities?type=cafe')).data?.entities || [];
@@ -579,6 +616,7 @@ async function main() {
   await db.collection('rideshare_rides').deleteMany({ from: /^\[smoke\]/ });
   await db.collection('lostfound_items').deleteMany({ title: /^\[smoke\]/ });
   await db.collection('marketplace_items').deleteMany({ title: /^\[smoke\]/ });
+  await db.collection('marketplace_skillposts').deleteMany({ title: /^\[smoke\]/ });
   await db.collection('reviews_reviews').deleteMany({ title: /^\[smoke\]/ });
   // Notifications triggered by the smoke records (seat requests, interest, bills, complaints) mention "[smoke]".
   await db.collection('dashboard_notifications').deleteMany({ $or: [{ title: /\[smoke\]/ }, { body: /\[smoke\]/ }] });
