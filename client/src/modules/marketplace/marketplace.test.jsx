@@ -50,19 +50,9 @@ describe('helpers', () => {
   });
 
   test('Post an Item validation, including photos', () => {
-    const ok = {
-      title: 'Calculator',
-      category: 'electronics',
-      condition: 'good',
-      price: '2500',
-      description: 'Works perfectly fine.',
-    };
+    const ok = { title: 'Calculator', category: 'electronics', condition: 'good', price: '2500', description: 'Works perfectly fine.' };
     expect(validate(ok, [])).toEqual({});
-    expect(Object.keys(validate({ ...ok, title: '', category: '', price: '-1' })).sort()).toEqual([
-      'category',
-      'price',
-      'title',
-    ]);
+    expect(Object.keys(validate({ ...ok, title: '', category: '', price: '-1' })).sort()).toEqual(['category', 'price', 'title']);
     const png = { type: 'image/png', size: 1000 };
     expect(validate(ok, [png, png, png, png]).photos).toMatch(/at most 3/);
     expect(validate(ok, [{ type: 'text/plain', size: 10 }]).photos).toMatch(/JPEG, PNG or WebP/);
@@ -79,9 +69,7 @@ describe('Student Marketplace', () => {
     expect(screen.getByText('Seller: Muhammad Ahmed')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'FYP/ESE Hardware' }));
-    await waitFor(() =>
-      expect(http.get).toHaveBeenLastCalledWith('/marketplace/items', { params: { category: 'fyp' } }),
-    );
+    await waitFor(() => expect(http.get).toHaveBeenLastCalledWith('/marketplace/items', { params: { category: 'fyp' } }));
     expect(screen.getByRole('button', { name: 'FYP/ESE Hardware' })).toHaveAttribute('aria-pressed', 'true');
   });
 
@@ -92,9 +80,7 @@ describe('Student Marketplace', () => {
     await userEvent.selectOptions(screen.getByLabelText('Price range'), '1000-3000');
     await userEvent.selectOptions(screen.getByLabelText('Sort by'), 'price-asc');
     await waitFor(() =>
-      expect(http.get).toHaveBeenLastCalledWith('/marketplace/items', {
-        params: { minPrice: '1000', maxPrice: '3000', sort: 'price-asc' },
-      }),
+      expect(http.get).toHaveBeenLastCalledWith('/marketplace/items', { params: { minPrice: '1000', maxPrice: '3000', sort: 'price-asc' } }),
     );
   });
 });

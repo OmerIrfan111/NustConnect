@@ -30,6 +30,7 @@ const renderAt = (path) =>
         <Routes>
           <Route path="/skillswap" element={<SkillSwap />} />
           <Route path="/skillswap/new" element={<PostSkill />} />
+          <Route path="/skillswap/:id/edit" element={<PostSkill />} />
           <Route path="/skillswap/:id" element={<SkillDetails />} />
         </Routes>
       </MemoryRouter>
@@ -61,6 +62,18 @@ describe('SkillSwap list', () => {
     expect(screen.getByText(/sample data/i)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('tab', { name: /team finder/i }));
     await waitFor(() => expect(http.get).toHaveBeenLastCalledWith('/marketplace/skills', { params: { kind: 'team' } }));
+  });
+
+  test('"My posts only" and a skill chip are sent to the API', async () => {
+    http.get.mockResolvedValue({ data: { posts: [POST], total: 1, topSkills: [{ skill: 'python', count: 1 }] } });
+    renderAt('/skillswap');
+    await screen.findByRole('link', { name: 'Python tutoring' });
+    await userEvent.click(screen.getByLabelText(/my posts only/i));
+    await waitFor(() => expect(http.get).toHaveBeenLastCalledWith('/marketplace/skills', { params: { mine: 'true' } }));
+    await userEvent.click(screen.getByRole('button', { name: /python \(1\)/i }));
+    await waitFor(() =>
+      expect(http.get).toHaveBeenLastCalledWith('/marketplace/skills', { params: { mine: 'true', skill: 'python' } }),
+    );
   });
 
   test('shows the empty and the error states', async () => {
@@ -124,5 +137,23 @@ describe('PostSkill', () => {
         contactPreference: 'in-app',
       }),
     );
+  });
+
+  test('editing loads the post into the form and saves with PATCH', async () => {
+    http.get.mockResolvedValue({ data: { post: POST, isOwner: true } });
+    http.patch.mockResolvedValue({ data: { post: POST } });
+    renderAt('/skillswap/p1/edit');
+    expect(await screen.findByDisplayValue('Python tutoring')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('python, algorithms')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /save changes/i }));
+    await waitFor(() =>
+      expect(http.patch).toHaveBeenCalledWith('/marketplace/skills/p1', expect.objectContaining({ kind: 'offer' })),
+    );
+  });
+
+  test('someone who is not the author cannot open the edit form', async () => {
+    http.get.mockResolvedValue({ data: { post: POST, isOwner: false } });
+    renderAt('/skillswap/p1/edit');
+    expect(await screen.findByText(/only the author can edit/i)).toBeInTheDocument();
   });
 });
