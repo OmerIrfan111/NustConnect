@@ -3,12 +3,12 @@ import { Construction } from 'lucide-react';
 import styles from './Placeholder.module.css';
 
 /**
- * "Coming soon" page shown for every module route until its owner replaces it.
+ * "Coming soon" page for routes that are planned but not built yet. The module slug is kept as data-module for developers.
  * Usage in a module stub: placeholder('rideshare', 'Find a Ride')
  */
 export default function Placeholder({ slug, title, homeHref = '/dashboard', homeLabel = 'Back to Dashboard' }) {
   return (
-    <section className={styles.wrap} aria-labelledby="placeholder-title">
+    <section className={styles.wrap} aria-labelledby="placeholder-title" data-module={slug}>
       <div className={styles.card}>
         <div className={styles.icon} aria-hidden="true">
           <Construction size={28} strokeWidth={2} />
@@ -18,8 +18,7 @@ export default function Placeholder({ slug, title, homeHref = '/dashboard', home
           {title}
         </h1>
         <p className={styles.body}>
-          This page is a placeholder in the base version. It belongs to{' '}
-          <code className={styles.code}>module/{slug}</code> and will be built in that module&apos;s Phase 1.
+          We&apos;re still building this part of NUSTConnect. It is planned for an upcoming release.
         </p>
         <Link to={homeHref} className={styles.btn}>
           {homeLabel}
