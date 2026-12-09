@@ -580,6 +580,8 @@ async function main() {
   await db.collection('lostfound_items').deleteMany({ title: /^\[smoke\]/ });
   await db.collection('marketplace_items').deleteMany({ title: /^\[smoke\]/ });
   await db.collection('reviews_reviews').deleteMany({ title: /^\[smoke\]/ });
+  // Notifications triggered by the smoke records (seat requests, interest, bills, complaints) mention "[smoke]".
+  await db.collection('dashboard_notifications').deleteMany({ $or: [{ title: /\[smoke\]/ }, { body: /\[smoke\]/ }] });
   await db.collection('support_complaints').deleteMany({ title: /^\[smoke\]/ });
   await db.collection('support_helpbox').deleteMany({ question: /^\[smoke\]/ });
   await mongoose.disconnect();
