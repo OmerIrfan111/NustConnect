@@ -1,6 +1,7 @@
 /** Pure validation and query building for the marketplace (no database access, so it is unit-tested directly). */
 const { HttpError } = require('../../core/errors');
 const { CATEGORIES, CONDITIONS, STATUSES, MAX_PRICE } = require('./models/Item');
+const SkillPost = require('./models/SkillPost');
 
 const clean = (value, max) =>
   String(value ?? '')
@@ -80,4 +81,90 @@ function buildItemQuery(query = {}, { staff = false, userId } = {}) {
   return { filter, sort };
 }
 
-module.exports = { validateItem, validateStatus, buildItemQuery, SORTS };
+// ---------------------------------------------------------------- SkillSwap & Team Finder
+
+/**
+ * Turns a list or a comma separated string into clean skill tags: lower case, trimmed, 1 to 30 characters of letters, digits,
+ * spaces and `+ # . -` (so "C++" and "ui design" work), no duplicates, at most MAX_SKILLS. Anything else is dropped.
+ */
+function normalizeSkills(input) {
+  const raw = Array.isArray(input) ? input : typeof input === 'string' ? input.split(',') : [];
+  const tags = [];
+  for (const entry of raw) {
+    const tag = clean(String(entry ?? '').toLowerCase(), 40);
+    if (tag.length < 1 || tag.length > 30 || !/^[a-z0-9][a-z0-9 +#.-]*$/.test(tag)) continue;
+    if (!tags.includes(tag)) tags.push(tag);
+    if (tags.length === SkillPost.MAX_SKILLS) break;
+  }
+  return tags;
+}
+
+/**
+ * Validates the SkillSwap post form. With `{ partial: true }` (an edit) only the fields that were sent are checked and returned,
+ * and `status` (open / closed) is allowed too. The owner, hidden flag and sample flag can never be set from a request.
+ */
+function validateSkillPost(body = {}, { partial = false } = {}) {
+  const errors = {};
+  const out = {};
+  const has = (k) => body[k] !== undefined;
+
+  if (!partial || has('kind')) {
+    const kind = clean(body.kind, 10);
+    if (!SkillPost.KINDS.includes(kind)) errors.kind = 'Choose offer, request or team';
+    else out.kind = kind;
+  }
+  if (!partial || has('title')) {
+    const title = clean(body.title, 100);
+    if (title.length < 3) errors.title = 'Give the post a title (at least 3 characters)';
+    else out.title = title;
+  }
+  if (!partial || has('description')) {
+    const description = String(body.description ?? '').trim().slice(0, 1500);
+    if (description.length < 10) errors.description = 'Describe it in at least 10 characters';
+    else out.description = description;
+  }
+  if (!partial || has('skills')) {
+    const skills = normalizeSkills(body.skills);
+    if (skills.length === 0) errors.skills = 'Add at least one skill, for example python or figma';
+    else out.skills = skills;
+  }
+  if (!partial || has('contactPreference')) {
+    const pref = has('contactPreference') ? clean(body.contactPreference, 10) : 'in-app';
+    if (!SkillPost.CONTACTS.includes(pref)) errors.contactPreference = 'Choose how you would like to be contacted';
+    else out.contactPreference = pref;
+  }
+  if (partial && has('status')) {
+    const status = clean(body.status, 10);
+    if (!SkillPost.STATUSES.includes(status)) errors.status = 'Status must be open or closed';
+    else out.status = status;
+  }
+
+  if (Object.keys(errors).length) throw new HttpError(400, Object.values(errors)[0], errors);
+  if (partial && Object.keys(out).length === 0) throw new HttpError(400, 'Nothing to update');
+  return out;
+}
+
+/** Query keys: kind, skill, q, status (open | closed | all), mine. Open, visible posts by default. */
+function buildSkillQuery(query = {}, { staff = false, userId } = {}) {
+  const filter = {};
+  if (!staff) filter.hidden = { $ne: true };
+
+  const status = clean(query.status, 10);
+  if (status !== 'all') filter.status = status === 'closed' ? 'closed' : 'open';
+
+  const kind = clean(query.kind, 10);
+  if (SkillPost.KINDS.includes(kind)) filter.kind = kind;
+  const [skill] = normalizeSkills([query.skill]);
+  if (skill) filter.skills = skill;
+  if (query.mine === 'true' && userId) filter.ownerId = userId;
+
+  const q = clean(query.q, 80);
+  if (q) {
+    const re = { $regex: escapeRegex(q), $options: 'i' };
+    filter.$or = [{ title: re }, { description: re }, { skills: re }];
+  }
+  return { filter, sort: { createdAt: -1 } };
+}
+
+module.exports = { validateItem, validateStatus, buildItemQuery, SORTS, normalizeSkills, validateSkillPost, buildSkillQuery };
+

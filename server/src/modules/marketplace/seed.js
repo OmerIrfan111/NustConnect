@@ -1,9 +1,10 @@
 /**
  * Seed data for marketplace. Run: npm run seed -- marketplace.
- * Replaces only sample items (isSample). The first six mirror the Assignment 2 prototype's product grid.
+ * Replaces only sample items and sample SkillSwap posts (isSample). The first six mirror the Assignment 2 prototype's product grid.
  * Sample items have no photos: the UI shows a labelled category tile instead.
  */
 const Item = require('./models/Item');
+const SkillPost = require('./models/SkillPost');
 
 const seller = (name, department, batch) => ({
   sellerId: `sample-seller-${name.toLowerCase().replace(/\s+/g, '-')}`,
@@ -88,6 +89,59 @@ const SAMPLES = [
   },
 ];
 
+const owner = (name) => ({
+  ownerId: `sample-skill-${name.toLowerCase().replace(/\s+/g, '-')}`,
+  ownerName: name,
+  ownerVerified: true,
+});
+
+/** SkillSwap & Team Finder samples: two offers, two requests and two teams. Always labelled "Sample data" in the UI. */
+const SAMPLE_SKILLS = [
+  {
+    kind: 'offer',
+    title: 'Python tutoring for CS-101',
+    description: 'I can help first-year students with loops, functions and the first assignments. Two evenings a week, on campus or online.',
+    skills: ['python', 'tutoring', 'programming'],
+    ...owner('Sara Khan'),
+  },
+  {
+    kind: 'offer',
+    title: 'Logo and poster design for society events',
+    description: 'Happy to design posters, banners and logos for your society or event. I work in Figma and Illustrator and can deliver in two days.',
+    skills: ['figma', 'graphic design', 'illustrator'],
+    contactPreference: 'in-app',
+    ...owner('Ayesha Malik'),
+  },
+  {
+    kind: 'request',
+    title: 'Need help with PCB design for my ESE project',
+    description: 'Looking for someone who has used KiCad or Altium to review my schematic and help me lay out a two-layer board before the deadline.',
+    skills: ['pcb', 'kicad', 'electronics'],
+    ...owner('Bilal Ahmed'),
+  },
+  {
+    kind: 'request',
+    title: 'Looking for a Calculus II study partner',
+    description: 'Struggling with series and multivariable integrals. Would like to meet twice a week at the library and work through past papers together.',
+    skills: ['calculus', 'maths', 'study group'],
+    ...owner('Hamza Malik'),
+  },
+  {
+    kind: 'team',
+    title: 'FYP team needs a React developer',
+    description: 'We are three CS students building a campus navigation app for our final year project. We need one more person comfortable with React and REST APIs.',
+    skills: ['react', 'node', 'mongodb'],
+    ...owner('Ali Raza'),
+  },
+  {
+    kind: 'team',
+    title: 'Robotics club: building a line follower',
+    description: 'Forming a team for the inter-university robotics competition. We have the mechanics covered and need people who know Arduino, sensors and PID control.',
+    skills: ['arduino', 'robotics', 'pid control'],
+    ...owner('Usman Ali'),
+  },
+];
+
 module.exports = async function seed() {
   const old = await Item.countDocuments({ isSample: true });
   await Item.deleteMany({ isSample: true });
@@ -95,4 +149,9 @@ module.exports = async function seed() {
   const now = Date.now();
   await Item.insertMany(SAMPLES.map((r, i) => ({ ...r, isSample: true, createdAt: new Date(now - i * 3600000) })));
   console.log(`[seed] marketplace: ${SAMPLES.length} sample items (replaced ${old})`);
+
+  const oldPosts = await SkillPost.countDocuments({ isSample: true });
+  await SkillPost.deleteMany({ isSample: true });
+  await SkillPost.insertMany(SAMPLE_SKILLS.map((r, i) => ({ ...r, isSample: true, createdAt: new Date(now - i * 3600000) })));
+  console.log(`[seed] marketplace: ${SAMPLE_SKILLS.length} sample SkillSwap posts (replaced ${oldPosts})`);
 };

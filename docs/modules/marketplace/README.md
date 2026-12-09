@@ -9,7 +9,7 @@
 | Folders | `client/src/modules/marketplace/`, `server/src/modules/marketplace/`, `docs/modules/marketplace/` |
 | Requirements | FR-7, FR-11 |
 | Design | WF-04 (`docs/design/wireframes/WF-04.png`); prototype screens `market`, `product` (Product Details); Post an Item |
-| Client routes | /marketplace /marketplace/new /marketplace/:id /skillswap |
+| Client routes | /marketplace /marketplace/new /marketplace/:id /skillswap /skillswap/new /skillswap/:id /skillswap/:id/edit |
 | API prefix | `/api/marketplace/*` |
 | Collections | `marketplace_items`, `marketplace_skillposts` |
 | Contracts provided | `searchProvider`, `summaryProvider` (Marketplace Listings), `moderationHooks` |
@@ -54,15 +54,15 @@ Roadmap: `docs/PROJECT_PLAN.md` §3. Contracts: `docs/CONTRACTS.md`.
 
 **Deliverables**
 
-- [ ] SkillSwap & Team Finder: offer / request posts, search by skill, contact flow
-- [ ] `searchProvider`, `summaryProvider`, `notify()` on interest, ReportButton, moderation hooks
+- [x] SkillSwap & Team Finder: offer / request / team posts, search by skill, contact flow
+- [x] `searchProvider`, `notify()` on interest, ReportButton, moderation hooks *(SkillSwap; `summaryProvider` not needed)*
 - [ ] Image compression + lazy loading; tests
 
 **QA gate (plus the QA checklist in PROJECT_PLAN §5)**
 
 - [ ] < 3 s on throttled mobile with 50+ listings
-- [ ] SkillSwap posts in global search
-- [ ] Moderator-hidden items unreachable by URL for students
+- [x] SkillSwap posts in global search
+- [x] Moderator-hidden items unreachable by URL for students *(items and skill posts)*
 
 ## API endpoints
 
@@ -74,12 +74,22 @@ Roadmap: `docs/PROJECT_PLAN.md` §3. Contracts: `docs/CONTRACTS.md`.
 | PATCH | /api/marketplace/items/:id/status | seller | `{ status: 'available' \| 'sold' }`; others 403 |
 | DELETE | /api/marketplace/items/:id | seller / admin | Removes the listing and its photo files; others 403 |
 | POST | /api/marketplace/items/:id/interest | verified | "Contact Seller": notifies the seller once per buyer; 409 on your own or a sold item |
+| GET | /api/marketplace/skills | verified | SkillSwap list. Query: `kind` (offer, request, team), `skill`, `q`, `mine=true`, `limit` (max 60). Closed posts only with `mine`. Returns `{ posts, total, topSkills }` |
+| POST | /api/marketplace/skills | verified | New post `{ kind, title, description, skills, contactPreference }`; owner comes from the session; 409 at 20 open posts |
+| GET | /api/marketplace/skills/:id | verified | `{ post, isOwner, contacted, interestCount? }`. Hidden posts 404 for students |
+| PATCH | /api/marketplace/skills/:id | author | Edit fields or `status` (open/closed); everyone else, moderators included, gets 403 |
+| DELETE | /api/marketplace/skills/:id | author / admin | 204 |
+| POST | /api/marketplace/skills/:id/interest | verified | Contact: notifies the author once per person; 409 on your own or a closed post |
 
 ## Models
 
 - `marketplace_items` (`Item`): title, description, category, condition, price (PKR, index), photos[], status
   (`available`/`sold`), sellerId, sellerName, sellerVerified, sellerDepartment, sellerBatch, interestedIds (never sent to
   clients), hidden, isSample, timestamps.
+
+- `marketplace_skillposts` (`SkillPost`): kind (offer/request/team), title, description, skills[] (lowercase, max 8),
+  contactPreference (in-app/email/phone), status (open/closed), ownerId, ownerName, ownerVerified, interestedIds (never
+  sent), hidden, isSample, timestamps.
 
 ## Deviations from the Assignment 2 design
 
@@ -107,3 +117,4 @@ _None yet._
 | Date | Dev | Done | Next / blockers |
 |------|-----|------|-----------------|
 | 2026-12-03 | Musa | Phase 1 built: Item model, search/chips/filters/sort API, photo upload, details, mark sold, delete, Contact Seller with notify, providers, seed (prototype items); Student Marketplace, Product Details, Post an Item pages. | Review Hub Phase 1 (Assignment 3) |
+| 2026-12-09 | Omer | SkillSwap & Team Finder: model, list/create/edit/close/delete/contact API, 20-open-post cap, search + moderation + delete-my-data hooks, 6 sample posts; client list (tabs, search, skill chips), post/edit form, detail page; server and client tests. | Musa review; browser check on the deployed site |
