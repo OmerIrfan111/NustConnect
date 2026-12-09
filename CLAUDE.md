@@ -5,7 +5,8 @@ The rules below keep the code modular, private and shippable.
 
 ## 1. Start of every session (do this first)
 
-1. `git fetch` and `git status -sb`. Note the current branch:
+1. `git fetch` and `git status -sb`. Check `git config user.email` is the developer's real GitHub email (never a placeholder such as
+   `your-email@example.com`; commits with an unknown email do not count on the profile). Note the current branch:
    - `main`: always runnable. Start new work on a branch (see `CONTRIBUTING.md`) unless the user says otherwise.
    - `module/<slug>`: you are building or fixing that module. Read `docs/modules/<slug>/README.md`.
    - `fix/<topic>` or `chore/<topic>`: a focused change; confirm the scope with the user if unclear.
@@ -59,7 +60,7 @@ The rules below keep the code modular, private and shippable.
 | Dashboard, Notifications & Search | `dashboard` | /dashboard /notifications /search | `/api/dashboard`, `dashboard_*` | Built |
 | Admin, Moderation & Donations | `admin` | /admin/* /donations/* | `/api/admin`, `admin_*` | Built |
 | RideShare & Trips/Meetups | `rideshare` | /rides/* /trips/* | `/api/rideshare`, `rideshare_*` | To build |
-| Marketplace, FYP/ESE Hardware & SkillSwap | `marketplace` | /marketplace/* /skillswap | `/api/marketplace`, `marketplace_*` | To build |
+| Marketplace, FYP/ESE Hardware & SkillSwap | `marketplace` | /marketplace/* /skillswap/* | `/api/marketplace`, `marketplace_*` | Phase 1 + SkillSwap built; FYP/ESE hardware and Phase 2 to build |
 | Review Hub & Opportunities | `reviews` | /reviews/* /opportunities /alumni | `/api/reviews`, `reviews_*` | To build |
 | Lost & Found | `lostfound` | /lost-found/* | `/api/lostfound`, `lostfound_*` | Built |
 | Complaints, Help Box & FAQ | `support` | /complaints/* /help-box /faq/* | `/api/support`, `support_*` | Built |
@@ -74,9 +75,11 @@ The rules below keep the code modular, private and shippable.
 2. Tick completed deliverables and QA bullets in that file.
 3. Run `npm run check` if code changed. Commit with a clear message (`<slug>: …`, `core: …`, `docs: …`).
    Don't push or merge unless the user asks.
-4. **No AI attribution:** never add `Co-Authored-By: Claude` trailers, "Generated with Claude Code" lines, or any other AI
+4. **Never rewrite shared history.** No force-push to `main` or to a branch someone else uses without the maintainer's explicit
+   agreement (history on `main` was rewritten once, on 2026-12-09, to fix author emails). Prefer a new commit.
+5. **No AI attribution:** never add `Co-Authored-By: Claude` trailers, "Generated with Claude Code" lines, or any other AI
    attribution to commits, PRs or issues. Commits are authored only by the developer's own git identity.
-5. Update `docs/STATUS.md` only when a stage gate passes or the plan changes.
+6. Update `docs/STATUS.md` only when a stage gate passes or the plan changes.
 
 ## 6. Where things are
 
