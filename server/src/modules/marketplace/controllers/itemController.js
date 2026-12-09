@@ -5,6 +5,7 @@ const multer = require('multer');
 const mongoose = require('mongoose');
 const config = require('../../../core/config');
 const { HttpError } = require('../../../core/errors');
+const { saveUploads, removeUpload, discardFiles } = require('../../../core/storage');
 const Item = require('../models/Item');
 const { validateItem, validateStatus, buildItemQuery } = require('../validation');
 const { notifyUser } = require('../notifyHelper');
@@ -49,7 +50,7 @@ function handleUpload(req, res, next) {
   });
 }
 
-const removeFiles = (files = []) => files.forEach((f) => fs.promises.unlink(f.path).catch(() => {}));
+const removeFiles = (files = []) => discardFiles(files);
 
 async function findVisible(id, user, { withInterest = false } = {}) {
   if (!mongoose.isValidObjectId(id)) throw new HttpError(404, 'Item not found');
@@ -90,7 +91,7 @@ async function createItem(req, res) {
   }
   const item = await Item.create({
     ...data,
-    photos: (req.files || []).map((f) => `/uploads/marketplace/${f.filename}`),
+    photos: await saveUploads(req.files, 'marketplace'),
     sellerId: req.user.id,
     sellerName: req.user.name,
     sellerVerified: Boolean(req.user.verified),
@@ -115,10 +116,7 @@ async function deleteItem(req, res) {
   if (!isSeller(item, req.user) && req.user.role !== 'admin')
     throw new HttpError(403, 'Only the seller can delete this listing');
   await Item.deleteOne({ _id: item._id });
-  for (const p of item.photos || []) {
-    if (p.startsWith('/uploads/marketplace/'))
-      fs.promises.unlink(path.join(UPLOAD_DIR, path.basename(p))).catch(() => {});
-  }
+  (item.photos || []).forEach((p) => removeUpload(p));
   res.status(204).end();
 }
 

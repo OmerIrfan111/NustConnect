@@ -1,0 +1,44 @@
+# Render Blueprint: one free web service that serves the API and the built React app (see docs/DEPLOYMENT.md).
+# Values marked `sync: false` are secrets: Render asks for them when the Blueprint is first applied.
+services:
+  - type: web
+    name: nustconnect
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    autoDeploy: true
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.12.0
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: '1'
+      - key: VITE_DEV_FAKE_AUTH
+        value: 'false'
+      - key: VITE_API_URL
+        value: ''
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false
+      - key: CLIENT_URL
+        sync: false
+      - key: CLOUDINARY_URL
+        sync: false
+      - key: SMTP_HOST
+        value: smtp-relay.brevo.com
+      - key: SMTP_PORT
+        value: '587'
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: SEED_DEMO_PASSWORD
+        sync: false

@@ -3,7 +3,20 @@ const config = require('./config');
 const { connectDb, disconnectDb } = require('./db');
 const { createApp } = require('./app');
 
+/** Refuse to start in production with development-only settings. */
+function assertProductionConfig() {
+  if (!config.isProduction) return;
+  const problems = [];
+  if (config.fakeAuth) problems.push('VITE_DEV_FAKE_AUTH must be false');
+  if (!process.env.JWT_SECRET || config.jwtSecret.length < 32) problems.push('JWT_SECRET must be set (32+ characters)');
+  if (!process.env.MONGODB_URI) problems.push('MONGODB_URI must be set');
+  if (problems.length) throw new Error(`Production config: ${problems.join('; ')}`);
+  if (!config.cloudinaryUrl) console.warn('[config] CLOUDINARY_URL not set: uploads go to local disk and vanish on restart.');
+  if (!config.smtp.host) console.warn('[config] SMTP_HOST not set: emails are printed to the log, not sent.');
+}
+
 async function main() {
+  assertProductionConfig();
   try {
     await connectDb();
   } catch (err) {

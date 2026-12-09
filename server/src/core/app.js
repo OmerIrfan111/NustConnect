@@ -1,5 +1,6 @@
 /** Express app factory. Kept free of listen()/DB so tests can build it directly. */
 const fs = require('node:fs');
+const path = require('node:path');
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
@@ -16,7 +17,19 @@ function createApp({ modulesDir } = {}) {
   app.disable('x-powered-by');
   if (config.trustProxy) app.set('trust proxy', config.trustProxy);
 
-  app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+      contentSecurityPolicy: {
+        useDefaults: true,
+        directives: {
+          // Cloudinary photos, OpenStreetMap tiles (campus map), blob: previews of files picked in forms.
+          'img-src': ["'self'", 'data:', 'blob:', 'https://res.cloudinary.com', 'https://*.tile.openstreetmap.org', 'https://tile.openstreetmap.org'],
+          'upgrade-insecure-requests': config.isProduction ? [] : null,
+        },
+      },
+    }),
+  );
   app.use(cors({ origin: config.clientUrl, credentials: true }));
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: true, limit: '1mb' }));
@@ -38,6 +51,13 @@ function createApp({ modulesDir } = {}) {
   app.locals.loaderWarnings = warnings;
 
   app.use('/api', notFound);
+
+  // Production: serve the built React app from the same origin, with index.html for client-side routes.
+  if (config.isProduction && fs.existsSync(path.join(config.clientDist, 'index.html'))) {
+    app.use(express.static(config.clientDist, { index: false, maxAge: '1h' }));
+    app.get(/^\/(?!api\/|uploads\/).*/, (req, res) => res.sendFile(path.join(config.clientDist, 'index.html')));
+  }
+
   app.use(errorHandler);
   return app;
 }

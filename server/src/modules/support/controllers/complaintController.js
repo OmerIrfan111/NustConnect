@@ -5,6 +5,7 @@ const multer = require('multer');
 const mongoose = require('mongoose');
 const config = require('../../../core/config');
 const { HttpError } = require('../../../core/errors');
+const { saveUpload, removeUpload, discardFiles } = require('../../../core/storage');
 const Complaint = require('../models/Complaint');
 const { ALLOWED_TRANSITIONS } = require('../models/Complaint');
 const ComplaintHistory = require('../models/ComplaintHistory');
@@ -56,9 +57,10 @@ async function listComplaints(req, res) {
 }
 
 async function createComplaint(req, res) {
+  let photo = '';
   try {
     const data = validateComplaintCreate(req.body);
-    const photo = req.file ? `/uploads/complaints/${req.file.filename}` : '';
+    photo = req.file ? await saveUpload(req.file, 'complaints') : '';
     const complaint = await Complaint.create({
       ...data,
       photo,
@@ -79,7 +81,8 @@ async function createComplaint(req, res) {
 
     res.status(201).json({ complaint: complaint.toPublic(), history: [historyEntry.toPublic()] });
   } catch (err) {
-    if (req.file) fs.promises.unlink(req.file.path).catch(() => {});
+    if (req.file) discardFiles(req.file);
+    if (photo) removeUpload(photo);
     throw err;
   }
 }

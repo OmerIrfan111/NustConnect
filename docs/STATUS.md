@@ -63,3 +63,4 @@ longer read the developer's `.env`; flaky dashboard test; `notify()` is a sancti
 | 2026-12-03 | Local dev runs on 5050 / 5199 / MongoDB 27018 (Docker `nustconnect-mongo`) beside the Lab 9 app; defaults stay 5000 / 5173 / 27017. |
 | 2026-12-04 | Assignment 3: RideShare, Marketplace and Review Hub Phase 1 built; WCAG AA contrast on all 41 pages; README verified on a fresh clone; report (6 pages + appendix) and submission zip built outside the repo. |
 | 2026-12-09 | OCR removed from Lost & Found (tesseract.js too heavy for free hosting). Matching uses text fields and masked keywords. |
+| 2026-12-09 | Deployment: one Render free web service serves API + built client (same origin). MongoDB Atlas M0, Cloudinary for uploads (`core/storage.js`), Brevo SMTP. Guide in `docs/DEPLOYMENT.md`. |
