@@ -64,6 +64,18 @@ describe('SkillSwap list', () => {
     await waitFor(() => expect(http.get).toHaveBeenLastCalledWith('/marketplace/skills', { params: { kind: 'team' } }));
   });
 
+  test('"My posts only" and a skill chip are sent to the API', async () => {
+    http.get.mockResolvedValue({ data: { posts: [POST], total: 1, topSkills: [{ skill: 'python', count: 1 }] } });
+    renderAt('/skillswap');
+    await screen.findByRole('link', { name: 'Python tutoring' });
+    await userEvent.click(screen.getByLabelText(/my posts only/i));
+    await waitFor(() => expect(http.get).toHaveBeenLastCalledWith('/marketplace/skills', { params: { mine: 'true' } }));
+    await userEvent.click(screen.getByRole('button', { name: /python (1)/i }));
+    await waitFor(() =>
+      expect(http.get).toHaveBeenLastCalledWith('/marketplace/skills', { params: { mine: 'true', skill: 'python' } }),
+    );
+  });
+
   test('shows the empty and the error states', async () => {
     http.get.mockResolvedValueOnce({ data: { posts: [], total: 0, topSkills: [] } });
     const { unmount } = renderAt('/skillswap');
