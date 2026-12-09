@@ -2,7 +2,6 @@ const mongoose = require('mongoose');
 
 const CATEGORIES = ['id_card', 'electronics', 'books', 'keys', 'accessories', 'documents', 'other'];
 const STATUSES = ['open', 'claimed', 'returned'];
-const OCR_STATUSES = ['none', 'completed', 'failed', 'manual'];
 
 const DEFAULT_ARCHIVE_DAYS = 90;
 
@@ -19,10 +18,8 @@ const itemSchema = new mongoose.Schema(
     ownerId: { type: String, required: true, index: true },
     ownerName: { type: String, required: true, trim: true, maxlength: 100 },
     ownerVerified: { type: Boolean, default: false },
-    // Privacy rule (CLAUDE.md §2.7): OCR text is masked and never returned raw in any API response.
-    ocrTextMasked: { type: String, default: '', select: false },
-    ocrKeywords: { type: [String], default: [] },
-    ocrStatus: { type: String, enum: OCR_STATUSES, default: 'none' },
+    // Masked matching keywords derived from manualKeywords (never returned in API responses).
+    keywords: { type: [String], default: [] },
     manualKeywords: { type: String, default: '', trim: true, maxlength: 300 },
     isSample: { type: Boolean, default: false },
     hidden: { type: Boolean, default: false, index: true },
@@ -52,7 +49,6 @@ itemSchema.methods.toPublic = function toPublic() {
     ownerId: this.ownerId,
     ownerName: this.ownerName,
     ownerVerified: Boolean(this.ownerVerified),
-    ocrStatus: this.ocrStatus,
     manualKeywords: this.manualKeywords || '',
     isSample: Boolean(this.isSample),
     hidden: Boolean(this.hidden),
@@ -65,5 +61,4 @@ itemSchema.methods.toPublic = function toPublic() {
 module.exports = mongoose.models.LostFoundItem || mongoose.model('LostFoundItem', itemSchema);
 module.exports.CATEGORIES = CATEGORIES;
 module.exports.STATUSES = STATUSES;
-module.exports.OCR_STATUSES = OCR_STATUSES;
 module.exports.DEFAULT_ARCHIVE_DAYS = DEFAULT_ARCHIVE_DAYS;

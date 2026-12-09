@@ -58,7 +58,6 @@ function mockWrapItem(raw) {
         ownerId: this.ownerId,
         ownerName: this.ownerName,
         ownerVerified: Boolean(this.ownerVerified),
-        ocrStatus: this.ocrStatus,
         manualKeywords: this.manualKeywords || '',
         isSample: Boolean(this.isSample),
         hidden: Boolean(this.hidden),
@@ -135,7 +134,6 @@ jest.mock('./models/Item', () => {
   const ItemMock = {
     CATEGORIES: ['id_card', 'electronics', 'books', 'keys', 'accessories', 'documents', 'other'],
     STATUSES: ['open', 'claimed', 'returned'],
-    OCR_STATUSES: ['none', 'completed', 'failed', 'manual'],
     find: (q = {}) => mockMakeChain(mockItemStore.filter((d) => mockMatchesQuery(d, q)), mockWrapItem),
     countDocuments: async (q = {}) => mockItemStore.filter((d) => mockMatchesQuery(d, q)).length,
     findById: async (id) => {
@@ -148,9 +146,7 @@ jest.mock('./models/Item', () => {
         _id: mockMakeId(),
         photos: [],
         status: 'open',
-        ocrStatus: 'none',
-        ocrTextMasked: '',
-        ocrKeywords: [],
+        keywords: [],
         manualKeywords: '',
         hidden: false,
         expiresAt: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000),
@@ -218,7 +214,7 @@ jest.mock('./models/Claim', () => ({
 }));
 
 const { createApp } = require('../../core/app');
-const { maskSensitiveText, extractOcrFromImage, findMatchesForItem } = require('./ocr');
+const { maskSensitiveText, findMatchesForItem } = require('./matching');
 const manifest = require('./index');
 
 const app = createApp();
@@ -227,11 +223,10 @@ beforeEach(() => {
   mockItemStore.length = 0;
   mockClaimStore.length = 0;
   process.env.VITE_DEV_FAKE_ROLE = 'student';
-  app.locals.lostfoundOcrRecognizer = undefined;
 });
 
-describe('OCR privacy & 10-case test set (QA-2)', () => {
-  const OCR_CASES = [
+describe('Keyword masking: 10-case privacy test set (QA-2)', () => {
+  const MASK_CASES = [
     { name: 'Student card with CNIC', raw: 'NUST SEECS Ali Khan CNIC 61101-1234567-1', forbidden: ['61101-1234567-1'], expectedKw: 'seecs' },
     { name: 'CMS ID card', raw: 'CMS ID 451234 BSCS Batch 2023', forbidden: ['451234'], expectedKw: 'bscs' },
     { name: 'Phone number on sticker', raw: 'If found call 0300-1234567 Casio fx-991', forbidden: ['0300-1234567'], expectedKw: 'casio' },
@@ -241,28 +236,16 @@ describe('OCR privacy & 10-case test set (QA-2)', () => {
     { name: 'Clean calculator text', raw: 'Casio fx-991EX Scientific Calculator Black', forbidden: [], expectedKw: 'scientific' },
     { name: 'Hostel key tag', raw: 'Attar Hostel Room 104 Keychain Blue', forbidden: [], expectedKw: 'attar' },
     { name: '13-digit unformatted CNIC', raw: 'ID 3520212345679 Library Pass', forbidden: ['3520212345679'], expectedKw: 'library' },
-    { name: 'Empty / unreadable scan', raw: '   \n  ', forbidden: [], expectedKw: null },
+    { name: 'Empty keywords', raw: '   \n  ', forbidden: [], expectedKw: null },
   ];
 
-  test.each(OCR_CASES)('$name masks sensitive data and extracts safe keywords', ({ raw, forbidden, expectedKw }) => {
+  test.each(MASK_CASES)('$name masks sensitive data and extracts safe keywords', ({ raw, forbidden, expectedKw }) => {
     const { maskedText, keywords } = maskSensitiveText(raw);
     for (const secret of forbidden) {
       expect(maskedText).not.toContain(secret);
       expect(keywords.join(' ')).not.toContain(secret);
     }
     if (expectedKw) expect(keywords).toContain(expectedKw);
-  });
-
-  test('OCR timeout or failure falls back gracefully without throwing', async () => {
-    const slowRecognizer = () => new Promise((resolve) => setTimeout(() => resolve('late text'), 200));
-    const res = await extractOcrFromImage('/tmp/fake.png', { timeoutMs: 20, recognizer: slowRecognizer });
-    expect(res.ok).toBe(false);
-    expect(res.ocrStatus).toBe('failed');
-
-    const crashRecognizer = () => Promise.reject(new Error('corrupt image'));
-    const res2 = await extractOcrFromImage('/tmp/bad.png', { recognizer: crashRecognizer });
-    expect(res2.ok).toBe(false);
-    expect(res2.ocrStatus).toBe('failed');
   });
 });
 
@@ -282,8 +265,6 @@ describe('Lost & Found API lifecycle & privacy (QA-1..QA-3)', () => {
 
     const tmpImg = path.join(os.tmpdir(), 'nc-lf-test.png');
     fs.writeFileSync(tmpImg, Buffer.from('fake-png-bytes'));
-    app.locals.lostfoundOcrRecognizer = async () => 'Casio 991EX SEECS CNIC 61101-1234567-1';
-
     const found = await request(app)
       .post('/api/lostfound/items')
       .field('type', 'found')
@@ -292,15 +273,18 @@ describe('Lost & Found API lifecycle & privacy (QA-1..QA-3)', () => {
       .field('category', 'electronics')
       .field('location', 'SEECS')
       .field('eventDate', '2026-11-21')
+      .field('manualKeywords', 'casio 991ex CNIC 61101-1234567-1')
       .attach('photos', tmpImg);
 
     fs.unlinkSync(tmpImg);
 
     expect(found.status).toBe(201);
-    expect(found.body.item.ocrStatus).toBe('completed');
-    // Privacy: raw/masked OCR text must never be exposed in API responses
-    expect(JSON.stringify(found.body)).not.toContain('61101-1234567-1');
-    expect(found.body.item.ocrTextMasked).toBeUndefined();
+    expect(found.body.item.photos).toHaveLength(1);
+    // Privacy: masked matching keywords are never exposed in API responses
+    expect(found.body.item.keywords).toBeUndefined();
+    const stored = mockItemStore.find((d) => d.type === 'found');
+    expect(stored.keywords.join(' ')).not.toContain('61101');
+    expect(stored.keywords).toContain('casio');
 
     const listFound = await request(app).get('/api/lostfound/items?type=found&category=electronics');
     expect(listFound.status).toBe(200);
@@ -318,27 +302,6 @@ describe('Lost & Found API lifecycle & privacy (QA-1..QA-3)', () => {
       .attach('photos', tmpTxt);
     fs.unlinkSync(tmpTxt);
     expect(badUpload.status).toBe(400);
-  });
-
-  test('OCR failure during upload does not block posting', async () => {
-    const tmpImg = path.join(os.tmpdir(), 'nc-lf-fail.png');
-    fs.writeFileSync(tmpImg, Buffer.from('fake-png'));
-    app.locals.lostfoundOcrRecognizer = async () => {
-      throw new Error('tesseract error');
-    };
-
-    const res = await request(app)
-      .post('/api/lostfound/items')
-      .field('type', 'found')
-      .field('title', 'Blue Water Bottle')
-      .field('description', 'Found near Concordia 1 benches.')
-      .field('category', 'other')
-      .field('location', 'Concordia 1')
-      .attach('photos', tmpImg);
-
-    fs.unlinkSync(tmpImg);
-    expect(res.status).toBe(201);
-    expect(res.body.item.ocrStatus).toBe('failed');
   });
 
   test('match suggestions are owner-only (403 for others)', async () => {
@@ -365,7 +328,7 @@ describe('Lost & Found API lifecycle & privacy (QA-1..QA-3)', () => {
       ownerId: 'other-user-99',
       ownerName: 'Bilal Raza',
       ownerVerified: true,
-      ocrKeywords: ['casio', 'calculator', 'seecs'],
+      keywords: ['casio', 'calculator', 'seecs'],
       hidden: false,
       expiresAt: new Date(Date.now() + 86400000),
       createdAt: new Date(),

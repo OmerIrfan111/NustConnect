@@ -27,7 +27,7 @@ The rules below keep the code modular, private and shippable.
    change must keep every module's tests green. If it changes a contract, update `docs/CONTRACTS.md` in the same commit.
 5. **DB collections are prefixed with the module slug** (`rideshare_rides`). Seeds live in `server/src/modules/<slug>/seed.js`.
 6. **Privacy rules are hard requirements.** Help-box data stores no user id. Complaints are visible only to the owner and staff.
-   OCR text is masked and never returned raw. User lookup never returns email or phone. Reviewer identity is never exposed.
+   Lost & Found matching keywords are masked and never returned. User lookup never returns email or phone. Reviewer identity is never exposed.
 
 ## 3. Stack and conventions
 
@@ -59,7 +59,7 @@ The rules below keep the code modular, private and shippable.
 | RideShare & Trips/Meetups | `rideshare` | /rides/* /trips/* | `/api/rideshare`, `rideshare_*` | To build |
 | Marketplace, FYP/ESE Hardware & SkillSwap | `marketplace` | /marketplace/* /skillswap | `/api/marketplace`, `marketplace_*` | To build |
 | Review Hub & Opportunities | `reviews` | /reviews/* /opportunities /alumni | `/api/reviews`, `reviews_*` | To build |
-| Lost & Found with OCR | `lostfound` | /lost-found/* | `/api/lostfound`, `lostfound_*` | Built |
+| Lost & Found | `lostfound` | /lost-found/* | `/api/lostfound`, `lostfound_*` | Built |
 | Complaints, Help Box & FAQ | `support` | /complaints/* /help-box /faq/* | `/api/support`, `support_*` | Built |
 | Campus Map & Guide + Bill Splitting | `campus` | /map /guide /bills/* | `/api/campus`, `campus_*` | Built |
 

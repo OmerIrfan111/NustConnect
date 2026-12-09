@@ -3,7 +3,7 @@
 **One campus. One community. Everything connected.**
 
 A NUST-only student community platform that brings everyday campus services into one verified ecosystem: RideShare,
-Review Hub, Marketplace, Lost & Found (with OCR), Complaint Tracker, Anonymous Help Box & FAQ, Campus Map, Bill Splitting,
+Review Hub, Marketplace, Lost & Found, Complaint Tracker, Anonymous Help Box & FAQ, Campus Map, Bill Splitting,
 Opportunities, Trips & Meetups, SkillSwap and Donations.
 
 CS344 Web Engineering semester project. Maintained and developed by **Muhammad Musa Nadeem**. Earlier contributions by
@@ -92,7 +92,7 @@ Figma: https://www.figma.com/design/w48djUFeKM5mkgF7JCW7bu
 | RideShare & Trips/Meetups | `rideshare` | Find / post rides, seat requests (Phase 1) |
 | Marketplace, FYP/ESE Hardware & SkillSwap | `marketplace` | Listings with photos, filters, sold / delete (Phase 1) |
 | Review Hub & Opportunities | `reviews` | Reviews, ratings, Popular on campus (Phase 1) |
-| Lost & Found with OCR | `lostfound` | Built (Phases 1–3) |
+| Lost & Found | `lostfound` | Built (Phases 1–3) |
 | Complaints, Help Box & FAQ | `support` | Built (Phases 1–3) |
 | Campus Map & Guide + Bill Splitting | `campus` | Built (Phases 1–3) |
 

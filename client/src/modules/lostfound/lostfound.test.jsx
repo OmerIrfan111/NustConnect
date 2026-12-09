@@ -103,7 +103,6 @@ describe('LostFoundDetail', () => {
           ownerId: 'other-user',
           ownerName: 'Ayesha Malik',
           ownerVerified: true,
-          ocrStatus: 'manual',
           photos: [],
         },
         claims: [],

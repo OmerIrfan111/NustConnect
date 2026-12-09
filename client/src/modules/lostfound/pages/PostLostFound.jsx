@@ -163,9 +163,9 @@ export default function PostLostFound() {
           />
 
           <Input
-            label="Keywords for matching (optional / OCR fallback)"
+            label="Keywords for matching (optional)"
             placeholder="e.g. blue cover, sticker, seecs"
-            hint="Used if image text extraction is unavailable or skipped."
+            hint="Brand, colour or anything written on the item. Helps us suggest matches."
             value={manualKeywords}
             onChange={(e) => setManualKeywords(e.target.value)}
           />
@@ -191,8 +191,8 @@ export default function PostLostFound() {
           </div>
 
           <p className={styles.privacyNote}>
-            <strong>Privacy safeguard:</strong> Uploaded found-item photos undergo server-side OCR solely for matching. CNICs,
-            student ID numbers, phone numbers, and emails are automatically masked and never displayed or returned by the API.
+            <strong>Privacy safeguard:</strong> Keywords are used only for matching. CNICs, student ID numbers, phone numbers
+            and emails in them are automatically masked and never displayed or returned by the API.
           </p>
 
           <div className={styles.actions}>

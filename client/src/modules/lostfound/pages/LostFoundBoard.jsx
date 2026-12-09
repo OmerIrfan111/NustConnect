@@ -82,7 +82,7 @@ export default function LostFoundBoard() {
     <section className={styles.page}>
       <PageHeader
         title="Lost & Found"
-        subtitle="Report lost belongings or help return found items across NUST H-12 with privacy-masked OCR matching."
+        subtitle="Report lost belongings or help return found items across NUST H-12 with privacy-safe keyword matching."
         actions={
           <Button to="/lost-found/new">
             <Plus size={16} aria-hidden="true" /> Post Lost / Found Item
