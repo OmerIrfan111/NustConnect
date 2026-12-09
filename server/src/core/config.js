@@ -39,6 +39,10 @@ const config = {
   allowedEmailDomains: list(env.ALLOWED_EMAIL_DOMAINS, 'nust.edu.pk,students.nust.edu.pk'),
   uploadDir: path.resolve(__dirname, '../..', env.UPLOAD_DIR || 'uploads'),
   maxUploadMb: Number(env.MAX_UPLOAD_MB) || 5,
+  // cloudinary://<api_key>:<api_secret>@<cloud_name>. Set in production so uploads survive restarts (core/storage.js).
+  cloudinaryUrl: env.CLOUDINARY_URL || '',
+  // Built client served by Express in production (one origin, so auth cookies stay first-party).
+  clientDist: path.resolve(__dirname, '../../../client/dist'),
   rateLimit: {
     windowMs: Number(env.RATE_LIMIT_WINDOW_MS) || 15 * 60 * 1000,
     max: Number(env.RATE_LIMIT_MAX) || 300, // per session (signed in) or per IP (guests)

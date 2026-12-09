@@ -5,6 +5,7 @@ const multer = require('multer');
 const User = require('../models/User');
 const config = require('../../../core/config');
 const { HttpError } = require('../../../core/errors');
+const { saveUpload, removeUpload, discardFiles } = require('../../../core/storage');
 const { validateProfile, validateSettings } = require('../validation');
 
 const AVATAR_DIR = path.join(config.uploadDir, 'avatars');
@@ -64,13 +65,13 @@ function uploadAvatar(req, res, next) {
       }
       if (!req.file) throw new HttpError(400, 'Choose an image to upload');
       const user = await load(req);
-      const old = user.avatarUrl && path.join(AVATAR_DIR, path.basename(user.avatarUrl));
-      user.avatarUrl = `/uploads/avatars/${req.file.filename}`;
+      const old = user.avatarUrl;
+      user.avatarUrl = await saveUpload(req.file, 'avatars');
       await user.save();
-      if (old) fs.promises.unlink(old).catch(() => {});
+      if (old) removeUpload(old);
       res.json({ user: user.toPublic() });
     } catch (e) {
-      if (req.file) fs.promises.unlink(req.file.path).catch(() => {});
+      if (req.file) discardFiles(req.file);
       next(e);
     }
   });

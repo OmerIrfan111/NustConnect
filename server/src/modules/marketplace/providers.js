@@ -1,8 +1,6 @@
 /** Registry members for marketplace (docs/CONTRACTS.md §3): search, summary, moderation, delete-my-data. */
-const fs = require('node:fs');
-const path = require('node:path');
 const mongoose = require('mongoose');
-const config = require('../../core/config');
+const { removeUpload } = require('../../core/storage');
 const Item = require('./models/Item');
 
 const canQuery = (Model) => !Model.db || Model.db.readyState === 1;
@@ -70,10 +68,7 @@ const moderationHooks = {
 async function deleteUserData(userId) {
   if (!userId || !canQuery(Item)) return;
   const mine = await Item.find({ sellerId: userId }, { photos: 1 }).lean();
-  for (const p of mine.flatMap((r) => r.photos || [])) {
-    if (p.startsWith('/uploads/marketplace/'))
-      fs.promises.unlink(path.join(config.uploadDir, 'marketplace', path.basename(p))).catch(() => {});
-  }
+  mine.flatMap((r) => r.photos || []).forEach((p) => removeUpload(p));
   await Item.deleteMany({ sellerId: userId });
   await Item.updateMany({ interestedIds: userId }, { $pull: { interestedIds: userId } });
 }

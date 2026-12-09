@@ -77,6 +77,8 @@ The UI kit (buttons, inputs, badges, star rating, ...) is shown at `/dev/ui` whi
 | [docs/DESIGN.md](docs/DESIGN.md) | Design tokens, typography, components, screens, journeys |
 | [docs/CONTRACTS.md](docs/CONTRACTS.md) | The interfaces modules use to talk to each other |
 | [docs/STATUS.md](docs/STATUS.md) | Current stage and module status |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Free hosting: Render + MongoDB Atlas + Cloudinary + Brevo |
+| [docs/TEAM_TASKS.md](docs/TEAM_TASKS.md) | Tasks for Omer and Ali |
 | [docs/modules/](docs/modules/) | Per-module scope, checklist and session log |
 | [docs/design/](docs/design/) | Wireframes, hi-fi screens, design board, clickable prototype |
 

@@ -5,6 +5,7 @@ const multer = require('multer');
 const mongoose = require('mongoose');
 const config = require('../../../core/config');
 const { HttpError } = require('../../../core/errors');
+const { saveUploads, removeUpload, discardFiles } = require('../../../core/storage');
 const Item = require('../models/Item');
 const Claim = require('../models/Claim');
 const { findMatchesForItem, maskSensitiveText } = require('../matching');
@@ -111,9 +112,10 @@ async function getItem(req, res) {
 
 async function createItem(req, res) {
   const uploadedFiles = Array.isArray(req.files) ? req.files : [];
+  let photos = [];
   try {
     const data = validateCreateItem(req.body);
-    const photos = uploadedFiles.map((f) => `/uploads/lostfound/${f.filename}`);
+    photos = await saveUploads(uploadedFiles, 'lostfound');
 
     // Typed keywords are masked so ID, phone and card numbers never reach the matching index.
     const keywords = data.manualKeywords ? maskSensitiveText(data.manualKeywords).keywords : [];
@@ -156,7 +158,8 @@ async function createItem(req, res) {
       matchCount: matches.length,
     });
   } catch (err) {
-    for (const f of uploadedFiles) fs.promises.unlink(f.path).catch(() => {});
+    discardFiles(uploadedFiles);
+    photos.forEach((p) => removeUpload(p));
     throw err;
   }
 }
@@ -188,6 +191,7 @@ async function deleteItem(req, res) {
 
   await Claim.deleteMany({ itemId: item._id });
   await Item.deleteOne({ _id: item._id });
+  (item.photos || []).forEach((p) => removeUpload(p));
   res.json({ ok: true });
 }
 

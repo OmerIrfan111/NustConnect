@@ -40,7 +40,9 @@ The rules below keep the code modular, private and shippable.
 - **Use the core HTTP client** (`@core/api/http.js`) for every API call. Auth uses a CSRF double-submit cookie: axios echoes
   `XSRF-TOKEN` as `X-XSRF-TOKEN`, and `requireAuth` / `requireRole` refuse a state-changing request without it. Raw `fetch`
   calls would be rejected. API errors are `{ status, message, error, details? }`.
-- Uploads go to a local `/uploads` folder via multer (gitignored). Email uses nodemailer; the console mailer in dev.
+- Uploads: multer writes to the local `/uploads` folder (gitignored), then **always** pass the file through
+  `core/storage.js` (`saveUpload` / `saveUploads` / `removeUpload`). With `CLOUDINARY_URL` set (production) it moves the file to
+  Cloudinary; never build `/uploads/...` URLs by hand. Email uses nodemailer; the console mailer in dev.
 - Styling: theme tokens from `client/src/core/theme/tokens.css` only. Never hard-code hex values or font sizes. Use the UI kit
   (`@core/ui`: Button, Input, Card, Badge, StarRating, Tabs, …) before writing your own.
 - Every list and form has loading, empty and error states. Every page works at 1440, 768 and 375 px. Sample data is labelled.
@@ -82,6 +84,7 @@ The rules below keep the code modular, private and shippable.
 |------|------|
 | Roadmap, stage checklists, QA checklist | `docs/PROJECT_PLAN.md` |
 | Current stage and module status | `docs/STATUS.md` |
+| Deployment (Render, Atlas, Cloudinary, Brevo) | `docs/DEPLOYMENT.md`, `render.yaml` |
 | Requirements (FR-1 to FR-17, NFRs, roles, sitemap) | `docs/REQUIREMENTS.md` |
 | Design tokens, typography, components, screens, journeys | `docs/DESIGN.md` |
 | Contracts between modules (client manifest + server registry) | `docs/CONTRACTS.md` |
