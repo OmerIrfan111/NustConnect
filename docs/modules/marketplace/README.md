@@ -20,6 +20,7 @@ Roadmap: `docs/PROJECT_PLAN.md` §3. Contracts: `docs/CONTRACTS.md`.
 ## Current state
 
 **Phase:** 1 (Core) built and verified on a real MongoDB and in a browser (2026-12-03), plus mark-as-sold, delete and My listings from Phase 2. Built for Assignment 3.  
+**SkillSwap & Team Finder (Phase 3):** built 2026-12-09 on `module/marketplace-skillswap` (API, pages, search, moderation, tests); real-browser pass pending.  
 **Next step:** the rest of Phase 2 (edit listing, contact preference, FYP/ESE fields, auto-archive) after the Assignment 3 submission.
 
 ## Phase 1 — Core
@@ -102,7 +103,10 @@ Roadmap: `docs/PROJECT_PLAN.md` §3. Contracts: `docs/CONTRACTS.md`.
 
 ## Known issues
 
-_None yet._
+- SkillSwap `contactPreference` (email / phone) is shown as the author's preference only; no address or number is ever
+  returned by the API (privacy rule), so contact always starts with the in-app notification.
+- SkillSwap has no chat or reply thread yet: the author is notified and answers outside the app.
+- Closed SkillSwap posts are listed only under "My posts"; there is no auto-archive.
 
 ## QA log
 
