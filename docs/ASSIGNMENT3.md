@@ -1,6 +1,6 @@
 # Assignment 3: Website Implementation (CS344): submission checklist
 
-> Brief: `WebEngProject/Assignment 3 – Website Implementation.pdf` (outside the repo). Due on LMS, 3–7 days from 2026-12-03.
+> Brief: `Submissions/Handouts/Assignment 3 – Website Implementation.pdf` (outside the repo). Due on LMS, 3–7 days from 2026-12-03.
 > This deliverable comes first: no other implementation work until it is submitted.
 > Decision 2026-12-03: build the three Assignment 2 pages that are still placeholders (RideShare, Marketplace, Review Hub,
 > Phase 1) before writing the report, so all three Assignment 2 user journeys work.
@@ -56,10 +56,10 @@ Done 2026-12-04 with axe-core 4.10 (WCAG 2.0/2.1 A + AA rules) in headless Chrom
 
 ## 4. Submission package (single compressed folder)
 
-Built 2026-12-04 in `WebEngProject/Assignment 3/submission/` (outside the repo, because the report carries student IDs):
+Built 2026-12-04 in `Submissions/Assignment 3/submission/` (outside the repo, because the report carries student IDs):
 `Assignment3_MuhammadOmer502830_MusaNadeem501775_AliAbdullah501454.zip`.
 
-- [x] PDF report: 6 pages (sections 1–7) + Appendix A (screenshots of the remaining pages). Source: `WebEngProject/Assignment 3/report/report.html`.
+- [x] PDF report: 6 pages (sections 1–7) + Appendix A (screenshots of the remaining pages). Source: `Submissions/Assignment 3/report/report.html`.
 - [x] Complete source code: `git archive` of `main` (no `node_modules`, `.env` or uploads)
 - [x] README with setup and run instructions, tested on a fresh clone (`npm ci`, `npm run seed -- all`, `npm run dev`, smoke 97/97)
 - [x] Database scripts / sample data: Mongoose models + `seed.js` per module, demo accounts (`SUBMISSION.txt` explains)
