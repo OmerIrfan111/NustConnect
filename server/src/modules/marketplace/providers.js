@@ -2,31 +2,50 @@
 const mongoose = require('mongoose');
 const { removeUpload } = require('../../core/storage');
 const Item = require('./models/Item');
+const SkillPost = require('./models/SkillPost');
 
 const canQuery = (Model) => !Model.db || Model.db.readyState === 1;
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const LABEL = 'Marketplace Listings';
 const pkr = (n) => `PKR ${Number(n).toLocaleString('en-US')}`;
 
+const KIND_LABEL = { offer: 'Offer', request: 'Request', team: 'Team Finder' };
+
+/** Items for sale, then SkillSwap posts (type "skill"). Open, visible posts only. */
 async function searchProvider(q, { limit = 10 } = {}) {
   const safe = escapeRegex(String(q || '').trim());
-  if (!safe || !canQuery(Item)) return [];
+  if (!safe) return [];
   const re = { $regex: safe, $options: 'i' };
-  const rows = await Item.find({
-    hidden: { $ne: true },
-    status: 'available',
-    $or: [{ title: re }, { description: re }],
-  })
-    .sort({ createdAt: -1 })
-    .limit(limit)
-    .lean();
-  return rows.map((r) => ({
-    id: String(r._id),
-    title: r.title,
-    snippet: `${pkr(r.price)} · ${r.condition}`,
-    type: 'item',
-    url: `/marketplace/${r._id}`,
-  }));
+
+  const items = canQuery(Item)
+    ? await Item.find({ hidden: { $ne: true }, status: 'available', $or: [{ title: re }, { description: re }] })
+        .sort({ createdAt: -1 })
+        .limit(limit)
+        .lean()
+    : [];
+  const posts = canQuery(SkillPost)
+    ? await SkillPost.find({ hidden: { $ne: true }, status: 'open', $or: [{ title: re }, { description: re }, { skills: re }] })
+        .sort({ createdAt: -1 })
+        .limit(limit)
+        .lean()
+    : [];
+
+  return [
+    ...items.map((r) => ({
+      id: String(r._id),
+      title: r.title,
+      snippet: `${pkr(r.price)} · ${r.condition}`,
+      type: 'item',
+      url: `/marketplace/${r._id}`,
+    })),
+    ...posts.map((r) => ({
+      id: String(r._id),
+      title: r.title,
+      snippet: `${KIND_LABEL[r.kind] || 'Post'} · ${(r.skills || []).slice(0, 3).join(', ')}`,
+      type: 'skill',
+      url: `/skillswap/${r._id}`,
+    })),
+  ].slice(0, limit);
 }
 
 /** Dashboard card "Marketplace Listings": the user's items still for sale. */
@@ -52,25 +71,36 @@ async function summaryProvider(userId, opts = {}) {
   };
 }
 
+/** A report only carries an id, and ids are unique across collections, so try the items, then the SkillSwap posts. */
 const setHidden = (hidden) => async (id) => {
-  if (!canQuery(Item) || !mongoose.isValidObjectId(id)) return false;
-  const res = await Item.updateOne({ _id: id }, { $set: { hidden } });
-  return res.matchedCount > 0;
+  if (!mongoose.isValidObjectId(id)) return false;
+  for (const Model of [Item, SkillPost]) {
+    if (!canQuery(Model)) continue;
+    const res = await Model.updateOne({ _id: id }, { $set: { hidden } });
+    if (res.matchedCount > 0) return true;
+  }
+  return false;
 };
 
 const moderationHooks = {
-  targetTypes: ['item', 'listing', 'marketplace'],
+  targetTypes: ['item', 'listing', 'marketplace', 'skillpost', 'skill'],
   hide: setHidden(true),
   restore: setHidden(false),
 };
 
-/** "Delete my data": remove the user's listings and photos, and their "contact seller" marks on others' items. */
+/** "Delete my data": remove the user's listings, photos and SkillSwap posts, and their "contact" marks on other people's posts. */
 async function deleteUserData(userId) {
-  if (!userId || !canQuery(Item)) return;
-  const mine = await Item.find({ sellerId: userId }, { photos: 1 }).lean();
-  mine.flatMap((r) => r.photos || []).forEach((p) => removeUpload(p));
-  await Item.deleteMany({ sellerId: userId });
-  await Item.updateMany({ interestedIds: userId }, { $pull: { interestedIds: userId } });
+  if (!userId) return;
+  if (canQuery(Item)) {
+    const mine = await Item.find({ sellerId: userId }, { photos: 1 }).lean();
+    mine.flatMap((r) => r.photos || []).forEach((p) => removeUpload(p));
+    await Item.deleteMany({ sellerId: userId });
+    await Item.updateMany({ interestedIds: userId }, { $pull: { interestedIds: userId } });
+  }
+  if (canQuery(SkillPost)) {
+    await SkillPost.deleteMany({ ownerId: userId });
+    await SkillPost.updateMany({ interestedIds: userId }, { $pull: { interestedIds: userId } });
+  }
 }
 
 module.exports = { searchProvider, summaryProvider, moderationHooks, deleteUserData };
