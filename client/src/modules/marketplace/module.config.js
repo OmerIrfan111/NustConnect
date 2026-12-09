@@ -1,10 +1,12 @@
 import { lazy } from 'react';
 import { ShoppingBag, Users } from 'lucide-react';
-import { placeholder } from '@core/pages/Placeholder.jsx';
 
 const Marketplace = lazy(() => import('./pages/Marketplace.jsx'));
 const PostItem = lazy(() => import('./pages/PostItem.jsx'));
 const ProductDetails = lazy(() => import('./pages/ProductDetails.jsx'));
+const SkillSwap = lazy(() => import('./pages/SkillSwap.jsx'));
+const PostSkill = lazy(() => import('./pages/PostSkill.jsx'));
+const SkillDetails = lazy(() => import('./pages/SkillDetails.jsx'));
 
 export default {
   slug: 'marketplace',
@@ -17,8 +19,10 @@ export default {
     { path: '/marketplace', component: Marketplace, title: 'Marketplace' },
     { path: '/marketplace/new', component: PostItem, title: 'Post an Item' },
     { path: '/marketplace/:id', component: ProductDetails, title: 'Product Details' },
-    // SkillSwap & Team Finder is Phase 3 (docs/modules/marketplace/README.md).
-    { path: '/skillswap', component: placeholder('marketplace', 'SkillSwap & Team Finder'), title: 'SkillSwap' },
+    { path: '/skillswap', component: SkillSwap, title: 'SkillSwap' },
+    { path: '/skillswap/new', component: PostSkill, title: 'New SkillSwap Post' },
+    { path: '/skillswap/:id/edit', component: PostSkill, title: 'Edit SkillSwap Post' },
+    { path: '/skillswap/:id', component: SkillDetails, title: 'SkillSwap Post' },
   ],
   publicRoutes: [],
   adminRoutes: [],
