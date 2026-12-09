@@ -224,6 +224,25 @@ describe('BillDetail', () => {
     expect(await screen.findByText('Everyone is settled. Nothing left to pay.')).toBeInTheDocument();
   });
 
+  // On phones the CSS stacks each person into a card (display: block). That drops the native table semantics in some screen
+  // readers, so the roles are set explicitly, and every value cell carries the label the card layout shows next to it.
+  test('the participants table can be stacked on phones without losing its meaning', async () => {
+    http.get.mockResolvedValue({ data: detail(0) });
+    wrap(
+      <Routes>
+        <Route path="/bills/:id" element={<BillDetail />} />
+      </Routes>,
+      { path: '/bills/b1' },
+    );
+    const table = await screen.findByRole('table');
+    expect(table).toHaveAttribute('role', 'table');
+    expect(within(table).getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['Person', 'Share', 'Paid', 'Balance']);
+
+    const row = within(table).getByRole('rowheader', { name: /Ahmed Khan/ }).closest('tr');
+    expect(row).toHaveAttribute('role', 'row');
+    expect(within(row).getAllByRole('cell').map((c) => c.getAttribute('data-label'))).toEqual(['Share', 'Paid', 'Balance']);
+  });
+
   test('a 403 from the API shows an error instead of the bill', async () => {
     http.get.mockRejectedValue({ status: 403, message: 'Only people on this bill can view it' });
     wrap(
