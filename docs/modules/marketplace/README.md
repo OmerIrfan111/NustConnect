@@ -109,6 +109,7 @@ _None yet._
 | Date | Gate | Tester | Result | Issues |
 |------|------|--------|--------|--------|
 | 2026-12-03 | QA-1 (Phase 1) | Musa | Pass: chips, filters, price range and sort verified as database queries; photo upload (PNG stored and served, .txt and 6 MB rejected, no leftover files); contact seller once; seller-only sold/delete with photo cleanup; `npm run smoke` marketplace section; pages at 1440/768/375 compared with WF-04 and the prototype. 14 server + 6 client tests. | Edit listing and contact preference are Phase 2 |
+| 2026-12-09 | QA-3 (SkillSwap, automated) | Omer | Server 38 + client 9 SkillSwap tests pass with in-memory models; sample posts seeded into a real MongoDB; `npm run smoke` now checks post, skill filter, contact-once, author-only edit/close/delete. Browser pass at 1440/768/375 and a smoke run against a live server still to do. | None known |
 
 ## Session log
 
