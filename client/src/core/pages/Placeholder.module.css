@@ -47,14 +47,6 @@
   margin-bottom: var(--nc-space-6);
 }
 
-.code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: var(--nc-fs-label);
-  background: var(--nc-navy-light);
-  color: var(--nc-navy);
-  padding: 2px 6px;
-  border-radius: 6px;
-}
 
 .btn {
   display: inline-flex;
