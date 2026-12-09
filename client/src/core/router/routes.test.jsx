@@ -32,7 +32,8 @@ describe('routing', () => {
     // /trips is still a base placeholder (rideshare Phase 2); /rides is a real page now.
     renderAt('/trips', DEMO_USER);
     expect(await screen.findByRole('heading', { name: 'Trips & Meetups' })).toBeInTheDocument();
-    expect(screen.getByText('module/rideshare')).toBeInTheDocument();
+    expect(screen.getByText(/planned for an upcoming release/)).toBeInTheDocument();
+    expect(document.querySelector('[data-module="rideshare"]')).toBeInTheDocument();
     const sidebar = screen.getByRole('navigation', { name: 'Modules' });
     expect(sidebar).toHaveTextContent('Bill Splitting');
     expect(sidebar).not.toHaveTextContent('Admin');

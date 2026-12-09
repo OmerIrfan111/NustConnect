@@ -27,6 +27,7 @@ docker run -d --name nustconnect-mongo -p 127.0.0.1:27017:27017 mongo:7
 
 # 2. Configuration
 cp .env.example .env        # defaults work for a local MongoDB on 27017; set MONGODB_URI otherwise
+                            # Windows: copy .env.example .env   (PowerShell: Copy-Item .env.example .env)
 
 # 3. Install, load the sample data, start
 npm ci                      # client + server, exactly from the lockfile (npm workspaces)
