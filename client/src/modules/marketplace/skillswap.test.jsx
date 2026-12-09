@@ -70,7 +70,7 @@ describe('SkillSwap list', () => {
     await screen.findByRole('link', { name: 'Python tutoring' });
     await userEvent.click(screen.getByLabelText(/my posts only/i));
     await waitFor(() => expect(http.get).toHaveBeenLastCalledWith('/marketplace/skills', { params: { mine: 'true' } }));
-    await userEvent.click(screen.getByRole('button', { name: /python (1)/i }));
+    await userEvent.click(screen.getByRole('button', { name: /python \(1\)/i }));
     await waitFor(() =>
       expect(http.get).toHaveBeenLastCalledWith('/marketplace/skills', { params: { mine: 'true', skill: 'python' } }),
     );
