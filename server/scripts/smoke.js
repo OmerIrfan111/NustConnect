@@ -574,6 +574,55 @@ async function main() {
     othersView.data?.review?.author,
   );
 
+  // Opportunities board (FR-5)
+  const oppDeadline = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+  const postedOpp = await alumni.post('/api/reviews/opportunities', {
+    type: 'referral',
+    title: `[smoke] Cloud Engineer Referral ${RUN}`,
+    organization: 'Systems Limited',
+    location: 'Islamabad',
+    description: 'Alumni referral for final-year CS/SE students with cloud and Node.js experience.',
+    deadline: oppDeadline,
+    applyLink: 'https://www.systemsltd.com/careers',
+  });
+  const oppId = postedOpp.data?.opportunity?.id;
+  check('post an opportunity', postedOpp.status === 201 && Boolean(oppId), postedOpp.data);
+  const allOpps = (await student.get('/api/reviews/opportunities')).data?.opportunities || [];
+  const openOpps = (await student.get('/api/reviews/opportunities?open=true')).data?.opportunities || [];
+  check(
+    'past-deadline opportunities show as closed and drop out of open=true',
+    allOpps.some((o) => o.closed === true) && openOpps.length > 0 && openOpps.every((o) => o.closed === false),
+    { all: allOpps.length, open: openOpps.length },
+  );
+  const filteredOpps = (await student.get('/api/reviews/opportunities?type=referral&open=true')).data?.opportunities || [];
+  check(
+    'opportunity type + open filters come from the database',
+    filteredOpps.some((o) => o.id === oppId) && filteredOpps.every((o) => o.type === 'referral' && !o.closed),
+    filteredOpps.length,
+  );
+  const recWidget = await student.get('/api/dashboard/recommended');
+  const recItems = list(recWidget.data, 'items');
+  check(
+    'dashboard recommended-opportunities widget returns live open opportunities',
+    recWidget.status === 200 && recItems.length > 0 && recItems.every((i) => String(i.url).startsWith('/opportunities/')),
+    recWidget.data,
+  );
+  const oppEditOther = await student.patch(`/api/reviews/opportunities/${oppId}`, { title: 'Hijacked Opportunity' });
+  const oppEditPoster = await alumni.patch(`/api/reviews/opportunities/${oppId}`, { location: 'Islamabad · Hybrid' });
+  const oppEditStaff = await moderator.patch(`/api/reviews/opportunities/${oppId}`, { location: 'Remote · Pakistan' });
+  check(
+    'only the poster or staff can edit an opportunity',
+    oppEditOther.status === 403 && oppEditPoster.status === 200 && oppEditStaff.status === 200,
+    [oppEditOther.status, oppEditPoster.status, oppEditStaff.status],
+  );
+  const oppDelOther = await student.del(`/api/reviews/opportunities/${oppId}`);
+  const oppDelPoster = await alumni.del(`/api/reviews/opportunities/${oppId}`);
+  check(
+    'only the poster or staff can delete an opportunity',
+    oppDelOther.status === 403 && oppDelPoster.status === 204,
+    [oppDelOther.status, oppDelPoster.status],
+  );
+
   // ------------------------------------------------------------------ database privacy checks
   section('database privacy');
   await mongoose.connect(config.mongoUri);
@@ -618,6 +667,7 @@ async function main() {
   await db.collection('marketplace_items').deleteMany({ title: /^\[smoke\]/ });
   await db.collection('marketplace_skillposts').deleteMany({ title: /^\[smoke\]/ });
   await db.collection('reviews_reviews').deleteMany({ title: /^\[smoke\]/ });
+  await db.collection('reviews_opportunities').deleteMany({ title: /^\[smoke\]/ });
   // Notifications triggered by the smoke records (seat requests, interest, bills, complaints) mention "[smoke]".
   await db.collection('dashboard_notifications').deleteMany({ $or: [{ title: /\[smoke\]/ }, { body: /\[smoke\]/ }] });
   await db.collection('support_complaints').deleteMany({ title: /^\[smoke\]/ });
