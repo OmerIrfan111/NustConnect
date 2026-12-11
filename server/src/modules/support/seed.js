@@ -1,7 +1,10 @@
+const mongoose = require('mongoose');
 const Faq = require('./models/Faq');
 const HelpBox = require('./models/HelpBox');
 const Complaint = require('./models/Complaint');
 const ComplaintHistory = require('./models/ComplaintHistory');
+
+const DEMO_STUDENT_EMAIL = 'demo.student@students.nust.edu.pk';
 
 const SAMPLE_FAQ = [
   {
@@ -46,21 +49,15 @@ const SAMPLE_HELPBOX = [
   },
 ];
 
-const SAMPLE_COMPLAINTS = [
-  {
-    ownerId: 'demo-ahmed-khan',
-    ownerName: 'Ahmed Khan',
-    category: 'electrical',
-    title: 'Flickering projector in SEECS Room 204',
-    description: 'The ceiling projector flickers intermittently during lectures and dims every few minutes.',
-    location: 'SEECS Room 204',
-    status: 'in_progress',
-    assignedTo: 'Campus Maintenance Team B',
-    isSample: true,
-  },
-];
+async function defaultFindDemoStudent() {
+  const db = mongoose.connection?.db;
+  if (!db) return null;
+  return db
+    .collection('auth_users')
+    .findOne({ email: DEMO_STUDENT_EMAIL }, { projection: { _id: 1, name: 1 } });
+}
 
-async function seed() {
+async function seed({ findDemoStudent = defaultFindDemoStudent } = {}) {
   const faqCount = await Faq.countDocuments({ isSample: true });
   if (faqCount === 0) {
     await Faq.insertMany(SAMPLE_FAQ);
@@ -73,31 +70,59 @@ async function seed() {
     console.log(`[seed:support] inserted ${SAMPLE_HELPBOX.length} sample help-box entries`);
   }
 
-  const cmpCount = await Complaint.countDocuments({ isSample: true });
-  if (cmpCount === 0) {
-    const inserted = await Complaint.insertMany(SAMPLE_COMPLAINTS);
-    await ComplaintHistory.insertMany([
-      {
-        complaintId: inserted[0]._id,
-        fromStatus: '',
-        toStatus: 'submitted',
-        actorId: 'demo-ahmed-khan',
-        actorName: 'Ahmed Khan',
-        actorRole: 'student',
-        note: 'Complaint submitted',
-      },
-      {
-        complaintId: inserted[0]._id,
-        fromStatus: 'submitted',
-        toStatus: 'in_progress',
-        actorId: 'sample-staff-1',
-        actorName: 'Facility Moderator',
-        actorRole: 'moderator',
-        note: 'Assigned to electrical team',
-      },
-    ]);
-    console.log(`[seed:support] inserted ${SAMPLE_COMPLAINTS.length} sample complaints`);
+  const oldSamples = await Complaint.find({ isSample: true }, { _id: 1 }).lean();
+  if (oldSamples.length > 0) {
+    await ComplaintHistory.deleteMany({ complaintId: { $in: oldSamples.map((c) => c._id) } });
+    await Complaint.deleteMany({ isSample: true });
   }
+
+  const demoStudent = await findDemoStudent();
+  if (!demoStudent?._id) {
+    console.warn(
+      `[seed:support] demo student (${DEMO_STUDENT_EMAIL}) not found — run "npm run seed -- auth" first; skipping sample complaint`,
+    );
+    return;
+  }
+
+  const ownerId = String(demoStudent._id);
+  const ownerName = demoStudent.name || 'Demo Student';
+
+  const inserted = await Complaint.insertMany([
+    {
+      ownerId,
+      ownerName,
+      category: 'electrical',
+      title: 'Flickering projector in SEECS Room 204',
+      description: 'The ceiling projector flickers intermittently during lectures and dims every few minutes.',
+      location: 'SEECS Room 204',
+      status: 'in_progress',
+      assignedTo: 'Campus Maintenance Team B',
+      isSample: true,
+    },
+  ]);
+
+  await ComplaintHistory.insertMany([
+    {
+      complaintId: inserted[0]._id,
+      fromStatus: '',
+      toStatus: 'submitted',
+      actorId: ownerId,
+      actorName: ownerName,
+      actorRole: 'student',
+      note: 'Complaint submitted',
+    },
+    {
+      complaintId: inserted[0]._id,
+      fromStatus: 'submitted',
+      toStatus: 'in_progress',
+      actorId: 'sample-staff-1',
+      actorName: 'Facility Moderator',
+      actorRole: 'moderator',
+      note: 'Assigned to electrical team',
+    },
+  ]);
+  console.log(`[seed:support] inserted 1 sample complaint owned by ${ownerName} (${ownerId})`);
 }
 
 module.exports = seed;
+module.exports.DEMO_STUDENT_EMAIL = DEMO_STUDENT_EMAIL;
