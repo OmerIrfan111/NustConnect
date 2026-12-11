@@ -1,0 +1,104 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nc-space-5);
+  max-width: 760px;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nc-space-1);
+  justify-self: start;
+  font-size: var(--nc-fs-small);
+  font-weight: var(--nc-fw-semibold);
+  color: var(--nc-teal-700);
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.info {
+  display: grid;
+  gap: var(--nc-space-4);
+  min-width: 0;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nc-space-2);
+}
+
+.title {
+  font-size: var(--nc-fs-page);
+  color: var(--nc-navy);
+  line-height: var(--nc-lh-tight);
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nc-space-2) var(--nc-space-5);
+  color: var(--nc-text-2-strong);
+  font-size: var(--nc-fs-small);
+}
+
+.metaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nc-space-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.h2 {
+  font-size: var(--nc-fs-card);
+  color: var(--nc-navy);
+  margin-bottom: var(--nc-space-2);
+}
+
+.description {
+  color: var(--nc-text-2-strong);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.applyRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nc-space-3);
+  margin-top: var(--nc-space-4);
+}
+
+.poster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nc-space-2);
+  font-weight: var(--nc-fw-semibold);
+}
+
+.muted {
+  font-size: var(--nc-fs-small);
+  color: var(--nc-text-2);
+}
+
+.manage {
+  border-color: var(--nc-teal);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nc-space-3);
+}
+
+.error {
+  color: var(--nc-danger);
+  font-size: var(--nc-fs-small);
+}
