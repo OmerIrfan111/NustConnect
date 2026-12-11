@@ -9,7 +9,7 @@
 | Folders | `client/src/modules/reviews/`, `server/src/modules/reviews/`, `docs/modules/reviews/` |
 | Requirements | FR-4, FR-5 |
 | Design | WF-05 (`docs/design/wireframes/WF-05.png`); prototype screens `reviews`, `write` (Write Review), `reviewok` (Confirmation); Opportunities dashboard widget |
-| Client routes | /reviews /reviews/:id /reviews/new /reviews/confirmation /opportunities /alumni |
+| Client routes | /reviews /reviews/:id /reviews/new /reviews/confirmation /opportunities /opportunities/new /opportunities/:id /opportunities/:id/edit /alumni |
 | API prefix | `/api/reviews/*` |
 | Collections | `reviews_entities`, `reviews_reviews`, `reviews_opportunities`, `reviews_mentorship` |
 | Contracts provided | `searchProvider`, `summaryProvider` (Saved Reviews, Recommended opportunities), `moderationHooks` |
@@ -20,7 +20,8 @@ Roadmap: `docs/PROJECT_PLAN.md` §3. Contracts: `docs/CONTRACTS.md`.
 ## Current state
 
 **Phase:** 1 (Core) built and verified on a real MongoDB and in a browser (2026-12-04), plus aggregated ratings, one review per student and anonymous display. Built for Assignment 3.  
-**Next step:** Phase 2 (entity page, compare, edit/delete own review, helpful votes, Opportunities board) after the Assignment 3 submission.
+**Opportunities board (Phase 2 / FR-5):** built 2026-12-11 on `module/reviews-opportunities` (Opportunity model, CRUD + filter API, client board/form/detail pages, global search, `summaryProvider`, moderation & delete-my-data hooks, live Dashboard recommended-opportunities widget, seeded sample data, unit + smoke tests).  
+**Next step:** remaining Phase 2/3 items (entity detail page, compare two entities, edit/delete own review, helpful votes, Alumni directory).
 
 ## Phase 1 — Core
 
@@ -41,26 +42,26 @@ Roadmap: `docs/PROJECT_PLAN.md` §3. Contracts: `docs/CONTRACTS.md`.
 
 - [ ] Aggregated rating per entity, entity detail page, compare two entities *(aggregated rating done for Assignment 3; entity page and compare to do)*
 - [ ] One review per user per entity; edit/delete own; helpful votes *(one review per user done; edit/delete and votes to do)*
-- [ ] Opportunities board: list, post, filter (internship / job / referral), deadlines
+- [x] Opportunities board: list, post, filter (internship / job / referral), deadlines
 
 **QA gate (plus the QA checklist in PROJECT_PLAN §5)**
 
 - [x] Second review by same user blocked / edit-only
 - [ ] Average recalculates after add/edit/delete *(verified after add; edit/delete not built yet)*
-- [ ] Past-deadline opportunities marked closed
+- [x] Past-deadline opportunities marked closed
 
 ## Phase 3 — Integration & hardening
 
 **Deliverables**
 
 - [ ] Alumni directory and mentorship requests
-- [ ] `searchProvider`, `summaryProvider`, `notify()`, ReportButton, moderation hooks *(all but notify() done for Assignment 3)*
+- [x] `searchProvider`, `summaryProvider`, `notify()`, ReportButton, moderation hooks *(search, summary, ReportButton and moderation hooks done for reviews and opportunities; notify() pending mentorship)*
 - [x] Anonymous-style display (name hidden, Verified Student badge); tests
 
 **QA gate (plus the QA checklist in PROJECT_PLAN §5)**
 
 - [x] Reviewer identity not exposed in API to other students
-- [ ] Dashboard recommended-opportunities widget shows real data
+- [x] Dashboard recommended-opportunities widget shows real data
 - [ ] Phase 1 journey regression passes
 
 ## API endpoints
@@ -72,6 +73,11 @@ Roadmap: `docs/PROJECT_PLAN.md` §3. Contracts: `docs/CONTRACTS.md`.
 | GET | /api/reviews/reviews | verified | Query: `type` (teacher, cafe, hostel, mess, school), `entityId`, `minRating`, `department`, `q`, `limit`. Newest first. `{ reviews, total }` |
 | POST | /api/reviews/reviews | verified | `{ entityId, rating (1–5), title, body, anonymous (default true) }`. 409 for a second review of the same place |
 | GET | /api/reviews/reviews/:id | verified | `{ review, entityStats }`. Hidden reviews 404 for students |
+| GET | /api/reviews/opportunities | verified | Query: `type` (`internship`, `job`, `referral`), `q`, `open=true` (hides past deadlines), `mine=true`, `limit` (max 60). Open items first by soonest deadline, then closed items. `{ opportunities, total }` |
+| POST | /api/reviews/opportunities | verified | `{ type, title, organization, location, description, deadline, applyLink }`. Poster fields taken from `req.user`; 409 at 20 active posts |
+| GET | /api/reviews/opportunities/:id | verified | `{ opportunity, canManage }`. Hidden items 404 for students, visible to staff |
+| PATCH | /api/reviews/opportunities/:id | poster / staff | Partial update of opportunity fields; 403 for other students |
+| DELETE | /api/reviews/opportunities/:id | poster / staff | Removes the opportunity (204); 403 for other students |
 
 Every review is returned as `{ id, entity, author: { name, anonymous }, mine, rating, title, body, createdAt }`: the author's id
 never leaves the server, and anonymous reviews show "Anonymous Student".
@@ -81,6 +87,9 @@ never leaves the server, and anonymous reviews show "Anonymous Student".
 - `reviews_entities` (`Entity`): name, type, department, description, isSample. Unique (type, name).
 - `reviews_reviews` (`Review`): entityId, entityType, entityName, department (copied from the entity for one-query filtering),
   authorId, authorName, anonymous, rating (1–5), title, body, hidden, isSample, timestamps. Unique (entityId, authorId).
+- `reviews_opportunities` (`Opportunity`): type (`internship` / `job` / `referral`), title, organization, description,
+  location, deadline (Date, index), applyLink (`http(s)` or `mailto:`), postedById (never returned in `toPublic`),
+  postedByName, postedByRole, postedByVerified, hidden, isSample, timestamps.
 
 ## Deviations from the Assignment 2 design
 
@@ -89,17 +98,18 @@ never leaves the server, and anonymous reviews show "Anonymous Student".
   text, so ratings can be aggregated and junk entries are avoided.
 - "Popular on campus" shows a numbered tile instead of WF-05's image box (no photos of places yet).
 - Sample teachers are fictional ("Dr. Sample (CS)", as in the prototype) so that no real person is reviewed.
-- The dashboard's "Saved Reviews" card stays sample data: saving reviews is not built; the module reports "My Reviews" instead.
+- The dashboard's "Saved Reviews" card stays sample data: saving reviews is not built; `summaryProvider` reports open opportunities count (`Open Opportunities`) plus recent reviews and posted opportunities, while `/api/dashboard/recommended` pulls live open opportunities via `searchProvider('', { type: 'opportunity' })`.
 
 ## Known issues
 
-_None yet._
+- Opportunities apply externally via `https://` or `mailto:` links; in-app resume/application tracking is out of scope.
 
 ## QA log
 
 | Date | Gate | Tester | Result | Issues |
 |------|------|--------|--------|--------|
 | 2026-12-04 | QA-1 (Phase 1) | Musa | Pass: tabs + filters, aggregated averages and Popular ranking, one review per student, anonymity (no author id in any response), average recalculation, moderation hide/restore, `npm run smoke` reviews section; pages at 1440/768/375 compared with WF-05 and the prototype. 13 server + 6 client tests. | Edit/delete own review and Opportunities are Phase 2 |
+| 2026-12-11 | QA-2/3 (Opportunities) | Ali | Pass: 21 server + 13 client Opportunities tests pass; real MongoDB seed (5 open + 1 past-deadline sample opportunities) and live `npm run smoke` verified (`open=true` drops closed items, poster/staff-only edit & delete, live `/api/dashboard/recommended` widget, moderation hide/restore, delete-my-data). | None known |
 
 ## Session log
 
@@ -108,3 +118,4 @@ _None yet._
 | Date | Dev | Done | Next / blockers |
 |------|-----|------|-----------------|
 | 2026-12-04 | Musa | Phase 1 built: Entity/Review models, aggregation for ratings and Popular, filters API, one review per student, providers, seed (fictional teachers); Campus Review Hub, Write a Review, Review Confirmation, Review detail pages. | Assignment 3: accessibility pass, then the report |
+| 2026-12-11 | Ali | Built Opportunities board (`module/reviews-opportunities`): `Opportunity` model (`reviews_opportunities`), validation, CRUD + filter API (`type`, `q`, `open=true`, `mine=true`), 6 seeded sample opportunities (5 future + 1 past deadline), `searchProvider` (`type: 'opportunity'` + live Dashboard recommended widget), `summaryProvider`, `moderationHooks` & `deleteUserData`; client `/opportunities`, `/opportunities/new`, `/opportunities/:id/edit` and `/opportunities/:id` pages; unit and smoke tests. | Ready for PR review on `module/reviews-opportunities` |
