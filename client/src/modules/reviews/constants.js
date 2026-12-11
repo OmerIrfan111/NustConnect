@@ -24,3 +24,39 @@ export const formatDate = (d) =>
     year: 'numeric',
     timeZone: 'Asia/Karachi',
   }).format(new Date(d));
+
+/** Opportunities board types (FR-5, mirrors server Opportunity model). */
+export const OPPORTUNITY_TYPES = [
+  { value: 'internship', label: 'Internships', single: 'Internship', hint: 'Summer or semester internship' },
+  { value: 'job', label: 'Jobs', single: 'Job', hint: 'Full-time or part-time role' },
+  { value: 'referral', label: 'Referrals', single: 'Referral', hint: 'Alumni or student employee referral' },
+];
+
+export const OPPORTUNITY_LABEL = Object.fromEntries(OPPORTUNITY_TYPES.map((t) => [t.value, t.single]));
+export const OPPORTUNITY_BADGE = { internship: 'available', job: 'neutral', referral: 'new' };
+
+/** Formats an ISO deadline into YYYY-MM-DD in Pakistan time for `<input type="date">`. */
+export function toDateInputValue(value) {
+  if (!value) return '';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '';
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' }).format(d);
+}
+
+/** Human-readable deadline label ("Closes in 5 days" / "Closes today" / "Closed"). */
+export function deadlineStatus(deadline, now = Date.now()) {
+  const dueMs = new Date(deadline).getTime();
+  if (Number.isNaN(dueMs) || dueMs < now) {
+    return { closed: true, urgent: false, label: 'Closed' };
+  }
+  const diffMs = dueMs - now;
+  const hoursLeft = diffMs / 3600000;
+  if (hoursLeft < 24) {
+    return { closed: false, urgent: true, label: 'Closes today' };
+  }
+  const days = Math.ceil(diffMs / 86400000);
+  if (days === 1) {
+    return { closed: false, urgent: true, label: 'Closes tomorrow' };
+  }
+  return { closed: false, urgent: days <= 3, label: `Closes in ${days} days` };
+}
