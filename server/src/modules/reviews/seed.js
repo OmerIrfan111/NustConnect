@@ -1,10 +1,11 @@
 /**
- * Seed data for reviews. Run: npm run seed -- reviews.
- * Replaces only sample entities and reviews (isSample). Teachers are fictional ("Dr. Sample (CS)", as in the prototype) so no
- * real person is reviewed; every review is labelled sample data in the UI.
+ * Seed data for reviews & opportunities. Run: npm run seed -- reviews.
+ * Replaces only sample entities, reviews and opportunities (isSample). Teachers are fictional ("Dr. Sample (CS)", as in the
+ * prototype) so no real person is reviewed; every sample item is labelled sample data in the UI.
  */
 const Entity = require('./models/Entity');
 const Review = require('./models/Review');
+const Opportunity = require('./models/Opportunity');
 
 const ENTITIES = [
   {
@@ -215,6 +216,86 @@ const REVIEWS = [
   ],
 ];
 
+const poster = (name, role = 'alumni') => ({
+  postedById: `sample-opp-${name.toLowerCase().replace(/\s+/g, '-')}`,
+  postedByName: name,
+  postedByRole: role,
+  postedByVerified: true,
+});
+
+/** 5 future-deadline opportunities + 1 past-deadline (closed) opportunity, relative to seed run time. */
+function buildSampleOpportunities(now = Date.now()) {
+  const inDays = (d) => new Date(now + d * 86400000);
+  return [
+    {
+      type: 'internship',
+      title: 'Software Engineering Summer Intern',
+      organization: 'Systems Limited',
+      location: 'Islamabad · Hybrid',
+      description:
+        'Paid 10-week full-stack engineering internship for third-year CS/SE students comfortable with React, Node.js and relational or document databases.',
+      deadline: inDays(12),
+      applyLink: 'https://www.systemsltd.com/careers',
+      ...poster('Ayesha Malik', 'alumni'),
+    },
+    {
+      type: 'referral',
+      title: 'Alumni Referral: Associate Data Analyst',
+      organization: 'Jazz (VEON)',
+      location: 'Islamabad',
+      description:
+        'NUST NBS/SEECS alumni referral track for final-year students with strong SQL, Python analytics and dashboarding projects. Attach your resume and GitHub.',
+      deadline: inDays(5),
+      applyLink: 'mailto:careers.sample@nustconnect.local',
+      ...poster('Bilal Raza', 'alumni'),
+    },
+    {
+      type: 'internship',
+      title: 'Embedded Systems & Firmware Intern',
+      organization: 'National Science & Technology Park (NSTP)',
+      location: 'NUST H-12, Islamabad',
+      description:
+        'Part-time campus-based firmware role working with STM32/ESP32 microcontrollers, FreeRTOS and PCB bring-up inside an NSTP hardware startup.',
+      deadline: inDays(18),
+      applyLink: 'https://nstp.pk',
+      ...poster('Usman Ali', 'alumni'),
+    },
+    {
+      type: 'job',
+      title: 'Junior Frontend Engineer (Graduating Batch)',
+      organization: 'SadaPay Tech',
+      location: 'Remote · Pakistan',
+      description:
+        'Entry-level product engineering role for graduating NUST students focused on accessible web interfaces, design systems and automated UI testing.',
+      deadline: inDays(25),
+      applyLink: 'https://sadapay.pk/careers',
+      ...poster('Sara Khan', 'alumni'),
+    },
+    {
+      type: 'referral',
+      title: 'Mechanical Design Trainee Referral',
+      organization: 'Fatima Group',
+      location: 'Lahore',
+      description:
+        'Graduate trainee referral for SMME seniors experienced with SolidWorks, CAD/FEA simulations and plant maintenance fundamentals.',
+      deadline: inDays(9),
+      applyLink: 'https://fatima-group.com/careers',
+      ...poster('Hamza Malik', 'alumni'),
+    },
+    {
+      type: 'internship',
+      title: 'AI Research Assistant (Winter Cohort)',
+      organization: 'NCAI Lab, NUST H-12',
+      location: 'SEECS / NCAI, NUST H-12',
+      description:
+        'Undergraduate research assistantship on computer vision and document understanding. Applications for the winter cohort have closed.',
+      deadline: inDays(-4),
+      applyLink: 'https://ncai.pk',
+      ...poster('Zain Ali', 'student'),
+    },
+  ];
+}
+
 module.exports = async function seed() {
   const oldEntities = await Entity.countDocuments({ isSample: true });
   await Review.deleteMany({ isSample: true });
@@ -253,4 +334,17 @@ module.exports = async function seed() {
   console.log(
     `[seed] reviews: ${ENTITIES.length} places/people (replaced ${oldEntities}) and ${REVIEWS.length} sample reviews`,
   );
+
+  const oldOpps = await Opportunity.countDocuments({ isSample: true });
+  await Opportunity.deleteMany({ isSample: true });
+  const sampleOpps = buildSampleOpportunities(now);
+  await Opportunity.insertMany(
+    sampleOpps.map((o, i) => ({
+      ...o,
+      isSample: true,
+      createdAt: new Date(now - i * 3600000),
+    })),
+  );
+  console.log(`[seed] reviews: ${sampleOpps.length} sample opportunities (replaced ${oldOpps})`);
 };
+module.exports.buildSampleOpportunities = buildSampleOpportunities;
