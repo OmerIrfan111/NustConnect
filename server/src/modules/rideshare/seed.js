@@ -1,10 +1,11 @@
 /**
  * Seed data for rideshare. Run: npm run seed -- rideshare.
- * Replaces only sample rides (isSample) and the requests on them. The first three mirror the Assignment 2 prototype.
+ * Replaces only sample rides and trips (isSample) and the requests on those rides. The first three mirror the Assignment 2 prototype.
  * Dates are relative to the day the seed runs (Pakistan time), so the sample rides are always upcoming.
  */
 const Ride = require('./models/Ride');
 const RideRequest = require('./models/RideRequest');
+const Trip = require('./models/Trip');
 const { PKT_OFFSET } = require('./validation');
 
 /** YYYY-MM-DD of today + `days` in Pakistan time. */
@@ -113,10 +114,60 @@ const SAMPLES = [
   },
 ];
 
+const organizer = (name) => ({
+  organizerId: `sample-driver-${name.toLowerCase().replace(/\s+/g, '-')}`,
+  organizerName: name,
+  organizerVerified: true,
+});
+const going = (name, status = 'going') => ({
+  userId: `sample-student-${name.toLowerCase().replace(/\s+/g, '-')}`,
+  name,
+  status,
+  respondedAt: new Date(),
+});
+
+const TRIPS = [
+  {
+    ...organizer('Zain Ali'),
+    title: 'Murree day trip',
+    destination: 'Murree, Mall Road',
+    meetingPoint: 'Concordia food court',
+    startAt: at(4, '10:00'),
+    endAt: at(4, '21:00'),
+    visibility: 'open',
+    description: 'Day trip to Murree. Lunch on Mall Road, back by evening. Ride seats are on RideShare.',
+    attendees: [going('Hamza Malik'), going('Ayesha Malik', 'maybe')],
+  },
+  {
+    ...organizer('Sara Khan'),
+    title: 'Margalla Trail 5 sunrise hike',
+    destination: 'Trail 5, Margalla Hills',
+    meetingPoint: 'NUST Gate 1',
+    startAt: at(6, '05:30'),
+    visibility: 'open',
+    description: 'Easy 2-hour hike. Bring water and good shoes. Breakfast at Daman-e-Koh after.',
+    attendees: [going('Bilal Raza'), going('Usman Ali'), going('Hassan Ahmed', 'maybe')],
+  },
+  {
+    ...organizer('Ahmed Khan'),
+    title: 'Web Engineering project meetup',
+    destination: 'SEECS library, group room 2',
+    meetingPoint: '',
+    startAt: at(2, '15:00'),
+    visibility: 'open',
+    description: 'Final project integration session. Bring your laptop.',
+    attendees: [going('Usman Ali')],
+  },
+];
+
 module.exports = async function seed() {
   const old = await Ride.find({ isSample: true }, { _id: 1 }).lean();
   await RideRequest.deleteMany({ rideId: { $in: old.map((r) => String(r._id)) } });
   await Ride.deleteMany({ isSample: true });
   await Ride.insertMany(SAMPLES.map((r) => ({ ...r, isSample: true })));
-  console.log(`[seed] rideshare: ${SAMPLES.length} sample rides (replaced ${old.length}), departing from ${pktDay(1)}`);
+  await Trip.deleteMany({ isSample: true });
+  await Trip.insertMany(TRIPS.map((t) => ({ ...t, isSample: true })));
+  console.log(
+    `[seed] rideshare: ${SAMPLES.length} sample rides (replaced ${old.length}) and ${TRIPS.length} sample trips, from ${pktDay(1)}`,
+  );
 };

@@ -69,9 +69,14 @@ export default function FindRide() {
         title="Find a Ride"
         subtitle="Share your journey and travel smarter with fellow students."
         actions={
-          <Button to="/rides/new">
-            <Plus size={16} aria-hidden="true" /> Post a Ride
-          </Button>
+          <>
+            <Button to="/rides/mine" variant="outline">
+              My rides
+            </Button>
+            <Button to="/rides/new">
+              <Plus size={16} aria-hidden="true" /> Post a Ride
+            </Button>
+          </>
         }
       />
 

@@ -16,13 +16,14 @@ const RIDE = {
   id: 'r1',
   from: 'Islamabad F-10',
   to: 'NUST H-12',
-  departAt: '2026-12-04T03:00:00.000Z', // 8:00 AM PKT
+  departAt: '2027-01-04T03:00:00.000Z', // 8:00 AM PKT (future, so the ride is still open)
   seatsTotal: 3,
   seatsAvailable: 2,
   full: false,
   pricePerSeat: 250,
   pickupPoint: 'F-10 Markaz',
   notes: 'Daily morning ride.',
+  status: 'open',
   isSample: true,
   driver: { id: 'd1', name: 'Ahmed Khan', verified: true, department: 'BSCS', batch: '2023' },
 };

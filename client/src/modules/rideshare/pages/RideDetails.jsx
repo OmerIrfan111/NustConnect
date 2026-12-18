@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Clock, MapPin, User, Users, Wallet } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Clock, MapPin, Pencil, User, Users, Wallet, XCircle } from 'lucide-react';
 import http from '@core/api/http.js';
 import { Badge, Button, Card, ErrorState, Input, Loading, ReportButton, SampleDataBanner } from '@core/ui';
 import { formatLongDate, formatPKR, formatTime, seatsLabel } from '../format.js';
@@ -34,6 +34,8 @@ export default function RideDetails() {
   const [message, setMessage] = useState('');
   const [sending, setSending] = useState(false);
   const [formError, setFormError] = useState('');
+  const [busyId, setBusyId] = useState('');
+  const [actionError, setActionError] = useState('');
 
   const load = useCallback(async () => {
     setError('');
@@ -66,6 +68,34 @@ export default function RideDetails() {
     }
   };
 
+  /** accept / decline (driver) or cancel (passenger) a seat request. */
+  const act = async (requestId, action) => {
+    setBusyId(requestId + action);
+    setActionError('');
+    try {
+      await http.patch(`/rideshare/requests/${requestId}`, { action });
+      await load();
+    } catch (err) {
+      setActionError(err?.message || 'Could not update the request.');
+    } finally {
+      setBusyId('');
+    }
+  };
+
+  const cancelRide = async () => {
+    if (!window.confirm('Cancel this ride? Everyone with a request will be told.')) return;
+    setBusyId('ride');
+    setActionError('');
+    try {
+      await http.post(`/rideshare/rides/${id}/cancel`);
+      await load();
+    } catch (err) {
+      setActionError(err?.message || 'Could not cancel the ride.');
+    } finally {
+      setBusyId('');
+    }
+  };
+
   if (error) {
     return (
       <div className={styles.page}>
@@ -80,7 +110,11 @@ export default function RideDetails() {
 
   const { ride, isDriver, myRequest, requests } = data;
   const { driver } = ride;
-  const canRequest = !isDriver && !myRequest && !ride.full;
+  const upcoming = new Date(ride.departAt) > new Date();
+  const open = ride.status === 'open' && upcoming;
+  const liveRequest = myRequest && ['requested', 'accepted'].includes(myRequest.status) ? myRequest : null;
+  const canRequest = !isDriver && !liveRequest && !ride.full && open;
+  const pending = requests.filter((r) => r.status === 'requested').length;
 
   return (
     <div className={styles.page}>
@@ -90,6 +124,17 @@ export default function RideDetails() {
 
       {ride.isSample && (
         <SampleDataBanner>Sample ride: this is a demo offer, not a real or confirmed ride.</SampleDataBanner>
+      )}
+
+      {ride.status === 'cancelled' && (
+        <p role="status" className={styles.closed}>
+          <XCircle size={18} aria-hidden="true" /> This ride was cancelled by the driver.
+        </p>
+      )}
+      {ride.status === 'open' && !upcoming && (
+        <p role="status" className={styles.closed}>
+          <Clock size={18} aria-hidden="true" /> This ride has already left.
+        </p>
       )}
 
       <header className={styles.head}>
@@ -107,7 +152,23 @@ export default function RideDetails() {
           </Button>
         )}
         {ride.full && !isDriver && <Badge variant="full" />}
+        {isDriver && open && (
+          <div className={styles.ownerActions}>
+            <Button variant="outline" to={`/rides/${ride.id}/edit`}>
+              <Pencil size={16} aria-hidden="true" /> Edit ride
+            </Button>
+            <Button variant="outline" onClick={cancelRide} loading={busyId === 'ride'}>
+              Cancel ride
+            </Button>
+          </div>
+        )}
       </header>
+
+      {actionError && (
+        <p role="alert" className={styles.error}>
+          {actionError}
+        </p>
+      )}
 
       <div className={styles.grid3}>
         <Fact icon={Clock} label="Departure">
@@ -140,21 +201,63 @@ export default function RideDetails() {
 
       {isDriver && (
         <Card>
-          <h2 className={styles.h2}>Seat requests</h2>
+          <h2 className={styles.h2}>
+            Seat requests {pending > 0 && <Badge variant="new">{pending} waiting</Badge>}
+          </h2>
           {requests.length === 0 ? (
             <p className={styles.body}>No requests yet. You will get a notification when someone asks for a seat.</p>
           ) : (
             <ul className={styles.requests}>
               {requests.map((r) => (
-                <li key={r.id}>
-                  <strong>{r.passengerName}</strong> · {r.seats} {r.seats === 1 ? 'seat' : 'seats'}
-                  {r.message && <span className={styles.muted}> · “{r.message}”</span>}
-                  <Badge variant={r.status === 'requested' ? 'new' : 'neutral'}>{STATUS_TEXT[r.status]}</Badge>
+                <li key={r.id} className={styles.requestRow}>
+                  <div>
+                    <strong>{r.passengerName}</strong> · {r.seats} {r.seats === 1 ? 'seat' : 'seats'}
+                    {r.message && <span className={styles.muted}> · “{r.message}”</span>}{' '}
+                    <Badge variant={r.status === 'accepted' ? 'verified' : r.status === 'requested' ? 'new' : 'neutral'}>
+                      {STATUS_TEXT[r.status]}
+                    </Badge>
+                  </div>
+                  {open && r.status === 'requested' && (
+                    <div className={styles.rowActions}>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => act(r.id, 'accept')}
+                        loading={busyId === r.id + 'accept'}
+                        disabled={r.seats > ride.seatsAvailable}
+                        aria-label={`Accept ${r.passengerName}`}
+                      >
+                        Accept
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => act(r.id, 'decline')}
+                        loading={busyId === r.id + 'decline'}
+                        aria-label={`Decline ${r.passengerName}`}
+                      >
+                        Decline
+                      </Button>
+                    </div>
+                  )}
+                  {open && r.status === 'accepted' && (
+                    <div className={styles.rowActions}>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => act(r.id, 'decline')}
+                        loading={busyId === r.id + 'decline'}
+                        aria-label={`Remove ${r.passengerName}`}
+                      >
+                        Remove
+                      </Button>
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>
           )}
-          <p className={styles.note}>Accepting and declining requests arrives in the next RideShare release.</p>
+          <p className={styles.note}>Accepting a request reserves the seats; passengers get a notification either way.</p>
         </Card>
       )}
 
@@ -164,7 +267,16 @@ export default function RideDetails() {
           <p className={styles.body}>
             You asked for {myRequest.seats} {myRequest.seats === 1 ? 'seat' : 'seats'}. Status:{' '}
             <strong>{STATUS_TEXT[myRequest.status]}</strong>.
+            {myRequest.status === 'accepted' && ' Be at the pickup point on time.'}
+            {myRequest.status === 'declined' && open && ' You can send a new request below.'}
           </p>
+          {liveRequest && open && (
+            <div className={styles.rowActions}>
+              <Button variant="outline" onClick={() => act(myRequest.id, 'cancel')} loading={busyId === myRequest.id + 'cancel'}>
+                Cancel my request
+              </Button>
+            </div>
+          )}
         </Card>
       )}
 
@@ -206,7 +318,7 @@ export default function RideDetails() {
 
       {!isDriver && (
         <div className={styles.report}>
-          <ReportButton targetType="ride" targetId={ride.id} label="Report this ride" />
+          <ReportButton targetType="ride" targetId={ride.id} label="Report" />
         </div>
       )}
     </div>

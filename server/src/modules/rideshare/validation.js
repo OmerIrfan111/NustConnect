@@ -122,4 +122,99 @@ function buildRideFilter(query = {}, { now = new Date(), staff = false } = {}) {
   return filter;
 }
 
-module.exports = { validateRide, validateSeatRequest, buildRideFilter, DEPARTURE_WINDOWS, PKT_OFFSET, TZ };
+/**
+ * Validates an edit of an existing ride by its driver. Only the fields sent are changed.
+ * `acceptedSeats` = seats already promised to accepted passengers: the new total may not go below it.
+ * Returns the fields to $set (seatsAvailable recomputed when seatsTotal changes).
+ */
+function validateRideUpdate(body = {}, ride, acceptedSeats = 0, now = new Date()) {
+  if (ride.status !== 'open' || ride.departAt <= now) throw new HttpError(409, 'Only upcoming, open rides can be edited');
+  const merged = {
+    from: body.from ?? ride.from,
+    to: body.to ?? ride.to,
+    date: body.date,
+    time: body.time,
+    seats: body.seats ?? ride.seatsTotal,
+    pricePerSeat: body.pricePerSeat ?? ride.pricePerSeat,
+    pickupPoint: body.pickupPoint ?? ride.pickupPoint,
+    notes: body.notes ?? ride.notes,
+  };
+  // Keep the old departure when no new date/time is sent.
+  if (merged.date === undefined || merged.time === undefined) {
+    const pkt = new Date(new Date(ride.departAt).getTime() + 5 * 3600000).toISOString();
+    merged.date = merged.date ?? pkt.slice(0, 10);
+    merged.time = merged.time ?? pkt.slice(11, 16);
+  }
+  const v = validateRide(merged, now);
+  if (v.seatsTotal < acceptedSeats) {
+    const msg = `${acceptedSeats} ${acceptedSeats === 1 ? 'seat is' : 'seats are'} already promised to passengers`;
+    throw new HttpError(400, msg, { seats: msg });
+  }
+  return {
+    from: v.from,
+    to: v.to,
+    departAt: v.departAt,
+    seatsTotal: v.seatsTotal,
+    seatsAvailable: v.seatsTotal - acceptedSeats,
+    pricePerSeat: v.pricePerSeat,
+    pickupPoint: v.pickupPoint,
+    notes: v.notes,
+  };
+}
+
+/**
+ * Seat-request lifecycle (Phase 2). Decides whether `user` may apply `action` to `request` on `ride`.
+ *   accept  (driver)    requested → accepted   takes request.seats from the ride
+ *   decline (driver)    requested | accepted → declined   gives seats back if it was accepted
+ *   cancel  (passenger) requested | accepted → cancelled  gives seats back if it was accepted
+ * Returns { status, seatDelta } or throws 400 / 403 / 409.
+ */
+function planRequestAction(action, request, ride, user, now = new Date()) {
+  const isDriver = ride.driverId === user.id;
+  const isPassenger = request.passengerId === user.id;
+  const live = ['requested', 'accepted'].includes(request.status);
+  const giveBack = request.status === 'accepted' ? request.seats : 0;
+
+  if (action === 'accept' || action === 'decline') {
+    if (!isDriver) throw new HttpError(403, 'Only the driver can answer seat requests');
+    if (action === 'accept') {
+      if (request.status !== 'requested') throw new HttpError(409, `This request is already ${request.status}`);
+      if (ride.status !== 'open' || ride.departAt <= now)
+        throw new HttpError(409, 'This ride is no longer taking passengers');
+      if (request.seats > ride.seatsAvailable) throw new HttpError(409, 'Not enough seats left on this ride');
+      return { status: 'accepted', seatDelta: -request.seats };
+    }
+    if (!live) throw new HttpError(409, `This request is already ${request.status}`);
+    return { status: 'declined', seatDelta: giveBack };
+  }
+  if (action === 'cancel') {
+    if (!isPassenger) throw new HttpError(403, 'Only the passenger can cancel this request');
+    if (!live) throw new HttpError(409, `This request is already ${request.status}`);
+    return { status: 'cancelled', seatDelta: giveBack };
+  }
+  throw new HttpError(400, 'Action must be accept, decline or cancel');
+}
+
+/** A ride or bill id copied from a link (`/rides/<id>`, a full URL or the bare id). Returns '' when empty. */
+function parseLinkedId(value, kind) {
+  const raw = clean(value, 300);
+  if (!raw) return '';
+  const m = raw.match(/([a-f0-9]{24})\/?(?:[?#].*)?$/i);
+  if (!m) throw new HttpError(400, `Paste a ${kind} link or id`, { [`${kind}Id`]: `Paste a ${kind} link or id` });
+  return m[1].toLowerCase();
+}
+
+module.exports = {
+  validateRide,
+  validateRideUpdate,
+  validateSeatRequest,
+  planRequestAction,
+  parseLinkedId,
+  buildRideFilter,
+  clean,
+  isDay,
+  DEPARTURE_WINDOWS,
+  PKT_OFFSET,
+  TZ,
+  MAX_DAYS_AHEAD,
+};

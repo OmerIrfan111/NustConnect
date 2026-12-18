@@ -430,6 +430,99 @@ async function main() {
     rideSummary.data?.stats,
   );
 
+  // Phase 2: accept / cancel a request, edit and cancel a ride, my rides
+  const reqId = seatReq.data?.request?.id;
+  const notDriver = await student.patch(`/api/rideshare/requests/${reqId}`, { action: 'accept' });
+  check('only the driver can accept a request', notDriver.status === 403, notDriver.status);
+  const accepted = await alumni.patch(`/api/rideshare/requests/${reqId}`, { action: 'accept' });
+  check(
+    'driver accepts the request and the seat is taken',
+    accepted.status === 200 && accepted.data?.request?.status === 'accepted' && accepted.data?.ride?.seatsAvailable === 1,
+    accepted.data,
+  );
+  const shrink = await alumni.patch(`/api/rideshare/rides/${rideIdSmoke}`, { seats: 0 });
+  check('cannot cut seats below what is accepted', shrink.status === 400, shrink.status);
+  const edited = await alumni.patch(`/api/rideshare/rides/${rideIdSmoke}`, { pricePerSeat: 240, seats: 3 });
+  check(
+    'driver edits the ride (price, seats)',
+    edited.status === 200 && edited.data?.ride?.pricePerSeat === 240 && edited.data?.ride?.seatsAvailable === 2,
+    edited.data,
+  );
+  const mine = await student.get('/api/rideshare/mine');
+  check(
+    'my rides lists the accepted request',
+    mine.status === 200 && mine.data.requests.some((x) => x.request.id === reqId && x.request.status === 'accepted'),
+    mine.data,
+  );
+  const cancelledReq = await student.patch(`/api/rideshare/requests/${reqId}`, { action: 'cancel' });
+  check(
+    'passenger cancels and the seat comes back',
+    cancelledReq.status === 200 && cancelledReq.data?.ride?.seatsAvailable === 3,
+    cancelledReq.data,
+  );
+  const cancelRide = await alumni.post(`/api/rideshare/rides/${rideIdSmoke}/cancel`);
+  check('driver cancels the ride', cancelRide.status === 200 && cancelRide.data?.ride?.status === 'cancelled', cancelRide.data);
+  const lateReq = await student.post(`/api/rideshare/rides/${rideIdSmoke}/requests`, { seats: 1 });
+  check('a cancelled ride takes no requests', lateReq.status === 409, lateReq.status);
+
+  // Trips & Meetups
+  const tripDay = new Date(Date.now() + 5 * 3600000 + 3 * 86400000).toISOString().slice(0, 10);
+  const openTrip = await alumni.post('/api/rideshare/trips', {
+    title: `[smoke] Trail 5 hike ${RUN}`,
+    destination: 'Trail 5',
+    date: tripDay,
+    time: '06:00',
+    visibility: 'open',
+  });
+  const openTripId = openTrip.data?.trip?.id;
+  check('plan an open trip', openTrip.status === 201 && openTripId, openTrip.data);
+  const rsvp = await student.post(`/api/rideshare/trips/${openTripId}/rsvp`, { status: 'going' });
+  check(
+    'a student RSVPs going',
+    rsvp.status === 200 && rsvp.data?.trip?.myStatus === 'going' && rsvp.data?.trip?.counts?.going === 2,
+    rsvp.data,
+  );
+  const tripSearch = await student.get(`/api/dashboard/search?q=${encodeURIComponent(`Trail 5 hike ${RUN}`)}`);
+  check(
+    'search finds the open trip',
+    JSON.stringify(tripSearch.data ?? {}).includes(`/trips/${openTripId}`),
+    tripSearch.status,
+  );
+  const inviteTrip = await alumni.post('/api/rideshare/trips', {
+    title: `[smoke] Private dinner ${RUN}`,
+    destination: 'F-7 Markaz',
+    date: tripDay,
+    time: '20:00',
+    visibility: 'invite',
+  });
+  const inviteTripId = inviteTrip.data?.trip?.id;
+  const hiddenFromStudent = await student.get(`/api/rideshare/trips/${inviteTripId}`);
+  check('an invite-only trip is hidden from others', hiddenFromStudent.status === 404, hiddenFromStudent.status);
+  const invited = await alumni.post(`/api/rideshare/trips/${inviteTripId}/invite`, {
+    users: [{ id: student.user?.id, name: student.user?.name }],
+  });
+  check('the organizer invites a student', invited.status === 200 && invited.data?.invited === 1, invited.data);
+  const seenByInvitee = await student.get(`/api/rideshare/trips/${inviteTripId}`);
+  check(
+    'the invitee can now open the trip',
+    seenByInvitee.status === 200 && seenByInvitee.data?.trip?.myStatus === 'invited',
+    seenByInvitee.data,
+  );
+  const studentCancel = await student.post(`/api/rideshare/trips/${inviteTripId}/cancel`);
+  check('only the organizer can cancel a trip', studentCancel.status === 403, studentCancel.status);
+  const tripCancelled = await alumni.post(`/api/rideshare/trips/${inviteTripId}/cancel`);
+  check(
+    'the organizer cancels the trip',
+    tripCancelled.status === 200 && tripCancelled.data?.trip?.status === 'cancelled',
+    tripCancelled.data,
+  );
+  const eventsCard = await alumni.get('/api/dashboard/summary');
+  check(
+    'dashboard "Upcoming Events" comes from trips',
+    (eventsCard.data?.stats || []).some((s) => s.module === 'rideshare' && s.label === 'Upcoming Events' && s.value >= 1),
+    eventsCard.data?.stats,
+  );
+
   // ------------------------------------------------------------------ marketplace (Assignment 2 journey 3a + CRUD)
   section('marketplace');
   const market = await student.get('/api/marketplace/items?category=electronics&sort=price-asc');
@@ -663,6 +756,7 @@ async function main() {
     .toArray();
   await db.collection('rideshare_requests').deleteMany({ rideId: { $in: smokeRides.map((r) => String(r._id)) } });
   await db.collection('rideshare_rides').deleteMany({ from: /^\[smoke\]/ });
+  await db.collection('rideshare_trips').deleteMany({ title: /^\[smoke\]/ });
   await db.collection('lostfound_items').deleteMany({ title: /^\[smoke\]/ });
   await db.collection('marketplace_items').deleteMany({ title: /^\[smoke\]/ });
   await db.collection('marketplace_skillposts').deleteMany({ title: /^\[smoke\]/ });

@@ -119,3 +119,27 @@
     gap: var(--nc-space-3);
   }
 }
+
+.closed {
+  display: flex;
+  align-items: center;
+  gap: var(--nc-space-2);
+  padding: var(--nc-space-3) var(--nc-space-4);
+  border-radius: var(--nc-radius-sm);
+  background: var(--nc-danger-light);
+  color: var(--nc-danger);
+  font-weight: var(--nc-fw-semibold);
+}
+.ownerActions,
+.rowActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nc-space-2);
+}
+.requestRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nc-space-2);
+}
