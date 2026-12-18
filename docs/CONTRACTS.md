@@ -60,8 +60,8 @@ optional: callers must handle "missing", "throws" and "slow" (1.5 s timeout) by 
 | Member | Provided by | Called by | Shape / meaning |
 |--------|-------------|-----------|-----------------|
 | `searchProvider(q, { limit })` | every module | `dashboard` (`/api/dashboard/search`) | `[{ id, title, snippet, type, url }]` with a same-site `url`. `reviews` returns opportunities as `type: 'opportunity'` for the dashboard widget. |
-| `summaryProvider(userId)` | every module | `dashboard` (`/api/dashboard/summary`) | `{ stat: { label, value }, recent: [{ text, url, at }] }`. Labels match the dashboard cards: "Active Rides", "Marketplace Listings", "Saved Reviews", "Upcoming Events". |
-| `summaryProvider(null, { scope: 'all' })` | every module | `admin` analytics | Platform-wide figure, no user. Only `stat` is used. |
+| `summaryProvider(userId)` | every module | `dashboard` (`/api/dashboard/summary`) | `{ stat: { label, value }, stats?: [{ label, value }], recent: [{ text, url, at }] }`. `stat` is the module's main card; the optional `stats` (up to 3) adds more cards from the same module (rideshare: Active Rides + Upcoming Events). Labels match the dashboard cards: "Active Rides", "Marketplace Listings", "Saved Reviews", "Upcoming Events". |
+| `summaryProvider(null, { scope: 'all' })` | every module | `admin` analytics | Platform-wide figures, no user. `stat` and the optional `stats` are listed. |
 | `moderationHooks.hide(id)` / `restore(id)` (+ optional `targetTypes: [...]`) | modules with user content | `admin` moderation | Hidden content is invisible to students (lists, search, direct URL) and visible to moderators. Resolve `true` on success. |
 | `userModeration = { warn, suspend, unsuspend }` | `auth` | `admin` | `(userId, note) => true / false` |
 | `contactForNotifications(userIds)` | `auth` | `dashboard` email digest | In-process only; returns verified users who allow email. No HTTP route may ever return an email. |

@@ -17,7 +17,7 @@ function withTimeout(promise, ms) {
  *
  * Privacy: summaries are per user, so this asks each provider for its platform-wide figure by passing NO user
  * (`summaryProvider(null, { scope: 'all' })`). A module that returns a per-user number for `null` simply contributes
- * nothing useful. Only `stat.label` and `stat.value` are kept; `recent` (which can hold personal activity) is always
+ * nothing useful. Only the labels and numbers of `stat` (and optional `stats`) are kept; `recent` (which can hold personal activity) is always
  * dropped, and anything that is not a plain label and number is ignored. Failing, slow or missing providers are skipped.
  */
 async function moduleStats(registry, timeoutMs) {
@@ -26,19 +26,20 @@ async function moduleStats(registry, timeoutMs) {
     entries.map(async (m) => {
       try {
         const out = await withTimeout(Promise.resolve().then(() => m.summaryProvider(null, { scope: 'all' })), timeoutMs);
-        const stat = out && typeof out === 'object' ? out.stat : null;
-        const value = Number(stat?.value);
-        if (stat && typeof stat.label === 'string' && Number.isFinite(value)) {
-          return { slug: m.slug, stat: { label: stat.label.slice(0, 60), value } };
-        }
-        return { slug: m.slug, skipped: true };
+        const obj = out && typeof out === 'object' ? out : {};
+        const stats = [obj.stat, ...(Array.isArray(obj.stats) ? obj.stats.slice(0, 3) : [])]
+          .filter((st) => st && typeof st.label === 'string' && Number.isFinite(Number(st.value)))
+          .map((st) => ({ label: st.label.slice(0, 60), value: Number(st.value) }));
+        return stats.length ? { slug: m.slug, stats } : { slug: m.slug, skipped: true };
       } catch {
         return { slug: m.slug, skipped: true };
       }
     }),
   );
   return {
-    modules: ran.filter((r) => r.stat).map((r) => ({ module: r.slug, label: r.stat.label, value: r.stat.value })).sort((a, b) => a.module.localeCompare(b.module)),
+    modules: ran
+      .flatMap((r) => (r.stats || []).map((st) => ({ module: r.slug, label: st.label, value: st.value })))
+      .sort((a, b) => a.module.localeCompare(b.module)),
     skipped: ran.filter((r) => r.skipped).map((r) => r.slug).sort(),
   };
 }

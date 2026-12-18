@@ -80,9 +80,12 @@ async function summary(registry, userId, { timeoutMs } = {}) {
       skipped.push(r.slug);
       continue;
     }
-    const { stat, recent: items } = r.value;
-    if (stat && typeof stat.label === 'string' && Number.isFinite(Number(stat.value))) {
-      stats.push({ module: r.slug, label: stat.label.slice(0, 60), value: Number(stat.value) });
+    const { stat, stats: extra, recent: items } = r.value;
+    // `stat` is the module's main card; optional `stats` feeds more cards (rideshare: Active Rides + Upcoming Events).
+    for (const st of [stat, ...(Array.isArray(extra) ? extra.slice(0, 3) : [])]) {
+      if (st && typeof st.label === 'string' && Number.isFinite(Number(st.value))) {
+        stats.push({ module: r.slug, label: st.label.slice(0, 60), value: Number(st.value) });
+      }
     }
     for (const it of Array.isArray(items) ? items : []) {
       const at = new Date(it.at);

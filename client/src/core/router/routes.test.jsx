@@ -29,11 +29,11 @@ describe('routing', () => {
   });
 
   it('shows the module placeholder inside the AppShell when signed in', async () => {
-    // /trips is still a base placeholder (rideshare Phase 2); /rides is a real page now.
-    renderAt('/trips', DEMO_USER);
-    expect(await screen.findByRole('heading', { name: 'Trips & Meetups' })).toBeInTheDocument();
+    // /alumni is still a base placeholder (reviews Phase 3); /rides and /trips are real pages now.
+    renderAt('/alumni', DEMO_USER);
+    expect(await screen.findByRole('heading', { name: 'Alumni Directory' })).toBeInTheDocument();
     expect(screen.getByText(/planned for an upcoming release/)).toBeInTheDocument();
-    expect(document.querySelector('[data-module="rideshare"]')).toBeInTheDocument();
+    expect(document.querySelector('[data-module="reviews"]')).toBeInTheDocument();
     const sidebar = screen.getByRole('navigation', { name: 'Modules' });
     expect(sidebar).toHaveTextContent('Bill Splitting');
     expect(sidebar).not.toHaveTextContent('Admin');
