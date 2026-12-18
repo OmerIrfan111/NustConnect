@@ -54,6 +54,11 @@ const SAMPLES = [
     price: 2800,
     ...seller('Bilal Ahmed', 'BME', '2022'),
     description: 'Arduino Uno with breadboard, jumper wires, sensors and LEDs. Used once for an FYP prototype.',
+    projectType: 'fyp',
+    hardwareCondition: 'working',
+    components: ['Arduino Uno R3', 'Breadboard (830 points)', 'Jumper wires', 'HC-SR04 ultrasonic sensor', 'LED and resistor pack'],
+    contactPreference: 'phone',
+    contactValue: '0300-0000000', // sample number, not a real person
   },
   {
     title: 'Computer Mouse',
@@ -78,6 +83,9 @@ const SAMPLES = [
     price: 3200,
     ...seller('Usman Ali', 'BEE', '2022'),
     description: 'Two unused ESP32 DevKit boards left over from an ESE project. Still sealed.',
+    projectType: 'ese',
+    hardwareCondition: 'untested',
+    components: ['ESP32 DevKit V1 (x2)', 'Micro-USB cables (x2)'],
   },
   {
     title: 'Engineering Drawing Kit',

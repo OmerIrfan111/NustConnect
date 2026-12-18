@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const { removeUpload } = require('../../core/storage');
 const Item = require('./models/Item');
 const SkillPost = require('./models/SkillPost');
+const { buildItemQuery } = require('./validation');
 
 const canQuery = (Model) => !Model.db || Model.db.readyState === 1;
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -18,7 +19,7 @@ async function searchProvider(q, { limit = 10 } = {}) {
   const re = { $regex: safe, $options: 'i' };
 
   const items = canQuery(Item)
-    ? await Item.find({ hidden: { $ne: true }, status: 'available', $or: [{ title: re }, { description: re }] })
+    ? await Item.find(buildItemQuery({ q }).filter) // same rules as the list: visible, available, not auto-archived
         .sort({ createdAt: -1 })
         .limit(limit)
         .lean()

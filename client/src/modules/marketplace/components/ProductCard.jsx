@@ -13,6 +13,7 @@ export default function ProductCard({ item }) {
       </h3>
       <p className={styles.price}>
         {formatPKR(item.price)} {item.status === 'sold' && <Badge variant="full">Sold</Badge>}
+        {item.archived && <Badge variant="neutral">Archived</Badge>}
       </p>
       <p className={styles.meta}>Condition: {CONDITION_LABEL[item.condition] || item.condition}</p>
       <p className={styles.meta}>Seller: {item.seller.name}</p>

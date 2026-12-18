@@ -18,6 +18,7 @@ export default {
   routes: [
     { path: '/marketplace', component: Marketplace, title: 'Marketplace' },
     { path: '/marketplace/new', component: PostItem, title: 'Post an Item' },
+    { path: '/marketplace/:id/edit', component: PostItem, title: 'Edit listing' },
     { path: '/marketplace/:id', component: ProductDetails, title: 'Product Details' },
     { path: '/skillswap', component: SkillSwap, title: 'SkillSwap' },
     { path: '/skillswap/new', component: PostSkill, title: 'New SkillSwap Post' },

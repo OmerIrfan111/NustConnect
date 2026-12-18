@@ -7,7 +7,7 @@ const config = require('../../../core/config');
 const { HttpError } = require('../../../core/errors');
 const { saveUploads, removeUpload, discardFiles } = require('../../../core/storage');
 const Item = require('../models/Item');
-const { validateItem, validateStatus, buildItemQuery } = require('../validation');
+const { validateItem, validateStatus, buildItemQuery, keptPhotos } = require('../validation');
 const { notifyUser } = require('../notifyHelper');
 
 const UPLOAD_DIR = path.join(config.uploadDir, 'marketplace');
@@ -55,7 +55,7 @@ const removeFiles = (files = []) => discardFiles(files);
 async function findVisible(id, user, { withInterest = false } = {}) {
   if (!mongoose.isValidObjectId(id)) throw new HttpError(404, 'Item not found');
   const query = Item.findById(id);
-  const item = withInterest ? await query.select('+interestedIds') : await query;
+  const item = withInterest ? await query.select('+interestedIds +contactValue') : await query;
   if (!item || (item.hidden && !isStaff(user))) throw new HttpError(404, 'Item not found');
   return item;
 }
@@ -70,13 +70,22 @@ async function listItems(req, res) {
   res.json({ items: rows.map((r) => r.toPublic()), total });
 }
 
+/** The seller's phone / email, only for the seller and for buyers who already pressed Contact Seller. */
+function contactFor(item, user) {
+  if (!item.contactPreference || item.contactPreference === 'in-app') return undefined;
+  const seller = isSeller(item, user);
+  const contacted = (item.interestedIds || []).includes(user.id);
+  return seller || contacted ? item.contactValue || '' : undefined;
+}
+
 async function getItem(req, res) {
   const item = await findVisible(req.params.id, req.user, { withInterest: true });
+  const seller = isSeller(item, req.user);
   res.json({
-    item: item.toPublic(),
-    isSeller: isSeller(item, req.user),
+    item: item.toPublic({ contact: contactFor(item, req.user) }),
+    isSeller: seller,
     contacted: (item.interestedIds || []).includes(req.user.id),
-    interestCount: isSeller(item, req.user) ? (item.interestedIds || []).length : undefined,
+    interestCount: seller ? (item.interestedIds || []).length : undefined,
   });
 }
 
@@ -97,8 +106,62 @@ async function createItem(req, res) {
     sellerVerified: Boolean(req.user.verified),
     sellerDepartment: req.user.department || '',
     sellerBatch: req.user.batch || '',
+    activeAt: new Date(),
   });
-  res.status(201).json({ item: item.toPublic() });
+  res.status(201).json({ item: item.toPublic({ contact: data.contactValue || undefined }) });
+}
+
+/**
+ * PATCH /items/:id (multipart or JSON): the seller edits the listing. `keepPhotos` lists the current photo URLs to keep;
+ * new files are added after them (at most 3 in total). Removed photos are deleted from storage. Editing renews the listing.
+ * Buyers who already contacted the seller are told when the price drops.
+ */
+async function updateItem(req, res) {
+  let item;
+  let data;
+  let keep;
+  try {
+    item = await findVisible(req.params.id, req.user, { withInterest: true });
+    if (!isSeller(item, req.user)) throw new HttpError(403, 'Only the seller can edit this listing');
+    data = validateItem(req.body, { existing: item });
+    keep = keptPhotos(req.body, item.photos || []);
+    if (keep.length + (req.files || []).length > MAX_FILES)
+      throw new HttpError(400, `A listing can have at most ${MAX_FILES} photos`, { photos: 'Too many images' });
+  } catch (err) {
+    removeFiles(req.files);
+    throw err;
+  }
+  const added = await saveUploads(req.files, 'marketplace');
+  const removed = (item.photos || []).filter((p) => !keep.includes(p));
+  const oldPrice = item.price;
+
+  const updated = await Item.findByIdAndUpdate(
+    item._id,
+    { $set: { ...data, photos: [...keep, ...added], activeAt: new Date() } },
+    { new: true },
+  ).select('+interestedIds +contactValue');
+  removed.forEach((p) => removeUpload(p));
+
+  if (updated.status === 'available' && data.price < oldPrice) {
+    for (const buyerId of updated.interestedIds || []) {
+      await notifyUser(buyerId, {
+        type: 'marketplace',
+        title: 'Price drop on an item you contacted',
+        body: `"${updated.title}" is now PKR ${data.price.toLocaleString('en-US')} (was PKR ${oldPrice.toLocaleString('en-US')}).`,
+        link: `/marketplace/${updated._id}`,
+      });
+    }
+  }
+  res.json({ item: updated.toPublic({ contact: contactFor(updated, req.user) }) });
+}
+
+/** POST /items/:id/renew: the seller brings an auto-archived listing back into the results for another ARCHIVE_DAYS. */
+async function renewItem(req, res) {
+  const item = await findVisible(req.params.id, req.user);
+  if (!isSeller(item, req.user)) throw new HttpError(403, 'Only the seller can renew this listing');
+  if (item.status !== 'available') throw new HttpError(409, 'Only available listings can be renewed');
+  const updated = await Item.findByIdAndUpdate(item._id, { $set: { activeAt: new Date() } }, { new: true });
+  res.json({ item: updated.toPublic() });
 }
 
 /** PATCH /items/:id/status: the seller marks the item sold or available again. */
@@ -106,6 +169,7 @@ async function updateStatus(req, res) {
   const item = await findVisible(req.params.id, req.user);
   if (!isSeller(item, req.user)) throw new HttpError(403, 'Only the seller can change this listing');
   item.status = validateStatus(req.body);
+  if (item.status === 'available') item.activeAt = new Date(); // relisting renews it
   await item.save();
   res.json({ item: item.toPublic() });
 }
@@ -140,7 +204,19 @@ async function contactSeller(req, res) {
       important: true,
     });
   }
-  res.json({ contacted: true, alreadyContacted: !first });
+  // The seller's phone / email (if they chose one) is revealed to this buyer from now on.
+  const contact = item.contactPreference && item.contactPreference !== 'in-app' ? item.contactValue || '' : undefined;
+  res.json({ contacted: true, alreadyContacted: !first, ...(contact !== undefined ? { contact } : {}) });
 }
 
-module.exports = { handleUpload, listItems, getItem, createItem, updateStatus, deleteItem, contactSeller };
+module.exports = {
+  handleUpload,
+  listItems,
+  getItem,
+  createItem,
+  updateItem,
+  renewItem,
+  updateStatus,
+  deleteItem,
+  contactSeller,
+};

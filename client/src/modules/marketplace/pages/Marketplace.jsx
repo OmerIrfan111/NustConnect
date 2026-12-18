@@ -14,10 +14,10 @@ import {
   Skeleton,
 } from '@core/ui';
 import ProductCard from '../components/ProductCard.jsx';
-import { AVAILABILITY, CATEGORIES, CHIP_ITEMS, CONDITIONS, PRICE_RANGES, SORTS } from '../constants.js';
+import { AVAILABILITY, CATEGORIES, CHIP_ITEMS, CONDITIONS, PRICE_RANGES, PROJECT_TYPES, SORTS } from '../constants.js';
 import styles from './Marketplace.module.css';
 
-const KEYS = ['q', 'category', 'condition', 'price', 'status', 'sort', 'mine'];
+const KEYS = ['q', 'category', 'condition', 'price', 'status', 'sort', 'mine', 'projectType'];
 
 /** Turns the page's URL state into API query parameters (the price range "min-max" becomes minPrice / maxPrice). */
 export function toApiParams(params) {
@@ -25,6 +25,7 @@ export function toApiParams(params) {
   for (const k of KEYS) {
     const v = params.get(k);
     if (!v) continue;
+    if (k === 'projectType' && params.get('category') !== 'fyp') continue; // only for FYP/ESE Hardware
     if (k === 'price') {
       const [min, max] = v.split('-');
       if (min) out.minPrice = min;
@@ -121,6 +122,8 @@ export default function Marketplace() {
             Filters
           </h2>
           {select('category', 'Category', [{ value: '', label: 'All categories' }, ...CATEGORIES])}
+          {params.get('category') === 'fyp' &&
+            select('projectType', 'Project type', [{ value: '', label: 'Any project' }, ...PROJECT_TYPES])}
           {select('price', 'Price range', PRICE_RANGES)}
           {select('condition', 'Item condition', [{ value: '', label: 'Any condition' }, ...CONDITIONS])}
           {select('status', 'Availability', AVAILABILITY)}

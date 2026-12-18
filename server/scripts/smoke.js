@@ -558,6 +558,55 @@ async function main() {
     itemView.status === 200 && !hasKeyDeep(itemView.data, ['interestedIds']),
     Object.keys(itemView.data || {}),
   );
+  // Phase 2: FYP/ESE hardware fields, contact preference, edit, renew
+  const kit = await alumni.post('/api/marketplace/items', {
+    title: `[smoke] ESP32 robot kit ${RUN}`,
+    description: 'ESP32, motor driver and chassis from an ESE project.',
+    category: 'fyp',
+    condition: 'good',
+    price: 5000,
+    projectType: 'ese',
+    hardwareCondition: 'working',
+    components: 'ESP32 DevKit\nL298N motor driver',
+    contactPreference: 'phone',
+    contactValue: '0300 7654321',
+  });
+  const kitId = kit.data?.item?.id;
+  check(
+    'post FYP/ESE hardware with components',
+    kit.status === 201 && kit.data?.item?.hardware?.components?.length === 2,
+    kit.data,
+  );
+  const kitFound = await student.get(`/api/marketplace/items?category=fyp&projectType=ese&q=L298N`);
+  check('search matches components and the project type filter', kitFound.data?.items?.some((i) => i.id === kitId), kitFound.data?.total);
+  const kitBefore = await student.get(`/api/marketplace/items/${kitId}`);
+  check(
+    'the seller phone stays hidden before Contact Seller',
+    kitBefore.status === 200 && !JSON.stringify(kitBefore.data).includes('7654321'),
+    kitBefore.data?.item?.contact,
+  );
+  const kitContact = await student.post(`/api/marketplace/items/${kitId}/interest`);
+  const kitAfter = await student.get(`/api/marketplace/items/${kitId}`);
+  check(
+    'after Contact Seller the buyer sees the phone',
+    kitContact.data?.contact === '0300-7654321' && kitAfter.data?.item?.contact === '0300-7654321',
+    [kitContact.data, kitAfter.data?.item?.contact],
+  );
+  const kitEditOther = await student.patch(`/api/marketplace/items/${kitId}`, { price: 1 });
+  const buyerUnreadBefore = (await student.get('/api/dashboard/notifications/unread-count')).data?.unread ?? 0;
+  const kitEdit = await alumni.patch(`/api/marketplace/items/${kitId}`, { price: 4200, contactPreference: 'in-app' });
+  const buyerUnreadAfter = (await student.get('/api/dashboard/notifications/unread-count')).data?.unread ?? 0;
+  check(
+    'only the seller edits; a price drop notifies the buyer',
+    kitEditOther.status === 403 && kitEdit.status === 200 && kitEdit.data?.item?.price === 4200 && buyerUnreadAfter === buyerUnreadBefore + 1,
+    [kitEditOther.status, kitEdit.status, buyerUnreadBefore, buyerUnreadAfter],
+  );
+  const kitInApp = await student.get(`/api/marketplace/items/${kitId}`);
+  check('switching to in-app hides the phone again', !JSON.stringify(kitInApp.data).includes('7654321'), kitInApp.data?.item);
+  const kitRenew = await alumni.post(`/api/marketplace/items/${kitId}/renew`);
+  check('the seller can renew a listing', kitRenew.status === 200 && kitRenew.data?.item?.archived === false, kitRenew.data);
+  await alumni.del(`/api/marketplace/items/${kitId}`);
+
   const soldByOther = await student.patch(`/api/marketplace/items/${itemId}/status`, { status: 'sold' });
   const soldBySeller = await alumni.patch(`/api/marketplace/items/${itemId}/status`, { status: 'sold' });
   check(

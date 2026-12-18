@@ -12,7 +12,15 @@ describe('validateItem (Post an Item)', () => {
   };
 
   test('accepts multipart string fields and converts the price', () => {
-    expect(validateItem(valid)).toEqual({ ...valid, price: 2500 });
+    expect(validateItem(valid)).toEqual({
+      ...valid,
+      price: 2500,
+      contactPreference: 'in-app',
+      contactValue: '',
+      projectType: '',
+      components: [],
+      hardwareCondition: '',
+    });
   });
 
   test('reports every invalid field', () => {
@@ -37,9 +45,13 @@ describe('validateItem (Post an Item)', () => {
 });
 
 describe('buildItemQuery (WF-04 search, chips, filters, sort)', () => {
-  test('defaults: available, visible, newest first', () => {
-    expect(buildItemQuery({})).toEqual({
-      filter: { hidden: { $ne: true }, status: 'available' },
+  const NOW = new Date('2026-12-18T00:00:00Z');
+  const CUTOFF = new Date('2026-10-19T00:00:00Z'); // 60 days earlier: auto-archive
+  const ACTIVE = [{ $or: [{ activeAt: { $gte: CUTOFF } }, { activeAt: { $exists: false }, createdAt: { $gte: CUTOFF } }] }];
+
+  test('defaults: available, visible, not archived, newest first', () => {
+    expect(buildItemQuery({}, { now: NOW })).toEqual({
+      filter: { hidden: { $ne: true }, status: 'available', $and: ACTIVE },
       sort: { createdAt: -1 },
     });
   });
@@ -66,9 +78,12 @@ describe('buildItemQuery (WF-04 search, chips, filters, sort)', () => {
 
   test('junk values fall back to the defaults', () => {
     expect(
-      buildItemQuery({ category: 'cars', condition: 'mint', minPrice: 'x', status: 'stolen', sort: 'random' }),
+      buildItemQuery(
+        { category: 'cars', condition: 'mint', minPrice: 'x', status: 'stolen', sort: 'random', projectType: 'x' },
+        { now: NOW },
+      ),
     ).toEqual({
-      filter: { hidden: { $ne: true }, status: 'available' },
+      filter: { hidden: { $ne: true }, status: 'available', $and: ACTIVE },
       sort: { createdAt: -1 },
     });
   });
