@@ -60,3 +60,28 @@ export function deadlineStatus(deadline, now = Date.now()) {
   }
   return { closed: false, urgent: days <= 3, label: `Closes in ${days} days` };
 }
+
+/** Alumni directory (FR-12). */
+export const ALUMNI_FIELDS = [
+  { value: 'software', label: 'Software' },
+  { value: 'data', label: 'Data & AI' },
+  { value: 'electrical', label: 'Electrical & electronics' },
+  { value: 'mechanical', label: 'Mechanical' },
+  { value: 'civil', label: 'Civil & environment' },
+  { value: 'business', label: 'Business & product' },
+  { value: 'research', label: 'Research & academia' },
+  { value: 'design', label: 'Design' },
+  { value: 'other', label: 'Other' },
+];
+export const ALUMNI_FIELD = Object.fromEntries(ALUMNI_FIELDS.map((f) => [f.value, f.label]));
+export const MENTOR_CONTACTS = [
+  { value: 'in-app', label: 'In-app notifications only' },
+  { value: 'email', label: 'Email' },
+  { value: 'linkedin', label: 'LinkedIn' },
+];
+export const MENTORSHIP_STATUS = {
+  requested: ['new', 'Pending'],
+  accepted: ['verified', 'Accepted'],
+  declined: ['full', 'Declined'],
+  cancelled: ['full', 'Withdrawn'],
+};

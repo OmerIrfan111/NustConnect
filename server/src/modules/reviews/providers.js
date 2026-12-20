@@ -3,6 +3,8 @@ const mongoose = require('mongoose');
 const Review = require('./models/Review');
 const Entity = require('./models/Entity');
 const Opportunity = require('./models/Opportunity');
+const AlumniProfile = require('./models/AlumniProfile');
+const Mentorship = require('./models/Mentorship');
 
 const canQuery = (Model) => !Model.db || Model.db.readyState === 1;
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -46,7 +48,7 @@ async function searchProvider(q, { limit = 10, type } = {}) {
   }
 
   const re = { $regex: safe, $options: 'i' };
-  const [entities, reviews, opportunities] = await Promise.all([
+  const [entities, reviews, opportunities, alumni] = await Promise.all([
     canQuery(Entity) && (!type || type === 'place')
       ? Entity.find({ name: re }).sort({ name: 1 }).limit(limit).lean()
       : [],
@@ -66,6 +68,15 @@ async function searchProvider(q, { limit = 10, type } = {}) {
           .limit(limit)
           .lean()
       : [],
+    canQuery(AlumniProfile) && (!type || type === 'alumni')
+      ? AlumniProfile.find({
+          hidden: { $ne: true },
+          $or: [{ name: re }, { headline: re }, { company: re }, { skills: re }],
+        })
+          .sort({ name: 1 })
+          .limit(limit)
+          .lean()
+      : [],
   ]);
 
   return [
@@ -75,7 +86,7 @@ async function searchProvider(q, { limit = 10, type } = {}) {
       title: e.name,
       snippet: `${e.type[0].toUpperCase()}${e.type.slice(1)} · see reviews`,
       type: 'place',
-      url: `/reviews?type=${e.type}&entityId=${e._id}`,
+      url: `/reviews/place/${e._id}`,
     })),
     ...reviews.map((r) => ({
       id: String(r._id),
@@ -83,6 +94,13 @@ async function searchProvider(q, { limit = 10, type } = {}) {
       snippet: `${r.entityName} · ${r.rating}/5`,
       type: 'review',
       url: `/reviews/${r._id}`,
+    })),
+    ...alumni.map((a) => ({
+      id: String(a._id),
+      title: a.name,
+      snippet: `Alumni · ${a.headline}`,
+      type: 'alumni',
+      url: `/alumni/${a._id}`,
     })),
   ].slice(0, limit);
 }
@@ -147,7 +165,7 @@ async function summaryProvider(userId, opts = {}) {
 
 const setHidden = (hidden) => async (id) => {
   if (!mongoose.isValidObjectId(id)) return false;
-  for (const Model of [Review, Opportunity]) {
+  for (const Model of [Review, Opportunity, AlumniProfile]) {
     if (!canQuery(Model)) continue;
     const res = await Model.updateOne({ _id: id }, { $set: { hidden } });
     if (res.matchedCount > 0) return true;
@@ -156,7 +174,7 @@ const setHidden = (hidden) => async (id) => {
 };
 
 const moderationHooks = {
-  targetTypes: ['review', 'reviews', 'opportunity'],
+  targetTypes: ['review', 'reviews', 'opportunity', 'alumni'],
   hide: setHidden(true),
   restore: setHidden(false),
 };
@@ -166,6 +184,11 @@ async function deleteUserData(userId) {
   if (!userId) return;
   if (canQuery(Review)) await Review.deleteMany({ authorId: userId });
   if (canQuery(Opportunity)) await Opportunity.deleteMany({ postedById: userId });
+  if (canQuery(AlumniProfile)) await AlumniProfile.deleteMany({ userId });
+  if (canQuery(Mentorship)) await Mentorship.deleteMany({ $or: [{ mentorId: userId }, { studentId: userId }] });
+  // Helpful votes the user cast are anonymous counts; take their votes back too.
+  if (canQuery(Review))
+    await Review.updateMany({ helpfulIds: userId }, { $pull: { helpfulIds: userId }, $inc: { helpfulCount: -1 } });
 }
 
 module.exports = { searchProvider, summaryProvider, moderationHooks, deleteUserData };

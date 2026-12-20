@@ -1,4 +1,5 @@
-import { UserRound } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ThumbsUp, UserRound } from 'lucide-react';
 import { Avatar, Button, StarRating } from '@core/ui';
 import { formatDate } from '../constants.js';
 import styles from './ReviewCard.module.css';
@@ -28,7 +29,16 @@ export default function ReviewCard({ review }) {
       <p className={styles.body}>{review.body}</p>
       <footer className={styles.foot}>
         <p className={styles.meta}>
-          <time dateTime={review.createdAt}>{formatDate(review.createdAt)}</time> · {entity.name}
+          <time dateTime={review.createdAt}>{formatDate(review.createdAt)}</time> ·{' '}
+          <Link to={`/reviews/place/${entity.id}`} className={styles.place}>
+            {entity.name}
+          </Link>
+          {review.helpfulCount > 0 && (
+            <span className={styles.helpful}>
+              {' '}
+              · <ThumbsUp size={13} aria-label="helpful votes" /> {review.helpfulCount}
+            </span>
+          )}
         </p>
         <Button variant="outline" size="sm" to={`/reviews/${review.id}`} aria-label={`View review: ${review.title}`}>
           View Review

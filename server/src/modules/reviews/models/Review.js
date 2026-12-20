@@ -16,6 +16,10 @@ const reviewSchema = new mongoose.Schema(
     rating: { type: Number, required: true, min: 1, max: 5, index: true },
     title: { type: String, required: true, trim: true, maxlength: 100 },
     body: { type: String, required: true, trim: true, maxlength: 2000 },
+    // "Helpful" votes: who voted stays on the server (only the count and the viewer's own vote are returned).
+    helpfulIds: { type: [String], default: [] },
+    helpfulCount: { type: Number, default: 0, index: true },
+    editedAt: { type: Date, default: null },
     hidden: { type: Boolean, default: false, index: true }, // set by admin moderation
     isSample: { type: Boolean, default: false },
   },
@@ -37,6 +41,9 @@ reviewSchema.methods.toPublic = function toPublic(viewerId) {
     rating: this.rating,
     title: this.title,
     body: this.body,
+    helpfulCount: this.helpfulCount || 0,
+    votedHelpful: Boolean(viewerId) && (this.helpfulIds || []).includes(viewerId),
+    edited: Boolean(this.editedAt),
     isSample: Boolean(this.isSample),
     createdAt: this.createdAt,
   };

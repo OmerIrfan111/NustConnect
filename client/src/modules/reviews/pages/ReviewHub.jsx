@@ -91,11 +91,16 @@ export default function ReviewHub() {
         title="Campus Review Hub"
         subtitle="Make informed decisions through honest student experiences."
         actions={
-          <Button
-            to={`/reviews/new?type=${type}${params.get('entityId') ? `&entityId=${params.get('entityId')}` : ''}`}
-          >
-            <PenLine size={16} aria-hidden="true" /> Write a Review
-          </Button>
+          <>
+            <Button variant="outline" to={`/reviews/compare?type=${type}`}>
+              Compare
+            </Button>
+            <Button
+              to={`/reviews/new?type=${type}${params.get('entityId') ? `&entityId=${params.get('entityId')}` : ''}`}
+            >
+              <PenLine size={16} aria-hidden="true" /> Write a Review
+            </Button>
+          </>
         }
       />
 
@@ -203,7 +208,7 @@ export default function ReviewHub() {
             <ul className={styles.popularList}>
               {popular.map((p, i) => (
                 <li key={p.id}>
-                  <Link to={`/reviews?type=${p.type}&entityId=${p.id}`} className={styles.popularItem}>
+                  <Link to={`/reviews/place/${p.id}`} className={styles.popularItem}>
                     <span className={`${styles.rank} ${styles[`tone${i % 3}`]}`} aria-hidden="true">
                       {i + 1}
                     </span>

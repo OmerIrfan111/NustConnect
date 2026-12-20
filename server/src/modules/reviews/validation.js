@@ -32,6 +32,27 @@ function validateReview(body = {}) {
   return { entityId, rating, title, body: text, anonymous: body.anonymous !== false && body.anonymous !== 'false' };
 }
 
+/** Edit own review: any of rating, title, body, anonymous. Fields not sent keep their values. */
+function validateReviewUpdate(body = {}, existing = {}) {
+  const merged = {
+    entityId: String(existing.entityId),
+    rating: body.rating !== undefined ? body.rating : existing.rating,
+    title: body.title !== undefined ? body.title : existing.title,
+    body: body.body !== undefined ? body.body : existing.body,
+    anonymous: body.anonymous !== undefined ? body.anonymous : existing.anonymous,
+  };
+  const { rating, title, body: text, anonymous } = validateReview(merged);
+  return { rating, title, body: text, anonymous };
+}
+
+/** Review list orders. */
+const REVIEW_SORTS = {
+  newest: { createdAt: -1 },
+  helpful: { helpfulCount: -1, createdAt: -1 },
+  highest: { rating: -1, createdAt: -1 },
+  lowest: { rating: 1, createdAt: -1 },
+};
+
 /**
  * WF-05 tabs + filter bar as a MongoDB filter on reviews.
  * Query keys: type (tab), entityId (the Category select: a place or person), minRating, department, q (search).
@@ -175,6 +196,10 @@ function buildOpportunityFilter(query = {}, { staff = false, userId = null, now 
 
 module.exports = {
   validateReview,
+  validateReviewUpdate,
+  REVIEW_SORTS,
+  clean,
+  escapeRegex,
   buildReviewFilter,
   TYPES,
   OPPORTUNITY_TYPES,

@@ -80,3 +80,19 @@
     justify-items: start;
   }
 }
+
+.helpful {
+  margin-top: var(--nc-space-4);
+}
+.helpful span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nc-space-2);
+}
+.alert {
+  padding: var(--nc-space-3) var(--nc-space-4);
+  border-radius: var(--nc-radius-sm);
+  background: var(--nc-danger-light);
+  color: var(--nc-danger);
+  font-size: var(--nc-fs-small);
+}

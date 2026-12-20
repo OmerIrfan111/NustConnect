@@ -73,6 +73,9 @@ class Agent {
   post(p, b, o) {
     return this.req('POST', p, b ?? {}, o);
   }
+  put(p, b, o) {
+    return this.req('PUT', p, b, o);
+  }
   patch(p, b, o) {
     return this.req('PATCH', p, b ?? {}, o);
   }
@@ -716,6 +719,100 @@ async function main() {
     othersView.data?.review?.author,
   );
 
+  // Phase 2: helpful votes, edit, entity page, compare, delete
+  const reviewId = written.data?.review?.id;
+  const ownVote = await student.post(`/api/reviews/reviews/${reviewId}/helpful`);
+  const vote = await alumni.post(`/api/reviews/reviews/${reviewId}/helpful`);
+  const voteTwice = await alumni.post(`/api/reviews/reviews/${reviewId}/helpful`);
+  check(
+    'helpful vote counts once and never on your own review',
+    ownVote.status === 409 && vote.data?.helpfulCount === 1 && voteTwice.data?.helpfulCount === 1,
+    [ownVote.status, vote.data, voteTwice.data],
+  );
+  const votedView = await alumni.get(`/api/reviews/reviews/${reviewId}`);
+  check(
+    'voters are never exposed',
+    votedView.data?.review?.votedHelpful === true && !hasKeyDeep(votedView.data, ['helpfulIds', 'authorId']),
+    votedView.data,
+  );
+  const unvote = await alumni.del(`/api/reviews/reviews/${reviewId}/helpful`);
+  check('a helpful vote can be taken back', unvote.data?.helpfulCount === 0, unvote.data);
+  const pageBefore = await student.get(`/api/reviews/entities/${target.id}`);
+  check(
+    'entity page shows the star breakdown and my review',
+    pageBefore.data?.myReviewId === reviewId &&
+      Object.values(pageBefore.data?.distribution || {}).reduce((a, n) => a + n, 0) === pageBefore.data?.entity?.reviewCount,
+    pageBefore.data,
+  );
+  const reviewEditOther = await alumni.patch(`/api/reviews/reviews/${reviewId}`, { rating: 5 });
+  const reviewEdit = await student.patch(`/api/reviews/reviews/${reviewId}`, { rating: 5 });
+  const pageAfter = await student.get(`/api/reviews/entities/${target.id}`);
+  check(
+    'only the author edits a review; the average follows',
+    reviewEditOther.status === 403 &&
+      reviewEdit.data?.review?.edited === true &&
+      pageAfter.data?.entity?.avgRating > pageBefore.data?.entity?.avgRating,
+    [reviewEditOther.status, reviewEdit.status, pageBefore.data?.entity?.avgRating, pageAfter.data?.entity?.avgRating],
+  );
+  const teachers = (await student.get('/api/reviews/entities?type=teacher')).data?.entities || [];
+  const compared = await student.get(`/api/reviews/compare?ids=${cafes[0].id},${cafes[1]?.id}`);
+  const mixed = await student.get(`/api/reviews/compare?ids=${cafes[0].id},${teachers[0]?.id}`);
+  check('compare works within one tab only', compared.data?.compare?.length === 2 && mixed.status === 400, [
+    compared.status,
+    mixed.status,
+  ]);
+  const reviewDelOther = await alumni.del(`/api/reviews/reviews/${reviewId}`);
+  const reviewDel = await student.del(`/api/reviews/reviews/${reviewId}`);
+  const pageGone = await student.get(`/api/reviews/entities/${target.id}`);
+  check(
+    'only the author deletes a review; the count follows',
+    reviewDelOther.status === 403 && reviewDel.status === 204 && pageGone.data?.entity?.reviewCount === target.reviewCount,
+    [reviewDelOther.status, reviewDel.status, pageGone.data?.entity?.reviewCount],
+  );
+
+  // Alumni directory and mentorship. A profile the demo alumni already had is put back at the end.
+  const savedProfile = (await alumni.get('/api/reviews/alumni/me')).data?.profile;
+  const studentJoin = await student.put('/api/reviews/alumni/me', { headline: 'Not an alumnus' });
+  const mentorMail = `smoke-${RUN}@example.com`;
+  const joined = await alumni.put('/api/reviews/alumni/me', {
+    headline: `[smoke] Engineer ${RUN}`,
+    field: 'software',
+    contactPreference: 'email',
+    contactValue: mentorMail,
+  });
+  const mentorId = joined.data?.profile?.id;
+  check('only alumni join the directory', studentJoin.status === 403 && joined.status === 200 && mentorId, [
+    studentJoin.status,
+    joined.data,
+  ]);
+  const dir = await student.get(`/api/reviews/alumni?q=${RUN}`);
+  const mentorView = await student.get(`/api/reviews/alumni/${mentorId}`);
+  check(
+    'the directory never shows a mentor contact',
+    dir.data?.total === 1 && mentorView.status === 200 && !JSON.stringify([dir.data, mentorView.data]).includes(mentorMail),
+    dir.data,
+  );
+  const asked = await student.post(`/api/reviews/alumni/${mentorId}/mentorship`, { topic: `[smoke] interviews ${RUN}` });
+  const askedTwice = await student.post(`/api/reviews/alumni/${mentorId}/mentorship`, { topic: `[smoke] again ${RUN}` });
+  check('one live mentorship request per mentor', asked.status === 201 && askedTwice.status === 409, [
+    asked.status,
+    askedTwice.status,
+  ]);
+  const askedId = asked.data?.request?.id;
+  const selfAccept = await student.patch(`/api/reviews/mentorship/${askedId}`, { action: 'accept' });
+  const mentorAccept = await alumni.patch(`/api/reviews/mentorship/${askedId}`, { action: 'accept' });
+  const mentorOpen = await student.get(`/api/reviews/alumni/${mentorId}`);
+  check(
+    'only the mentor accepts; then the student sees the contact',
+    selfAccept.status === 403 && mentorAccept.status === 200 && mentorOpen.data?.profile?.contact === mentorMail,
+    [selfAccept.status, mentorAccept.status, mentorOpen.data?.profile],
+  );
+  if (savedProfile) {
+    await alumni.put('/api/reviews/alumni/me', { ...savedProfile, contactValue: savedProfile.contact });
+  } else {
+    await alumni.del('/api/reviews/alumni/me');
+  }
+
   // Opportunities board (FR-5)
   const oppDeadline = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
   const postedOpp = await alumni.post('/api/reviews/opportunities', {
@@ -811,6 +908,7 @@ async function main() {
   await db.collection('marketplace_skillposts').deleteMany({ title: /^\[smoke\]/ });
   await db.collection('reviews_reviews').deleteMany({ title: /^\[smoke\]/ });
   await db.collection('reviews_opportunities').deleteMany({ title: /^\[smoke\]/ });
+  await db.collection('reviews_mentorship').deleteMany({ topic: /^\[smoke\]/ });
   // Notifications triggered by the smoke records (seat requests, interest, bills, complaints) mention "[smoke]".
   await db.collection('dashboard_notifications').deleteMany({ $or: [{ title: /\[smoke\]/ }, { body: /\[smoke\]/ }] });
   await db.collection('support_complaints').deleteMany({ title: /^\[smoke\]/ });

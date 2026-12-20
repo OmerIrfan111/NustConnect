@@ -142,6 +142,7 @@ jest.mock('./models/Review', () => ({
   find: () => ({ sort: () => ({ limit: () => ({ lean: async () => [] }) }) }),
   countDocuments: async () => 0,
   updateOne: async () => ({ matchedCount: 0 }),
+  updateMany: async () => ({ matchedCount: 0 }),
   deleteMany: async () => ({ deletedCount: 0 }),
 }));
 jest.mock('./models/Opportunity', () => {

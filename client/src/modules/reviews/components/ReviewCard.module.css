@@ -54,3 +54,14 @@
   font-size: var(--nc-fs-xs);
   color: var(--nc-text-2);
 }
+
+.place {
+  color: var(--nc-teal-700);
+  font-weight: var(--nc-fw-semibold);
+}
+.place:hover {
+  text-decoration: underline;
+}
+.helpful {
+  white-space: nowrap;
+}

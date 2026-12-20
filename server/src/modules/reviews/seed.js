@@ -6,6 +6,56 @@
 const Entity = require('./models/Entity');
 const Review = require('./models/Review');
 const Opportunity = require('./models/Opportunity');
+const AlumniProfile = require('./models/AlumniProfile');
+
+/** Fictional alumni (sample data, labelled in the UI). In-app contact only, so no address is ever shown for them. */
+const ALUMNI = [
+  {
+    name: 'Ayesha Siddiqui (sample)',
+    headline: 'Backend Engineer at a fintech startup',
+    company: 'Sample Fintech',
+    field: 'software',
+    school: 'SEECS',
+    batch: '2019',
+    city: 'Islamabad',
+    skills: ['node', 'mongodb', 'system design'],
+    bio: 'Happy to talk about backend interviews, internships and the first year at work.',
+  },
+  {
+    name: 'Usman Tariq (sample)',
+    headline: 'Data Scientist',
+    company: 'Sample Analytics',
+    field: 'data',
+    school: 'SEECS',
+    batch: '2018',
+    city: 'Lahore',
+    skills: ['python', 'machine learning', 'sql'],
+    bio: 'Can help with ML projects, Kaggle and picking an FYP topic in data.',
+  },
+  {
+    name: 'Fatima Noor (sample)',
+    headline: 'Electrical Design Engineer',
+    company: 'Sample Power Systems',
+    field: 'electrical',
+    school: 'SEECS',
+    batch: '2017',
+    city: 'Karachi',
+    skills: ['pcb design', 'embedded', 'matlab'],
+    bio: 'Mentoring on embedded FYPs and moving from university projects to industry hardware work.',
+  },
+  {
+    name: 'Bilal Hassan (sample)',
+    headline: 'Product Manager',
+    company: 'Sample E-commerce',
+    field: 'business',
+    school: 'NBS',
+    batch: '2016',
+    city: 'Dubai',
+    skills: ['product', 'strategy'],
+    bio: 'Currently not taking mentees, but listed for the directory.',
+    mentoring: false,
+  },
+];
 
 const ENTITIES = [
   {
@@ -346,5 +396,18 @@ module.exports = async function seed() {
     })),
   );
   console.log(`[seed] reviews: ${sampleOpps.length} sample opportunities (replaced ${oldOpps})`);
+
+  await AlumniProfile.deleteMany({ isSample: true });
+  await AlumniProfile.insertMany(
+    ALUMNI.map((a, i) => ({
+      mentoring: true,
+      ...a,
+      userId: `sample-alumni-${i + 1}`,
+      verified: true,
+      contactPreference: 'in-app',
+      isSample: true,
+    })),
+  );
+  console.log(`[seed] reviews: ${ALUMNI.length} sample alumni profiles`);
 };
 module.exports.buildSampleOpportunities = buildSampleOpportunities;

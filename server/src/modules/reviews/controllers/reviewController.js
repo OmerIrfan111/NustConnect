@@ -2,7 +2,8 @@ const mongoose = require('mongoose');
 const { HttpError } = require('../../../core/errors');
 const Entity = require('../models/Entity');
 const Review = require('../models/Review');
-const { validateReview, buildReviewFilter, TYPES } = require('../validation');
+const { validateReview, validateReviewUpdate, buildReviewFilter, REVIEW_SORTS, TYPES } = require('../validation');
+const { notifyUser } = require('../notifyHelper');
 
 const isStaff = (user) => user && (user.role === 'moderator' || user.role === 'admin');
 const round1 = (n) => (n == null ? null : Math.round(n * 10) / 10);
@@ -59,7 +60,9 @@ async function listReviews(req, res) {
   const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 20));
   const filter = buildReviewFilter(req.query, { staff: isStaff(req.user) });
   const [rows, total] = await Promise.all([
-    Review.find(filter).sort({ createdAt: -1 }).limit(limit),
+    Review.find(filter)
+      .sort(REVIEW_SORTS[req.query.sort] || REVIEW_SORTS.newest)
+      .limit(limit),
     Review.countDocuments(filter),
   ]);
   res.json({ reviews: rows.map((r) => r.toPublic(req.user.id)), total });
@@ -102,4 +105,128 @@ async function createReview(req, res) {
   }
 }
 
-module.exports = { listEntities, popular, listReviews, getReview, createReview };
+/** Average, count and the 1–5 star distribution of one entity's visible reviews. */
+async function detailedStats(entityId) {
+  const rows = await Review.aggregate([
+    { $match: { hidden: { $ne: true }, entityId } },
+    { $group: { _id: '$rating', n: { $sum: 1 } } },
+  ]);
+  const distribution = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+  let total = 0;
+  let sum = 0;
+  for (const r of rows) {
+    distribution[r._id] = r.n;
+    total += r.n;
+    sum += r._id * r.n;
+  }
+  return { avgRating: total ? round1(sum / total) : null, reviewCount: total, distribution };
+}
+
+async function findEntity(id) {
+  if (!mongoose.isValidObjectId(id)) throw new HttpError(404, 'Not found');
+  const entity = await Entity.findById(id);
+  if (!entity) throw new HttpError(404, 'Not found');
+  return entity;
+}
+
+/** GET /entities/:id: the entity page (rating summary, star distribution, my review if any). */
+async function getEntity(req, res) {
+  const entity = await findEntity(req.params.id);
+  const id = String(entity._id);
+  const [stats, mine] = await Promise.all([detailedStats(id), Review.findOne({ entityId: id, authorId: req.user.id })]);
+  res.json({ entity: entity.toPublic(stats), distribution: stats.distribution, myReviewId: mine ? String(mine._id) : null });
+}
+
+/** GET /compare?ids=a,b: two entities side by side (same tab only, so the comparison is meaningful). */
+async function compare(req, res) {
+  const ids = String(req.query.ids || '')
+    .split(',')
+    .map((x) => x.trim())
+    .filter(Boolean);
+  if (ids.length !== 2 || ids[0] === ids[1]) throw new HttpError(400, 'Choose two different places or people to compare');
+  const entities = await Promise.all(ids.map(findEntity));
+  if (entities[0].type !== entities[1].type) throw new HttpError(400, 'Compare two items from the same tab');
+  const out = [];
+  for (const e of entities) {
+    const id = String(e._id);
+    const stats = await detailedStats(id);
+    const top = await Review.find({ entityId: id, hidden: { $ne: true } })
+      .sort(REVIEW_SORTS.helpful)
+      .limit(1);
+    out.push({
+      entity: e.toPublic(stats),
+      distribution: stats.distribution,
+      topReview: top[0] ? top[0].toPublic(req.user.id) : null,
+    });
+  }
+  res.json({ compare: out });
+}
+
+async function findVisibleReview(id, user) {
+  if (!mongoose.isValidObjectId(id)) throw new HttpError(404, 'Review not found');
+  const review = await Review.findById(id);
+  if (!review || (review.hidden && !isStaff(user))) throw new HttpError(404, 'Review not found');
+  return review;
+}
+
+/** PATCH /reviews/:id: the author edits their review (rating, title, text, anonymous). */
+async function updateReview(req, res) {
+  const review = await findVisibleReview(req.params.id, req.user);
+  if (review.authorId !== req.user.id) throw new HttpError(403, 'You can only edit your own review');
+  const data = validateReviewUpdate(req.body, review);
+  const updated = await Review.findByIdAndUpdate(review._id, { $set: { ...data, editedAt: new Date() } }, { new: true });
+  res.json({ review: updated.toPublic(req.user.id) });
+}
+
+/** DELETE /reviews/:id: the author (or an admin) removes a review; the averages update on the next read. */
+async function deleteReview(req, res) {
+  const review = await findVisibleReview(req.params.id, req.user);
+  if (review.authorId !== req.user.id && req.user.role !== 'admin')
+    throw new HttpError(403, 'You can only delete your own review');
+  await Review.deleteOne({ _id: review._id });
+  res.status(204).end();
+}
+
+/**
+ * POST / DELETE /reviews/:id/helpful: mark a review helpful, or take the vote back. One vote per student, never on your
+ * own review. The voter list never leaves the server. The author hears about the first vote of each review.
+ */
+async function voteHelpful(req, res) {
+  const review = await findVisibleReview(req.params.id, req.user);
+  if (review.authorId === req.user.id) throw new HttpError(409, 'You cannot vote on your own review');
+  const add = req.method === 'POST';
+  const updated = add
+    ? await Review.findOneAndUpdate(
+        { _id: review._id, helpfulIds: { $ne: req.user.id } },
+        { $push: { helpfulIds: req.user.id }, $inc: { helpfulCount: 1 } },
+        { new: true },
+      )
+    : await Review.findOneAndUpdate(
+        { _id: review._id, helpfulIds: req.user.id },
+        { $pull: { helpfulIds: req.user.id }, $inc: { helpfulCount: -1 } },
+        { new: true },
+      );
+  const current = updated || (await Review.findById(review._id));
+  if (add && updated && updated.helpfulCount === 1) {
+    await notifyUser(review.authorId, {
+      type: 'reviews',
+      title: 'Your review helped someone',
+      body: `A student found your review "${review.title}" helpful.`,
+      link: `/reviews/${review._id}`,
+    });
+  }
+  res.json({ helpfulCount: current.helpfulCount || 0, votedHelpful: add });
+}
+
+module.exports = {
+  listEntities,
+  popular,
+  listReviews,
+  getReview,
+  createReview,
+  getEntity,
+  compare,
+  updateReview,
+  deleteReview,
+  voteHelpful,
+};
