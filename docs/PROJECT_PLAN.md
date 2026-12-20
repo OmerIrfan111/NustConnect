@@ -3,7 +3,7 @@
 > **Single developer:** Musa Nadeem maintains and builds the project from here on. This plan replaces the original
 > three-person division plan, which is still in git history (commit `55a9997`, `docs/PROJECT_PLAN.md`).
 > **Stack:** React (Vite) + Node/Express + MongoDB · CS344 Web Engineering.
-> Last revised: 2026-12-02.
+> Last revised: 2026-12-20. Stages 2 to 4 are built; `docs/STATUS.md` has the current state.
 
 The work is ordered so that the app is always runnable on `main`. Each stage ends with a self-QA gate and a tag.
 
@@ -70,20 +70,20 @@ back to sample data until it lands.
 
 **Verify each built module against a real DB and in a real browser (1440 / 768 / 375 px)**, ticking the unticked QA bullets in its
 `docs/modules/<slug>/README.md` and adding a QA log row:
-- [ ] `auth`: register → verify (console mailer) → login → refresh keeps session. Reset token single-use. Role matrix. Delete-my-data.
+- [x] `auth`: register → verify (console mailer) → login → refresh keeps session. Reset token single-use. Role matrix. Delete-my-data.
 - [ ] `dashboard`: stats and recent activity from real providers. Bell + notifications page. Global search across modules. Lighthouse mobile ≥ 80. Keyboard pass.
 - [ ] `admin`: report → queue → hide/restore (content disappears for students only). Audit log. Campaign + pledges. Moderator vs admin matrix.
-- [ ] `lostfound`: post lost + found with photos. Keyword masking. Matches only visible to the two owners. Claim flow.
-- [ ] `support`: complaint lifecycle + history. Help-box documents have no user reference (check in the DB). FAQ public search. Staff queue.
+- [x] `lostfound`: post lost + found with photos. Keyword masking. Matches only visible to the two owners. Claim flow.
+- [x] `support`: complaint lifecycle + history. Help-box documents have no user reference (check in the DB). FAQ public search. Staff queue.
 - [ ] `campus`: map with tiles and with tiles blocked (fallback list). Guide public. Bill with 3 people, all split methods, payments, settle-up.
 
 **Tech debt to clear**
 - [x] `notify()` access: `dashboard/notify.js` is now a sanctioned contract import (`CONTRACT_FILES` in `eslint.config.mjs`);
       the `path.resolve` workaround in `campus`, `lostfound` and `support` is gone.
-- [ ] Landing page and shell use their own button and card styles. Switch them to the `@core/ui` kit (Button, Card, ServiceCard, Badge).
-- [ ] Route tests print harmless network errors because real pages now call the API in jsdom. Add a default axios mock in `client/src/test/setup.js`.
-- [ ] Reminder jobs (dashboard email digest, campus bill reminders) need a trigger. Add a small in-process daily scheduler (dev) or document a cron line.
-- [ ] Re-read each module's "Known issues" list and either fix or explicitly accept each item.
+- [x] Landing page and shell use their own button and card styles. Switch them to the `@core/ui` kit (Button, Card, ServiceCard, Badge).
+- [x] Route tests print harmless network errors because real pages now call the API in jsdom. Add a default axios mock in `client/src/test/setup.js`.
+- [x] Reminder jobs (dashboard email digest, campus bill reminders) need a trigger. Add a small in-process daily scheduler (dev) or document a cron line.
+- [x] Re-read each module's "Known issues" list and either fix or explicitly accept each item.
 
 **Gate:** zero S1/S2 defects in the six modules. Tag `v0.2-verified`.
 

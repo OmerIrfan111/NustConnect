@@ -116,11 +116,8 @@ Sessions: `requireAuth` rejects unverified accounts with 403 `details.code = 'un
 
 - Reset link opens `/forgot-password?token=...` (that route is reserved for this module) rather than a separate `/reset-password` page.
 - Lockout answers 429 "try again in N minutes" only for accounts that exist, so a determined attacker can tell a locked account exists. Accepted trade-off for a usable message; the per-IP limiter slows probing.
-- ~~Lint is not part of the module checks yet.~~ Resolved: lint runs in `npm run check` and CI. SRS NFR security checklist still to be walked through on a real deployment (HTTPS is a deployment setting; cookies become `Secure` automatically when `NODE_ENV=production`).
-- Avatars are stored on local disk; swap behind one helper if Cloudinary is adopted.
+- The SRS security checklist still has to be walked through on the real deployment (HTTPS; cookies become `Secure` when `NODE_ENV=production`).
 - `passwordChangedAt` is compared at 1-second resolution against the token issue time.
-- ~~Core test `client/src/core/router/routes.test.jsx` ("guest is redirected from …", 34 cases) asserts the *placeholder's* heading "Login", so it fails now that the real Login page ("Welcome Back") exists. The redirect itself works. Needs a `core change` to assert on the pathname only.~~ Resolved by PR #7 (tests now assert the pathname).
-- API tests use a mocked User model. Not yet run against a real MongoDB.
 
 ## QA log
 

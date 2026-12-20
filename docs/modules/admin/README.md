@@ -133,9 +133,8 @@ Account actions use `registry.get('auth').userModeration = { warn(userId, note),
 
 - If the audit entry cannot be written after a hook already ran, the request fails (500) while the content stays hidden. Rare, and the report stays open so a moderator can retry.
 - The user list is a name search through the lookup contract (id, name, verified), not a full listing, because the contract never returns more.
-- Role checks use the session contract. With the base stub, the role comes from `VITE_DEV_FAKE_ROLE`.
 - Phase 1 let an admin type the raised amount; it is now always the sum of pledge records. Existing campaign rows should be re-seeded or given pledges.
-- API tests use mocked models, not yet run against a real MongoDB.
+- Campaigns and pledges are not in global search (accepted: they have their own page, /donations).
 
 ## QA log
 

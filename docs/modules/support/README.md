@@ -92,7 +92,7 @@ Roadmap: `docs/PROJECT_PLAN.md` §3. Contracts: `docs/CONTRACTS.md`.
 
 ## Known issues
 
-- `notifyHelper.js` resolves `../dashboard/notify` dynamically via `path.resolve` to satisfy the ESLint import boundary.
+- None open.
 
 ## QA log
 

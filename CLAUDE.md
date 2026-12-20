@@ -59,14 +59,14 @@ The rules below keep the code modular, private and shippable.
 | Auth & Profiles | `auth` | /login /register /verify /forgot-password /profile /settings | `/api/auth`, `auth_*` | Built |
 | Dashboard, Notifications & Search | `dashboard` | /dashboard /notifications /search | `/api/dashboard`, `dashboard_*` | Built |
 | Admin, Moderation & Donations | `admin` | /admin/* /donations/* | `/api/admin`, `admin_*` | Built |
-| RideShare & Trips/Meetups | `rideshare` | /rides/* /trips/* | `/api/rideshare`, `rideshare_*` | To build |
-| Marketplace, FYP/ESE Hardware & SkillSwap | `marketplace` | /marketplace/* /skillswap/* | `/api/marketplace`, `marketplace_*` | Phase 1 + SkillSwap built; FYP/ESE hardware and Phase 2 to build |
-| Review Hub & Opportunities | `reviews` | /reviews/* /opportunities /alumni | `/api/reviews`, `reviews_*` | To build |
+| RideShare & Trips/Meetups | `rideshare` | /rides/* /trips/* | `/api/rideshare`, `rideshare_*` | Built |
+| Marketplace, FYP/ESE Hardware & SkillSwap | `marketplace` | /marketplace/* /skillswap/* | `/api/marketplace`, `marketplace_*` | Built |
+| Review Hub & Opportunities | `reviews` | /reviews/* /opportunities /alumni | `/api/reviews`, `reviews_*` | Built |
 | Lost & Found | `lostfound` | /lost-found/* | `/api/lostfound`, `lostfound_*` | Built |
 | Complaints, Help Box & FAQ | `support` | /complaints/* /help-box /faq/* | `/api/support`, `support_*` | Built |
 | Campus Map & Guide + Bill Splitting | `campus` | /map /guide /bills/* | `/api/campus`, `campus_*` | Built |
 
-"Built" means Phases 1–3 are implemented with mocked-model tests; real-DB and browser verification is Stage 1 of the plan.
+"Built" means Phases 1–3 are implemented, covered by mocked-model tests, and exercised on a real MongoDB by `npm run smoke`.
 
 ## 5. End of every session (do this before stopping)
 
