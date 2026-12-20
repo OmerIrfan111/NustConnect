@@ -56,32 +56,6 @@
   font-weight: var(--nc-fw-semibold);
 }
 
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 10px 20px;
-  border-radius: var(--nc-radius-sm);
-  font-size: var(--nc-fs-small);
-  font-weight: var(--nc-fw-semibold);
-  border: 1.5px solid var(--nc-navy);
-  transition: filter var(--nc-dur-fast) var(--nc-ease), background var(--nc-dur-fast) var(--nc-ease);
-}
-.btnPrimary {
-  background: var(--nc-navy);
-  color: var(--nc-on-primary);
-}
-.btnPrimary:hover {
-  filter: brightness(1.15);
-}
-.btnOutline {
-  background: var(--nc-surface);
-  color: var(--nc-navy);
-}
-.btnOutline:hover {
-  background: var(--nc-navy-light);
-}
-
 .burger {
   display: none;
   margin-left: auto;
@@ -120,8 +94,7 @@
     padding: var(--nc-space-3) var(--nc-space-2);
     font-size: var(--nc-fs-body);
   }
-  .btn {
+  .menuButton {
     margin-top: var(--nc-space-2);
-    padding: 12px 20px;
   }
 }

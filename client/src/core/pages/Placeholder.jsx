@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Button, Card } from '@core/ui';
 import { Construction } from 'lucide-react';
 import styles from './Placeholder.module.css';
 
@@ -9,7 +9,7 @@ import styles from './Placeholder.module.css';
 export default function Placeholder({ slug, title, homeHref = '/dashboard', homeLabel = 'Back to Dashboard' }) {
   return (
     <section className={styles.wrap} aria-labelledby="placeholder-title" data-module={slug}>
-      <div className={styles.card}>
+      <Card className={styles.card}>
         <div className={styles.icon} aria-hidden="true">
           <Construction size={28} strokeWidth={2} />
         </div>
@@ -20,10 +20,8 @@ export default function Placeholder({ slug, title, homeHref = '/dashboard', home
         <p className={styles.body}>
           We&apos;re still building this part of NUSTConnect. It is planned for an upcoming release.
         </p>
-        <Link to={homeHref} className={styles.btn}>
-          {homeLabel}
-        </Link>
-      </div>
+        <Button to={homeHref}>{homeLabel}</Button>
+      </Card>
     </section>
   );
 }

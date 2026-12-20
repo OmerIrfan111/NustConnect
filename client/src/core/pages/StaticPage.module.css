@@ -45,13 +45,6 @@
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: var(--nc-space-5);
 }
-.card {
-  background: var(--nc-surface);
-  border: 1px solid var(--nc-border);
-  border-radius: var(--nc-radius-md);
-  box-shadow: var(--nc-shadow-card);
-  padding: var(--nc-space-5);
-}
 .card h3 {
   margin: var(--nc-space-3) 0 var(--nc-space-1);
 }
@@ -97,23 +90,4 @@
   justify-content: center;
   gap: var(--nc-space-3);
   margin-top: var(--nc-space-6);
-}
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 12px 20px;
-  border-radius: var(--nc-radius-sm);
-  font-size: var(--nc-fs-small);
-  font-weight: var(--nc-fw-semibold);
-  border: 1.5px solid var(--nc-navy);
-  background: var(--nc-navy);
-  color: var(--nc-on-primary);
-}
-.btn:hover {
-  filter: brightness(1.15);
-}
-.btnOutline {
-  background: var(--nc-surface);
-  color: var(--nc-navy);
 }

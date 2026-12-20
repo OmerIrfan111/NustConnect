@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Search } from 'lucide-react';
+import { Button, Card } from '@core/ui';
 import { HERO_SAMPLES, POPULAR, SERVICES, STEPS } from './content.js';
 import styles from './Landing.module.css';
 
@@ -50,12 +51,12 @@ function Hero() {
           />
         </form>
         <div className={styles.heroActions}>
-          <a href="#services" className={`${styles.btn} ${styles.btnTeal}`}>
+          <Button href="#services" variant="secondary">
             Explore Services
-          </a>
-          <Link to="/register" className={`${styles.btn} ${styles.btnWhite}`}>
+          </Button>
+          <Button to="/register" variant="outline">
             Get Started
-          </Link>
+          </Button>
         </div>
       </div>
 
@@ -96,11 +97,11 @@ export default function Landing() {
         />
         <div className={styles.grid3}>
           {SERVICES.map((s) => (
-            <Link key={s.title} to={s.to} className={`${styles.card} ${styles.cardLink}`}>
+            <Card key={s.title} to={s.to}>
               <IconTile icon={s.icon} tone={s.tone} />
               <h3 className={styles.cardTitle}>{s.title}</h3>
               <p className={styles.cardBody}>{s.body}</p>
-            </Link>
+            </Card>
           ))}
         </div>
       </section>
@@ -109,13 +110,13 @@ export default function Landing() {
         <SectionHead id="popular-title" title="Popular campus services" />
         <div className={styles.grid4}>
           {POPULAR.map((p) => (
-            <Link key={p.title} to={p.to} className={`${styles.card} ${styles.popular} ${styles.cardLink}`}>
+            <Card key={p.title} to={p.to} padding="sm" className={styles.popular}>
               <div className={`${styles.thumb} ${styles[p.tone]}`} aria-hidden="true">
                 <p.icon size={36} strokeWidth={1.6} />
               </div>
               <h3 className={styles.popularTitle}>{p.title}</h3>
               <p className={styles.cardBody}>Sample campus service</p>
-            </Link>
+            </Card>
           ))}
         </div>
       </section>
@@ -124,13 +125,13 @@ export default function Landing() {
         <SectionHead id="how-title" title="How it works" sub="Three steps to get started." />
         <ol className={`${styles.grid3} ${styles.steps}`}>
           {STEPS.map((s, i) => (
-            <li key={s.title} className={styles.card}>
+            <Card as="li" key={s.title}>
               <span className={styles.stepNum} aria-hidden="true">
                 {i + 1}
               </span>
               <h3 className={styles.cardTitle}>{s.title}</h3>
               <p className={styles.cardBody}>{s.body}</p>
-            </li>
+            </Card>
           ))}
         </ol>
       </section>
@@ -140,9 +141,7 @@ export default function Landing() {
           Join the student community
         </h2>
         <p className={styles.ctaSub}>Create your account with a NUST email address.</p>
-        <Link to="/register" className={`${styles.btn} ${styles.btnNavy}`}>
-          Create Account
-        </Link>
+        <Button to="/register">Create Account</Button>
       </section>
     </>
   );

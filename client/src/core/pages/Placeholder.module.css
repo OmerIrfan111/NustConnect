@@ -8,10 +8,6 @@
   width: 100%;
   max-width: 560px;
   text-align: center;
-  background: var(--nc-surface);
-  border: 1px solid var(--nc-border);
-  border-radius: var(--nc-radius-md);
-  box-shadow: var(--nc-shadow-card);
   padding: var(--nc-space-12) var(--nc-space-8);
 }
 
@@ -47,19 +43,3 @@
   margin-bottom: var(--nc-space-6);
 }
 
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 12px 20px;
-  border-radius: var(--nc-radius-sm);
-  background: var(--nc-navy);
-  color: var(--nc-on-primary);
-  font-size: var(--nc-fs-small);
-  font-weight: var(--nc-fw-semibold);
-  transition: filter var(--nc-dur-fast) var(--nc-ease);
-}
-.btn:hover {
-  filter: brightness(1.15);
-}

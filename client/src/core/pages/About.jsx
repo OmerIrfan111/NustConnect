@@ -1,4 +1,5 @@
 import { ShieldCheck, Layers, Lock } from 'lucide-react';
+import { Card } from '@core/ui';
 import styles from './StaticPage.module.css';
 
 const PILLARS = [
@@ -20,13 +21,13 @@ export default function About() {
         </p>
         <div className={styles.grid}>
           {PILLARS.map(({ icon: Icon, title, body }) => (
-            <div key={title} className={styles.card}>
+            <Card key={title} className={styles.card}>
               <div className={styles.tile} aria-hidden="true">
                 <Icon size={20} />
               </div>
               <h3>{title}</h3>
               <p>{body}</p>
-            </div>
+            </Card>
           ))}
         </div>
         <div className={styles.section} style={{ marginTop: 'var(--nc-space-10)' }}>

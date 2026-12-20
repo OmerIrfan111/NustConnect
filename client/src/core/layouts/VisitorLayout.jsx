@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
+import { Button } from '@core/ui';
 import Logo from '../brand/Logo.jsx';
 import Footer from './Footer.jsx';
 import { useAuth } from '../../modules/auth/useAuth.js';
@@ -51,17 +52,17 @@ export function VisitorNav() {
             ),
           )}
           {isAuthenticated ? (
-            <Link to="/dashboard" className={`${styles.btn} ${styles.btnPrimary}`}>
+            <Button to="/dashboard" className={styles.menuButton}>
               Go to Dashboard
-            </Link>
+            </Button>
           ) : (
             <>
-              <Link to="/login" className={`${styles.btn} ${styles.btnOutline}`}>
+              <Button to="/login" variant="outline" className={styles.menuButton}>
                 Login
-              </Link>
-              <Link to="/register" className={`${styles.btn} ${styles.btnPrimary}`}>
+              </Button>
+              <Button to="/register" className={styles.menuButton}>
                 Register
-              </Link>
+              </Button>
             </>
           )}
         </nav>

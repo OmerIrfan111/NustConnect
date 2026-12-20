@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Button } from '@core/ui';
 import styles from './StaticPage.module.css';
 
 export default function NotFound() {
@@ -9,12 +9,10 @@ export default function NotFound() {
         <h1 className={styles.title}>Page not found</h1>
         <p style={{ color: 'var(--nc-text-2)' }}>The page you are looking for does not exist or has moved.</p>
         <div className={styles.actions}>
-          <Link to="/" className={styles.btn}>
-            Go home
-          </Link>
-          <Link to="/dashboard" className={`${styles.btn} ${styles.btnOutline}`}>
+          <Button to="/">Go home</Button>
+          <Button to="/dashboard" variant="outline">
             Open dashboard
-          </Link>
+          </Button>
         </div>
       </div>
     </section>

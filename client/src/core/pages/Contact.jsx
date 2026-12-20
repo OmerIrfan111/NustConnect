@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { MessageCircleQuestion, ClipboardList, Mail } from 'lucide-react';
+import { Card } from '@core/ui';
 import styles from './StaticPage.module.css';
 
 const CHANNELS = [
@@ -35,7 +36,7 @@ export default function Contact() {
         <p className={styles.lead}>Pick the channel that fits what you need.</p>
         <div className={styles.grid}>
           {CHANNELS.map(({ icon: Icon, title, body, to, href, cta }) => (
-            <div key={title} className={styles.card}>
+            <Card key={title} className={styles.card}>
               <div className={styles.tile} aria-hidden="true">
                 <Icon size={20} />
               </div>
@@ -52,7 +53,7 @@ export default function Contact() {
                   </a>
                 )}
               </p>
-            </div>
+            </Card>
           ))}
         </div>
         <p className={styles.note}>The email address above is a placeholder for this student project.</p>

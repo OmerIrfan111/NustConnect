@@ -57,7 +57,7 @@ From the repo root: `npm ci`, then `npm run dev` (client on http://localhost:517
 
 ## Known debt
 
-- The landing page and shells use local CSS-module styles for buttons and cards. Switch them to `@core/ui` (Stage 1 of the plan).
+- None open.
 
 ## Session log
 
@@ -66,3 +66,4 @@ From the repo root: `npm ci`, then `npm run dev` (client on http://localhost:517
 | 2026-11-23 | Musa | Vite + React scaffold, tokens + Inter, module registry + 9 client stubs, auth stub with fake auth, router + guards, VisitorLayout, AppShell (manifest sidebar, top bar slots, profile menu, mobile drawer), landing page (UI-01, 1440/768/375), About/Contact/Privacy/404/403, http client, 15 tests | Swap landing/shell buttons and cards to the `core/ui` kit after Base-3. Wire `npm run setup && npm run dev` once root workspace + server exist. Run the QA gate 0 no-conflict test. |
 | 2026-11-23 | Musa | Moved the last rgba colours into tokens (all colours now come from `tokens.css`). Added QA gate 0 tests: every sidebar item opens its placeholder with fake auth, and every protected route redirects guests to /login. 67 tests green, build clean. Pushed `base/client`. | Base-1 is done. Remaining gate-0 items need Base-2/Base-3: one-command setup, CI, and the three-branch no-conflict merge test. |
 | 2026-12-02 | Musa | Docs: core is shared code now (single developer), removed base-phase handoff notes. | Stage 1: switch landing/shell to `@core/ui`. |
+| 2026-12-20 | Musa | Landing, visitor header, About, Contact, 403, 404 and Placeholder use `@core/ui` Button and Card. `npm run build` always makes a production build, whatever `NODE_ENV` in `.env` says. Profile button has a name for screen readers. | — |
