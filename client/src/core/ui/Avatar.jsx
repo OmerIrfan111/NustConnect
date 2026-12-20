@@ -1,8 +1,8 @@
 import styles from './Avatar.module.css';
 
-/** "Ahmed Khan" -> "AK". One word -> its first letter. Empty -> "?". */
+/** "Ahmed Khan" -> "AK". One word -> its first letter. Words like "(sample)" are skipped. Empty -> "?". */
 export function initialsOf(name = '') {
-  const parts = String(name).split(/\s+/).filter(Boolean);
+  const parts = String(name).split(/\s+/).filter((w) => /^[\p{L}\p{N}]/u.test(w));
   if (parts.length === 0) return '?';
   return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
 }

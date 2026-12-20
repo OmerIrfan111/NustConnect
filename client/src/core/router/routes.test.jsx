@@ -28,12 +28,9 @@ describe('routing', () => {
     expect(router.state.location.search).toBe('?next=%2Frides');
   });
 
-  it('shows the module placeholder inside the AppShell when signed in', async () => {
-    // /alumni is still a base placeholder (reviews Phase 3); /rides and /trips are real pages now.
+  it('shows a module page inside the AppShell when signed in', async () => {
     renderAt('/alumni', DEMO_USER);
     expect(await screen.findByRole('heading', { name: 'Alumni Directory' })).toBeInTheDocument();
-    expect(screen.getByText(/planned for an upcoming release/)).toBeInTheDocument();
-    expect(document.querySelector('[data-module="reviews"]')).toBeInTheDocument();
     const sidebar = screen.getByRole('navigation', { name: 'Modules' });
     expect(sidebar).toHaveTextContent('Bill Splitting');
     expect(sidebar).not.toHaveTextContent('Admin');

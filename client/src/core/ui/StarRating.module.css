@@ -13,6 +13,7 @@
 }
 .layer {
   display: block;
+  max-width: none; /* the global svg max-width would squash the clipped half star */
 }
 .clip {
   position: absolute;
