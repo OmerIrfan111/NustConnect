@@ -2,6 +2,7 @@
 const config = require('./config');
 const { connectDb, disconnectDb } = require('./db');
 const { createApp } = require('./app');
+const { startScheduler } = require('./scheduler');
 
 /** Refuse to start in production with development-only settings. */
 function assertProductionConfig() {
@@ -31,7 +32,10 @@ async function main() {
     console.log(`[server] http://localhost:${config.port}  modules: ${slugs}`);
   });
 
+  const stopScheduler = config.dailyJobs ? startScheduler(app.locals.modules) : () => {};
+
   const shutdown = async () => {
+    stopScheduler();
     server.close();
     await disconnectDb().catch(() => {});
     process.exit(0);

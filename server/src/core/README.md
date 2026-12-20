@@ -42,3 +42,8 @@ All of these are listed in the root `.env.example`.
 
 `modules/<slug>/index.js` exports `{ slug, router, ...optional registry members }` (see `docs/CONTRACTS.md` §1 and §3).
 Prefix every collection with the slug (`rideshare_rides`). Put seed data in `modules/<slug>/seed.js`.
+
+## Daily jobs
+
+`scheduler.js` runs the `dailyJobs` that modules declare, about once a day each. The last run is stored in `core_jobs`, so it survives
+restarts and a sleeping host. `DAILY_JOBS=false` turns it off.

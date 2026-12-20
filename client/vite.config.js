@@ -5,7 +5,9 @@ import { fileURLToPath, URL } from 'node:url';
 // Environment variables are read from the repo root (.env shared with the server).
 // Client-visible variables must be prefixed with VITE_ (see .env.example).
 // CLIENT_PORT and PORT (the API) are configurable so the app can run beside other local projects.
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ command, mode }) => {
+  // A NODE_ENV=development line in .env must not put React's slow development build into `npm run build`.
+  if (command === 'build') process.env.VITE_USER_NODE_ENV = 'production';
   const env = loadEnv(mode, '..', '');
   const api = `http://localhost:${Number(env.PORT) || 5000}`;
   return {

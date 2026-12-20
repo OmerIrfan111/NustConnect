@@ -74,7 +74,7 @@ Roadmap: `docs/PROJECT_PLAN.md` §3. Contracts: `docs/CONTRACTS.md`.
 | PATCH | `/api/campus/bills/:id` | creator | Title, notes, due date; amounts/people only while no payment exists (409 afterwards) |
 | DELETE | `/api/campus/bills/:id` | creator | Delete |
 | POST | `/api/campus/bills/:id/payments` | participants | `{ userId?, amount, note? }`. Creator records for anyone, a participant for themselves. Cannot exceed the balance |
-| POST | `/api/campus/bills/reminders/run` | admin | Sends due-date reminders (bills due within 24 h or overdue, once per due date). Intended for a daily job |
+| POST | `/api/campus/bills/reminders/run` | admin | Sends due-date reminders (bills due within 24 h or overdue, once per due date). Also runs by itself once a day (`dailyJobs`) |
 
 ## Models
 
@@ -86,9 +86,7 @@ Roadmap: `docs/PROJECT_PLAN.md` §3. Contracts: `docs/CONTRACTS.md`.
 ## Known issues
 
 - The participant list comes from the browser (people picked through the user-lookup contract). The server cannot check those ids without importing the auth module, so it trusts the ids but never the names or flags of the creator, and the lookup contract never exposes e-mail or phone.
-- Deadline reminders need something to call `POST /api/campus/bills/reminders/run` once a day (cron / Task Scheduler).
 - Map coordinates are approximate sample points, labelled as sample data in the UI.
-- `core/router/routes.test.jsx` renders the real `/map` page for a guest, which now tries a real request in jsdom and logs a harmless `AggregateError`. The test still passes. Fixing the noise is a `core change`.
 
 ## QA log
 
@@ -106,3 +104,4 @@ Roadmap: `docs/PROJECT_PLAN.md` §3. Contracts: `docs/CONTRACTS.md`.
 | 2026-11-25 | Ali | Built all of C3: public locations contract with sample fallback, Leaflet map (list + category chips + search + tile-failure notice + directions links), Freshie Guide, bill splitting (equal / by item / custom with exact paisa maths, payments, balances, settle-up, creator-only edit, participants-only access), `notify()` on creation / payment / deadline, search + summary + moderation providers, `deleteUserData`, seed script, Jest + Vitest suites. | Run against a real MongoDB with `npm run seed -- campus`; check the layout at 1440 / 768 / 375; cross-test by Musa. |
 | 2026-12-09 | Omer | Fixed the "Who owes what" table on phones (`fix/bill-table-mobile`). At 375 px the table was wider than its box, so the Balance column was cut off behind a sideways scroll and names wrapped to four lines. Below 640 px each person is now a card with a label beside each amount; the table keeps its screen-reader semantics (explicit roles, header row visually hidden). Checked in Chrome at 1440 / 768 / 375 px with a 5-person, long-name bill: no page overflow, desktop layout unchanged. Test for the markup the layout depends on. | Real-device check on a phone after the first deployment. |
 | 2026-12-11 | Ali | Fixed sample bill seed owner (`fix/seed-demo-owner`): `seed.js` now looks up the seeded demo student (`demo.student@students.nust.edu.pk`) in `auth_users` at seed time, replaces stale sample bills, and warns + skips if the demo student account has not been seeded yet. Added unit tests in `seed.test.js`. | Verify via `npm run seed -- all` against local MongoDB. |
+| 2026-12-20 | Musa | Bill reminders now run by themselves once a day (`dailyJobs`), and the query finds due bills in the database instead of reading the first 500 open ones. | — |

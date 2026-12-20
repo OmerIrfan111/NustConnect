@@ -36,7 +36,7 @@ export default {
 module.exports = {
   slug: 'rideshare',
   router,                                          // Express router
-  searchProvider, summaryProvider, moderationHooks, deleteUserData, // optional, see §3
+  searchProvider, summaryProvider, moderationHooks, deleteUserData, dailyJobs, // optional, see §3
 };
 ```
 
@@ -65,6 +65,7 @@ optional: callers must handle "missing", "throws" and "slow" (1.5 s timeout) by 
 | `moderationHooks.hide(id)` / `restore(id)` (+ optional `targetTypes: [...]`) | modules with user content | `admin` moderation | Hidden content is invisible to students (lists, search, direct URL) and visible to moderators. Resolve `true` on success. |
 | `userModeration = { warn, suspend, unsuspend }` | `auth` | `admin` | `(userId, note) => true / false` |
 | `contactForNotifications(userIds)` | `auth` | `dashboard` email digest | In-process only; returns verified users who allow email. No HTTP route may ever return an email. |
+| `dailyJobs: [{ name, order, run({ registry, now }) }]` | `campus` (bill reminders, 10), `dashboard` (email digest, 90) | `core/scheduler.js` | Runs about once a day, lowest `order` first. A job must be safe to run twice: if it throws, it is tried again an hour later. |
 | `deleteUserData(userId)` | any module storing personal data | `auth` "delete my data" | Delete or anonymise that user's data. |
 
 ## 4. `notify()` (provided by `dashboard`)

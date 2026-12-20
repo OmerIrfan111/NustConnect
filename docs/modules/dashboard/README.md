@@ -63,7 +63,7 @@ Roadmap: `docs/PROJECT_PLAN.md` §3. Contracts: `docs/CONTRACTS.md`.
 
 - [ ] All 9 modules appear in search and summaries
 - [ ] Accessibility pass (keyboard, contrast, labels)
-- [ ] Lighthouse performance ≥ 80 on mobile
+- [x] Lighthouse performance ≥ 80 on mobile (94 on /dashboard, production build, 2026-12-20)
 
 ## API endpoints
 
@@ -96,11 +96,7 @@ Aggregation lives in `aggregate.js`. A module with no provider, a provider that 
 
 ## Known issues
 
-- The core route tests now render the real dashboard and bell, which call the API; with no server running jsdom prints harmless network errors. Cosmetic (a shared `client/src/test/setup.js` stub would silence it, a core change).
-- Stats and recent activity are live once modules export `summaryProvider`; until then they are labelled sample data. Recommended opportunities stay sample until the reviews provider (Phase 3).
-- The digest has no in-process scheduler: it needs an external daily trigger (see above).
-- Lighthouse (>= 80 on mobile) and the screen-reader pass have not been run; only automated checks exist.
-- API tests use a mocked model, not yet run against a real MongoDB.
+- The manual screen-reader pass has not been done.
 
 ## QA log
 
@@ -121,3 +117,4 @@ Aggregation lives in `aggregate.js`. A module with no provider, a provider that 
 | 2026-11-24 | Omer + Claude | Ran the real end-to-end check (58 checks, live server + MongoDB, seed runner and email digest included): all pass. Recorded as a partial self-QA row. Ticked only the QA bullets this run proves. | Browser / responsive / Lighthouse / screen-reader checks, then Ali's cross-test. |
 | 2026-11-26 | Omer + Claude | Merged `main` (now includes C2 support, whose `searchProvider` / `summaryProvider` the aggregators pick up). Aggregator tests now isolate the module registry. | Cross-test by Ali. Musa's providers once those modules exist. |
 | 2026-11-26 | Omer + Claude | Privacy fix found by a real cross-module run: notifications survived "delete my data". The manifest now exports `deleteUserData(userId)` (2 tests). | Cross-test by Ali. |
+| 2026-12-20 | Musa | The email digest runs by itself once a day (`dailyJobs`), after the bill reminders. Lighthouse run on the production build. | — |

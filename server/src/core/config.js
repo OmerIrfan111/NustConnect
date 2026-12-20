@@ -50,6 +50,8 @@ const config = {
   },
   // Express `trust proxy` setting. Set it when running behind a reverse proxy (e.g. 1 for one hop) so req.ip is the client.
   trustProxy: parseTrustProxy(env.TRUST_PROXY),
+  // Daily background jobs (core/scheduler.js). DAILY_JOBS=false turns them off.
+  dailyJobs: env.DAILY_JOBS !== 'false',
   // Name of the httpOnly session cookie (set by the auth module, read by the core rate limiter).
   sessionCookie: 'nc_token',
   // Dev fake-auth switch, shared with the client (same variable names).

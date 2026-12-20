@@ -196,14 +196,18 @@ async function recordPayment(req, res) {
 
 /**
  * Deadline reminders: notifies every participant who still owes money on a bill due within 24 hours (or overdue), once per
- * due date. Meant for a daily job; exposed to admins as POST /bills/reminders/run.
+ * due date. Runs as a daily job (see index.js); admins can also trigger it with POST /bills/reminders/run.
  */
 async function sendDueReminders(now = new Date()) {
   const horizon = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-  const rows = await Bill.find({ status: 'open', hidden: { $ne: true } }).limit(500);
+  const rows = await Bill.find({
+    status: 'open',
+    hidden: { $ne: true },
+    reminderSentAt: null,
+    dueDate: { $ne: null, $lte: horizon },
+  }).limit(500);
   let reminded = 0;
   for (const bill of rows) {
-    if (!bill.dueDate || bill.reminderSentAt || new Date(bill.dueDate) > horizon) continue;
     const owing = bill.participants.filter((p) => p.userId !== bill.creatorId && p.owedCents > (p.paidCents || 0));
     await Promise.all(
       owing.map((p) =>

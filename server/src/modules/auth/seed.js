@@ -7,6 +7,7 @@
  *   demo.moderator@nust.edu.pk          moderator
  *   demo.admin@nust.edu.pk              admin
  * Password: SEED_DEMO_PASSWORD from .env, or "Demo12345" in development. Refuses to run in production without SEED_DEMO_PASSWORD.
+ * Their mailboxes do not exist, so email notifications are off (a digest to them would only bounce).
  * Idempotent: matched by email, so re-running resets these accounts and leaves every other user alone.
  */
 const bcrypt = require('bcrypt');
@@ -57,7 +58,7 @@ async function seed() {
     await User.findOneAndUpdate(
       { email },
       {
-        $set: { ...fields, email, passwordHash, verified: true, suspended: false, failedLogins: 0, lockedUntil: null },
+        $set: { ...fields, email, passwordHash, verified: true, suspended: false, failedLogins: 0, lockedUntil: null, 'settings.emailNotifications': false },
         $setOnInsert: { warnings: [] },
       },
       { upsert: true, runValidators: true, setDefaultsOnInsert: true },

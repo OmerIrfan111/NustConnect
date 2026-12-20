@@ -22,4 +22,12 @@ router.patch('/bills/:id', requireAuth, bills.updateBill);
 router.delete('/bills/:id', requireAuth, bills.deleteBill);
 router.post('/bills/:id/payments', requireAuth, bills.recordPayment);
 
-module.exports = { slug: 'campus', router, searchProvider, summaryProvider, moderationHooks, deleteUserData };
+module.exports = {
+  slug: 'campus',
+  router,
+  searchProvider,
+  summaryProvider,
+  moderationHooks,
+  deleteUserData,
+  dailyJobs: [{ name: 'bill-reminders', order: 10, run: ({ now }) => bills.sendDueReminders(now) }],
+};

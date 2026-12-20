@@ -22,7 +22,8 @@ router.get('/summary', requireAuth, hub.summarise);
 router.get('/recommended', requireAuth, hub.recommend);
 
 /**
- * POST /digest/run: machine-to-machine trigger for the email digest (cron / Task Scheduler).
+ * POST /digest/run: machine-to-machine trigger for the email digest, for an external cron. Not needed in normal use: the
+ * digest is also a daily job (below).
  * Guarded by the DIGEST_KEY environment variable sent as the X-Digest-Key header. With no DIGEST_KEY the endpoint does not exist (404).
  */
 router.post('/digest/run', async (req, res) => {
@@ -44,5 +45,7 @@ module.exports = {
   slug: 'dashboard',
   router,
   deleteUserData,
+  // Three days back, so items are not lost when the host slept through a day. `emailedAt` stops repeats.
+  dailyJobs: [{ name: 'email-digest', order: 90, run: ({ registry, now }) => runDigest(registry, { now, sinceHours: 72 }) }],
   // No searchProvider / summaryProvider: the dashboard has no content of its own to search.
 };

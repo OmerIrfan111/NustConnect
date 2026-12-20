@@ -22,6 +22,7 @@ function mockMatches(doc, query = {}) {
     const vals = Array.isArray(raw) ? raw : [raw];
     if (v && typeof v === 'object' && !(v instanceof Date)) {
       if ('$ne' in v && vals.some((x) => x === v.$ne)) return false;
+      if ('$lte' in v && !vals.some((x) => x && new Date(x) <= v.$lte)) return false;
       if ('$in' in v && !vals.some((x) => v.$in.includes(x))) return false;
       if ('$regex' in v) {
         const re = new RegExp(v.$regex, v.$options || '');
@@ -29,7 +30,7 @@ function mockMatches(doc, query = {}) {
       }
       continue;
     }
-    if (!vals.some((x) => String(x) === String(v))) return false;
+    if (!vals.some((x) => String(x ?? null) === String(v))) return false; // null matches a missing field, as in MongoDB
   }
   return true;
 }

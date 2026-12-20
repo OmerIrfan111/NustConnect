@@ -8,8 +8,7 @@
  * `contactForNotifications(userIds) -> [{ id, name, email }]` (only users who allow email notifications), reached through
  * the loader registry, never by import. Without that contract nothing is sent.
  *
- * It is triggered by `POST /api/dashboard/digest/run` with the `X-Digest-Key` header (see index.js), so a scheduler such as
- * cron or Windows Task Scheduler can call it once a day.
+ * It runs as a daily job (core/scheduler.js). `POST /api/dashboard/digest/run` with the `X-Digest-Key` header triggers it too.
  */
 const nodemailer = require('nodemailer');
 const config = require('../../core/config');

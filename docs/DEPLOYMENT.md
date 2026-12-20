@@ -65,6 +65,9 @@ Push to `main`. Render rebuilds (`npm ci --include=dev && npm run build`) and re
 - **Cold starts:** the first request after ~15 minutes idle takes 30–60 s. Before a demo, open the site a minute early.
 - **750 free instance hours a month** per Render account: enough for one service running all month.
 - **Atlas M0:** 512 MB storage and shared CPU. Fine for demo data. Don't load-test it.
+- **Daily jobs** (bill reminders, then the email digest) run inside the server: 30 seconds after it starts, then checked every
+  hour, each at most once a day. While the service sleeps nothing runs; overdue jobs run after the next visit wakes it.
+  `DAILY_JOBS=false` turns them off.
 - **Map tiles** come from OpenStreetMap's public servers, which are fine for light use.
 
 ## Checking a production build locally

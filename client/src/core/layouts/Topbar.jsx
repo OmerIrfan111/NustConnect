@@ -68,6 +68,7 @@ function ProfileMenu() {
       <button
         type="button"
         className={styles.profileBtn}
+        aria-label={`${user.name}, account menu`}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
