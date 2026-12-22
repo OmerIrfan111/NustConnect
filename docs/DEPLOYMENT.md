@@ -5,24 +5,40 @@
 
 ## Azure App Service
 
-One Linux web app (Node 22) serves the API and the built React app. **Not run yet**: update this section after the first deploy.
+One Linux web app (Node 22) serves the API and the built React app. **Live since 2026-12-22:**
+https://nustconnect.azurewebsites.net (subscription "Azure for Students", resource group `nustconnect`, region Central India).
+
+The plan is the **Free F1** tier, so it costs no credit. Limits: 60 CPU minutes a day, 1 GB memory, it sleeps when idle (the
+first visit after a break is slow) and there is no Always On. If that is too slow for the demo:
+`az appservice plan update -g nustconnect -n nustconnect-plan --sku B1` (paid from the student credit).
+The student subscription only allows these regions: malaysiawest, austriaeast, eastasia, polandcentral, centralindia.
 
 ```bash
-az group create -n nustconnect -l <region>
-az appservice plan create -g nustconnect -n nustconnect-plan --is-linux --sku B1
-az webapp create -g nustconnect -p nustconnect-plan -n <app-name> --runtime "NODE:22-lts"
-az webapp update -g nustconnect -n <app-name> --https-only true
-az webapp config set -g nustconnect -n <app-name> --startup-file "npm start" --always-on true
+az account set --subscription "Azure for Students"
+az group create -n nustconnect -l centralindia
+az appservice plan create -g nustconnect -n nustconnect-plan --is-linux --sku F1 -l centralindia
+az webapp create -g nustconnect -p nustconnect-plan -n nustconnect --runtime "NODE:22-lts"
+az webapp update -g nustconnect -n nustconnect --https-only true
+az webapp config set -g nustconnect -n nustconnect --startup-file "npm start" --ftps-state Disabled
 ```
 
-- **App settings:** the same variables as in the Render table below, plus `NODE_ENV=production`, `TRUST_PROXY=1` and a random
-  `JWT_SECRET` (32+ characters). `CLIENT_URL` is `https://<app-name>.azurewebsites.net`. Never commit the values.
-- **Build before you upload:** with `NODE_ENV=production` Azure skips dev dependencies, and Vite is one of them. Run `npm ci`
-  and `npm run build` first, then deploy the folder with `client/dist` and `node_modules` installed for Linux (easiest from
-  GitHub Actions).
+- **App settings** (`az webapp config appsettings set ... --settings KEY=value ...`): `NODE_ENV=production`, `TRUST_PROXY=1`,
+  `VITE_DEV_FAKE_AUTH=false`, `CLIENT_URL=https://nustconnect.azurewebsites.net`, `MONGODB_URI`, a random `JWT_SECRET`
+  (32+ characters), `SMTP_HOST=smtp-relay.brevo.com`, `SMTP_PORT=587`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`,
+  `CLOUDINARY_URL` and `SCM_DO_BUILD_DURING_DEPLOYMENT=false`. Never commit the values.
+- **Deploy (every release):** Azure does not build. Build a clean copy of `main` and upload it:
+
+  ```bash
+  rm -rf /tmp/nc && mkdir /tmp/nc && git archive main | tar -x -C /tmp/nc && cd /tmp/nc
+  npm ci && npm run build && npm prune --omit=dev && rm -rf client/src docs .github
+  zip -qry ../nc.zip . && az webapp deploy -g nustconnect -n nustconnect --src-path ../nc.zip --type zip --clean true
+  ```
+
+  Then check `https://nustconnect.azurewebsites.net/api/health` shows `"db":"connected"`.
+- **Demo data:** loaded into Atlas once with the command in "Load the demo data" below.
 - **Client addresses:** Azure adds a port to `X-Forwarded-For`. `stripForwardedPorts` in `server/src/core/app.js` removes it, so
   the per-IP rate limits work.
-- **Cost:** B1 is a paid plan (Azure for Students credit covers it). Delete the resource group when the course is over.
+- **Logs:** `az webapp log tail -g nustconnect -n nustconnect`. **Delete everything:** `az group delete -n nustconnect`.
 
 ## Render (free alternative)
 
