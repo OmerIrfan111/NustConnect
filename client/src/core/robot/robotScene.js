@@ -270,6 +270,9 @@ function createRobot(face, ringColours) {
   return { robot, headPivot, arms };
 }
 
+/** Lets the browser paint and handle input between two heavy steps. */
+const breathe = () => new Promise((resolve) => setTimeout(resolve, 0));
+
 function addLights(scene) {
   scene.add(new THREE.HemisphereLight(0xfff6ee, 0xd9d2c8, 0.7));
   const key = new THREE.DirectionalLight(0xfff3e6, 1.7);
@@ -294,11 +297,16 @@ function addLights(scene) {
  * @param {string[]} ringColours      gradient stops for the face ring and chest lights
  * @param {'left' | 'right'} facing    which way the standing robot looks
  * @param {boolean} reducedMotion     no idle, pointer or camera movement: each section just shows its own pose
- * @returns {{ setNumber(n: string): void, setEyesClosed(closed: boolean): void, dispose(): void }}
+ * @param {() => boolean} isCancelled  checked between steps, so leaving the page early stops the work
+ * @returns {Promise<null | { setNumber(n: string): void, setEyesClosed(closed: boolean): void, dispose(): void }>}
  */
-export function createRobotScene(canvas, { getProgress, ringColours, facing = 'left', reducedMotion = false }) {
+export async function createRobotScene(
+  canvas,
+  { getProgress, ringColours, facing = 'left', reducedMotion = false, isCancelled = () => false },
+) {
   const turn = facing === 'right' ? -1 : 1;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.debug.checkShaderErrors = import.meta.env.DEV; // reading shader logs stalls the page
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -306,15 +314,18 @@ export function createRobotScene(canvas, { getProgress, ringColours, facing = 'l
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
+  await breathe();
   const pmrem = new THREE.PMREMGenerator(renderer);
   const environment = pmrem.fromScene(new RoomEnvironment(), 0.04);
   scene.environment = environment.texture;
   pmrem.dispose();
   addLights(scene);
+  await breathe();
 
   const face = createFace();
   const { robot, headPivot, arms } = createRobot(face, ringColours);
   scene.add(robot);
+  await breathe();
 
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
   let zoomOut = 1;
@@ -386,9 +397,8 @@ export function createRobotScene(canvas, { getProgress, ringColours, facing = 'l
     }
     renderer.render(scene, camera);
   };
-  raf = requestAnimationFrame(frame);
 
-  return {
+  const scene3d = {
     setNumber(n) {
       number = n;
     },
@@ -413,4 +423,19 @@ export function createRobotScene(canvas, { getProgress, ringColours, facing = 'l
       renderer.dispose();
     },
   };
+
+  // Compile the shaders before the first frame, one material at a time: all at once froze slow phones for seconds.
+  const samples = new Map();
+  scene.traverse((o) => o.material && samples.set(o.material, o));
+  for (const mesh of samples.values()) {
+    if (isCancelled()) break;
+    await renderer.compileAsync(mesh, camera, scene);
+  }
+  if (isCancelled()) {
+    scene3d.dispose();
+    return null;
+  }
+  last = performance.now();
+  raf = requestAnimationFrame(frame);
+  return scene3d;
 }

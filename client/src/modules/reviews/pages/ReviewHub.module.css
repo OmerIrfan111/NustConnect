@@ -23,6 +23,7 @@
   display: grid;
 }
 .popular {
+  min-height: 330px; /* four rows: the box does not grow when the ratings arrive */
   padding: var(--nc-space-5);
   background: var(--nc-surface);
   border: 1px solid var(--nc-border);
@@ -95,6 +96,4 @@
   .popular {
     position: static;
   }
-}
-@media (max-width: 767px) {
 }

@@ -1,4 +1,5 @@
-import { NavLink } from 'react-router-dom';
+import { useLayoutEffect, useRef } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
 import Logo from '../brand/Logo.jsx';
 import { registry, visibleFor } from '../modules/registry.js';
 import { useAuth } from '../../modules/auth/useAuth.js';
@@ -22,9 +23,28 @@ function NavItem({ item, onNavigate }) {
   );
 }
 
+// Public pages (FAQ, Donations, map) and private pages use separate shells, so moving between them mounts a new sidebar.
+// The scroll position is kept here so the menu stays where the user left it.
+let savedScroll = 0;
+
 /** Sidebar built entirely from module manifests: one block per nav group (registry.nav). */
 export default function Sidebar({ open, onNavigate, id }) {
   const { user } = useAuth();
+  const { pathname } = useLocation();
+  const navRef = useRef(null);
+
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    nav.scrollTop = savedScroll;
+    // Opened from a link elsewhere: bring the current item into view if it is outside the visible part.
+    const current = nav.querySelector('[aria-current="page"]');
+    if (!current) return;
+    const box = nav.getBoundingClientRect();
+    const item = current.getBoundingClientRect();
+    if (item.top < box.top) nav.scrollTop -= box.top - item.top + 12;
+    else if (item.bottom > box.bottom) nav.scrollTop += item.bottom - box.bottom + 12;
+  }, [pathname]);
+
   const groups = registry.nav
     .map((g) => ({ ...g, items: visibleFor(g.items, user?.role) }))
     .filter((g) => g.items.length > 0);
@@ -34,7 +54,14 @@ export default function Sidebar({ open, onNavigate, id }) {
       <div className={styles.brand}>
         <Logo to="/dashboard" size={28} onClick={onNavigate} />
       </div>
-      <nav className={styles.nav} aria-label="Modules">
+      <nav
+        ref={navRef}
+        className={styles.nav}
+        aria-label="Modules"
+        onScroll={(e) => {
+          savedScroll = e.currentTarget.scrollTop;
+        }}
+      >
         {groups.map((g) => (
           <div key={g.key}>
             {g.label && (

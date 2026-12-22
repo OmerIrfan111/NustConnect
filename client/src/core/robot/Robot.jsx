@@ -3,6 +3,12 @@ import { prefersReducedMotion } from '../motion.js';
 import styles from './Robot.module.css';
 
 const RING_TOKENS = ['--nc-ring-1', '--nc-ring-2', '--nc-ring-3', '--nc-ring-4', '--nc-ring-3', '--nc-ring-2'];
+/** Resolves once the page has painted and the browser has nothing urgent to do. The robot is decoration: text comes first. */
+const whenIdle = () =>
+  new Promise((resolve) => {
+    if (window.requestIdleCallback) window.requestIdleCallback(resolve, { timeout: 1500 });
+    else setTimeout(resolve, 200);
+  });
 const POSES = { standing: 0, close: 1 };
 
 /**
@@ -36,16 +42,19 @@ export default function Robot({
     if (!window.WebGLRenderingContext || window.innerWidth < minWidth) return undefined;
     let cancelled = false;
 
-    import('./robotScene.js')
-      .then(({ createRobotScene }) => {
-        if (cancelled) return;
+    whenIdle()
+      .then(() => (cancelled ? null : import('./robotScene.js')))
+      .then(async (mod) => {
+        if (!mod || cancelled) return;
         const css = getComputedStyle(document.documentElement);
-        const scene = createRobotScene(canvasRef.current, {
+        const scene = await mod.createRobotScene(canvasRef.current, {
           getProgress: () => live.current.getProgress(),
           ringColours: RING_TOKENS.map((t) => css.getPropertyValue(t).trim()),
           facing,
           reducedMotion: prefersReducedMotion(),
+          isCancelled: () => cancelled,
         });
+        if (!scene) return;
         scene.setNumber(live.current.number);
         scene.setEyesClosed(live.current.eyesClosed);
         sceneRef.current = scene;

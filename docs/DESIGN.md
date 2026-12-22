@@ -61,7 +61,7 @@ field labels, badges, tabs and table headings.
 
 | Component | Variants / notes |
 |-----------|------------------|
-| Button | **primary** (ink fill, teal on hover), **outline** (ink line), **secondary**, **danger**, disabled. `arrow` adds the arrow. One primary per area. |
+| Button | **primary** (ink fill, teal on hover), **outline** (ink line), **danger**, disabled. `secondary` looks the same as primary. `arrow` adds the arrow. One primary per area. |
 | Sidebar nav item | Grouped under small mono headings. Active: lighter cell with corner marks. |
 | SearchBar, Input | 46 px high, mono label above, ink border on focus, red border and message on error |
 | FilterPanel | Side column or row on desktop, a "Filters (n)" button under 1024 px |

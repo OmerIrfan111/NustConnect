@@ -74,3 +74,4 @@ longer read the developer's `.env`; flaky dashboard test; `notify()` is a sancti
 | 2026-12-09 | Deployment: one Render free web service serves API + built client (same origin). MongoDB Atlas M0, Cloudinary for uploads (`core/storage.js`), Brevo SMTP. Guide in `docs/DEPLOYMENT.md`. |
 | 2026-12-20 | Daily jobs run inside the server (`core/scheduler.js`, `dailyJobs` manifest member) with the last run stored in MongoDB, because the free host sleeps. Responses are compressed. |
 | 2026-12-20 | Demo accounts have email notifications off: their mailboxes do not exist, so digests to them would bounce. |
+| 2026-12-22 | Hosting moves to Azure App Service (one Linux web app, same design as on Render). Atlas, Cloudinary and Brevo stay. |

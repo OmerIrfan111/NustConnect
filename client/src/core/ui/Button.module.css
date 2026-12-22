@@ -36,13 +36,10 @@
   width: 100%;
 }
 
-.primary {
+.primary,
+.secondary {
   background: var(--nc-ink);
   color: var(--nc-on-primary);
-}
-.secondary {
-  background: var(--nc-teal);
-  color: var(--nc-ink);
 }
 .outline {
   background: transparent;
@@ -55,11 +52,11 @@
 }
 /* Hover only where there is a pointer: on touch screens it would stick after a tap. */
 @media (hover: hover) {
-  .primary:hover {
+  .primary:hover,
+  .secondary:hover {
     background: var(--nc-teal);
     color: var(--nc-ink);
   }
-  .secondary:hover,
   .outline:hover {
     background: var(--nc-ink);
     color: var(--nc-on-primary);

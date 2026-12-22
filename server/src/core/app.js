@@ -13,10 +13,26 @@ const { notFound, errorHandler } = require('./errors');
 const { dbState } = require('./db');
 const { apiLimiters } = require('./limits');
 
+/**
+ * Azure App Service sends `X-Forwarded-For: 203.0.113.7:51234`. The port changes with every connection, so without this
+ * each request would look like a new visitor and the per-IP rate limits would never trigger.
+ */
+function stripForwardedPorts(req, res, next) {
+  const forwarded = req.headers['x-forwarded-for'];
+  if (forwarded) {
+    req.headers['x-forwarded-for'] = String(forwarded)
+      .split(',')
+      .map((ip) => ip.trim().replace(/^(\d+\.\d+\.\d+\.\d+):\d+$/, '$1').replace(/^\[([^\]]+)\](:\d+)?$/, '$1'))
+      .join(', ');
+  }
+  next();
+}
+
 function createApp({ modulesDir } = {}) {
   const app = express();
   app.disable('x-powered-by');
   if (config.trustProxy) app.set('trust proxy', config.trustProxy);
+  app.use(stripForwardedPorts);
 
   app.use(
     helmet({
@@ -66,4 +82,4 @@ function createApp({ modulesDir } = {}) {
   return app;
 }
 
-module.exports = { createApp };
+module.exports = { createApp, stripForwardedPorts };

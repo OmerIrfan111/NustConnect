@@ -45,3 +45,19 @@ describe('apiLimiters', () => {
     expect(res.body.message).toMatch(/Too many requests/);
   });
 });
+
+describe('stripForwardedPorts (Azure App Service)', () => {
+  const { stripForwardedPorts } = require('./app');
+  const clean = (value) => {
+    const req = { headers: { 'x-forwarded-for': value } };
+    stripForwardedPorts(req, {}, () => {});
+    return req.headers['x-forwarded-for'];
+  };
+
+  test('drops the port from IPv4 and bracketed IPv6, and leaves plain addresses alone', () => {
+    expect(clean('203.0.113.7:51234')).toBe('203.0.113.7');
+    expect(clean('[2001:db8::1]:443')).toBe('2001:db8::1');
+    expect(clean('203.0.113.7, 10.0.0.1:80')).toBe('203.0.113.7, 10.0.0.1');
+    expect(clean('2001:db8::1')).toBe('2001:db8::1');
+  });
+});

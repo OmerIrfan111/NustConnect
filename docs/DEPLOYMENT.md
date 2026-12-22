@@ -1,5 +1,31 @@
 # Deployment
 
+> **Hosting choice, 22 Dec 2026: Microsoft Azure App Service** (next section). The Render steps below still work and stay as
+> the free alternative. Atlas, Cloudinary and Brevo are set up the same way for both.
+
+## Azure App Service
+
+One Linux web app (Node 22) serves the API and the built React app. **Not run yet**: update this section after the first deploy.
+
+```bash
+az group create -n nustconnect -l <region>
+az appservice plan create -g nustconnect -n nustconnect-plan --is-linux --sku B1
+az webapp create -g nustconnect -p nustconnect-plan -n <app-name> --runtime "NODE:22-lts"
+az webapp update -g nustconnect -n <app-name> --https-only true
+az webapp config set -g nustconnect -n <app-name> --startup-file "npm start" --always-on true
+```
+
+- **App settings:** the same variables as in the Render table below, plus `NODE_ENV=production`, `TRUST_PROXY=1` and a random
+  `JWT_SECRET` (32+ characters). `CLIENT_URL` is `https://<app-name>.azurewebsites.net`. Never commit the values.
+- **Build before you upload:** with `NODE_ENV=production` Azure skips dev dependencies, and Vite is one of them. Run `npm ci`
+  and `npm run build` first, then deploy the folder with `client/dist` and `node_modules` installed for Linux (easiest from
+  GitHub Actions).
+- **Client addresses:** Azure adds a port to `X-Forwarded-For`. `stripForwardedPorts` in `server/src/core/app.js` removes it, so
+  the per-IP rate limits work.
+- **Cost:** B1 is a paid plan (Azure for Students credit covers it). Delete the resource group when the course is over.
+
+## Render (free alternative)
+
 NUSTConnect runs as **one Render web service** that serves both the API and the built React app from the same origin.
 Auth cookies therefore stay first-party, and there is no CORS setup and no separate frontend host.
 
