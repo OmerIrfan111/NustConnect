@@ -1,27 +1,25 @@
-import { Car, ShoppingBag, Star, Map as MapIcon, Briefcase, LifeBuoy, PackageSearch } from 'lucide-react';
+/** Landing page copy. */
 
-/** Landing page copy and sample data (UI-01). Tone: 'teal' | 'amber' | 'navy'. */
+/** Typed one after another in the search box. Each one finds something in the sample data. */
+export const SEARCHES = ['Scientific calculator', 'Islamabad F-10', 'Python tutoring', 'Campus cafe'];
 
-export const HERO_SAMPLES = [
-  { tone: 'teal', icon: Car, title: 'RideShare', meta: 'Islamabad F-10 → NUST H-12 · PKR 250' },
-  { tone: 'amber', icon: ShoppingBag, title: 'Marketplace', meta: 'Scientific Calculator · PKR 2,500' },
-  { tone: 'navy', icon: Star, title: 'Review Hub', meta: 'Campus Cafe · ★ 4.0 · Verified Student' },
+export const FEATURES = [
+  { label: 'RideShare', to: '/rides' },
+  { label: 'Marketplace', to: '/marketplace' },
+  { label: 'Review Hub', to: '/reviews' },
+  { label: 'And much more', to: '/#services' },
 ];
 
 export const SERVICES = [
-  { tone: 'teal', icon: Car, title: 'RideShare', body: 'Search, post and request rides with verified students.', to: '/rides' },
-  { tone: 'amber', icon: ShoppingBag, title: 'Marketplace', body: 'Buy, sell and exchange items within campus.', to: '/marketplace' },
-  { tone: 'navy', icon: Star, title: 'Review Hub', body: 'Honest reviews of teachers, cafes, hostels and mess.', to: '/reviews' },
-  { tone: 'teal', icon: MapIcon, title: 'Campus Map', body: 'Find facilities and use the Freshie Guide.', to: '/map' },
-  { tone: 'amber', icon: Briefcase, title: 'Opportunities', body: 'Internships, alumni referrals and mentorship.', to: '/opportunities' },
-  { tone: 'navy', icon: LifeBuoy, title: 'Student Support', body: 'Lost & Found, Help Box and Complaint Tracker.', to: '/help-box' },
-];
-
-export const POPULAR = [
-  { tone: 'teal', icon: Car, title: 'Morning rides to H-12', to: '/rides' },
-  { tone: 'amber', icon: ShoppingBag, title: 'Used books & electronics', to: '/marketplace' },
-  { tone: 'navy', icon: Star, title: 'Top rated cafes', to: '/reviews' },
-  { tone: 'teal', icon: PackageSearch, title: 'Lost & Found board', to: '/lost-found' },
+  { title: 'RideShare', body: 'Search, post and request rides with verified students.', to: '/rides' },
+  { title: 'Marketplace', body: 'Buy, sell and exchange items within campus.', to: '/marketplace' },
+  { title: 'Review Hub', body: 'Honest reviews of teachers, cafes, hostels and mess.', to: '/reviews' },
+  { title: 'Campus Map', body: 'Find facilities and use the Freshie Guide.', to: '/map' },
+  { title: 'Opportunities', body: 'Internships, alumni referrals and mentorship.', to: '/opportunities' },
+  { title: 'SkillSwap', body: 'Offer a skill, ask for help or find teammates.', to: '/skillswap' },
+  { title: 'Lost & Found', body: 'Report what you lost or found and get matched.', to: '/lost-found' },
+  { title: 'Bill Splitting', body: 'Share hostel, food and trip costs fairly.', to: '/bills' },
+  { title: 'Student Support', body: 'Help Box, Complaint Tracker and campus FAQ.', to: '/help-box' },
 ];
 
 export const STEPS = [

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { Button } from '@core/ui';
 import Logo from '../brand/Logo.jsx';
 import Footer from './Footer.jsx';
@@ -71,12 +71,30 @@ export function VisitorNav() {
   );
 }
 
-export default function VisitorLayout({ children }) {
+/** One-line announcement above the header on the landing page. Scrolls away with the page. */
+function Announcement() {
+  const [open, setOpen] = useState(true);
+  if (!open) return null;
   return (
-    <div className={styles.page}>
+    <div className={styles.announcement}>
+      <Link to="/skillswap">
+        <b>New:</b> SkillSwap &amp; Team Finder is here <ArrowUpRight size={13} aria-hidden="true" />
+      </Link>
+      <button type="button" aria-label="Dismiss announcement" onClick={() => setOpen(false)}>
+        <X size={14} aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
+export default function VisitorLayout({ children }) {
+  const isLanding = useLocation().pathname === '/';
+  return (
+    <div className={`${styles.page} ${isLanding ? styles.paper : ''}`}>
       <a href="#main" className={styles.skip}>
         Skip to content
       </a>
+      {isLanding && <Announcement />}
       <VisitorNav />
       <main id="main" className={styles.main}>
         {children ?? <Outlet />}

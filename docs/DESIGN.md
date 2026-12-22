@@ -40,6 +40,10 @@ Tints used in the prototype: `teal-light #D9F5F1`, `navy-light #E3EAF3`, `amber-
 | Button | 14 px SemiBold |
 | Form label | 13 px SemiBold (prototype) |
 
+**Exception: the landing page** no longer follows UI-01. It uses a warm paper background, thin grid lines and a 3D robot, with
+Schibsted Grotesk for headings and IBM Plex Mono for labels. Its tokens are `--nc-paper`, `--nc-ink-*`, `--nc-ring-*`,
+`--nc-font-display`, `--nc-font-mono` and `--nc-fs-display*`. Do not use them on other pages.
+
 ## 4. Shape, spacing, elevation (from the prototype CSS)
 
 - Radius: buttons and inputs **8 px**, cards **12 px**, badges and pills **12 px**, icon tiles 12 px.

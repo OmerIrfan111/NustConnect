@@ -31,6 +31,21 @@
   --nc-on-navy-scrollbar: rgba(255, 255, 255, 0.2);
   --nc-scrim: rgba(15, 23, 42, 0.45); /* backdrop behind drawers/modals */
 
+  /* Landing page: warm paper, ink lines, and the gradient on the robot's face ring and the headline outline */
+  --nc-paper: #efece6;
+  --nc-paper-veil: rgba(239, 236, 230, 0.88); /* backing for text that sits over the robot */
+  --nc-ink: #141414;
+  --nc-ink-strong: rgba(20, 20, 20, 0.7);
+  --nc-ink-2: rgba(20, 20, 20, 0.7); /* supporting text, AA on paper */
+  --nc-ink-soft: rgba(20, 20, 20, 0.45);
+  --nc-ink-ghost: rgba(20, 20, 20, 0.14); /* decorative text only */
+  --nc-ink-line: rgba(20, 20, 20, 0.09);
+  --nc-ink-line-2: rgba(20, 20, 20, 0.14);
+  --nc-ring-1: #14b8a6;
+  --nc-ring-2: #5fe3d3;
+  --nc-ring-3: #fde3ae;
+  --nc-ring-4: #f59e0b;
+
   /* Feedback */
   --nc-danger: #dc2626;
   --nc-danger-light: #fee2e2;
@@ -46,6 +61,11 @@
   --nc-fs-small: 14px;   /* supporting text, buttons */
   --nc-fs-label: 13px;
   --nc-fs-xs: 12px;
+  --nc-font-display: 'Schibsted Grotesk', var(--nc-font); /* landing page only */
+  --nc-font-mono: 'IBM Plex Mono', ui-monospace, monospace; /* landing page only */
+  --nc-fs-display: clamp(min(42px, 11.4vw), 5.25vw, 92px);
+  --nc-fs-display-2: clamp(30px, 3.05vw, 54px);
+  --nc-fs-display-3: clamp(24px, 2.3vw, 40px);
   --nc-fw-regular: 400;
   --nc-fw-medium: 500;
   --nc-fw-semibold: 600;
@@ -81,6 +101,7 @@
   /* Layout */
   --nc-sidebar-w: 260px;
   --nc-topbar-h: 66px;
+  --nc-landing-chrome-h: 82px; /* announcement bar + landing header */
   --nc-content-max: 1280px;
   --nc-page-gutter: 80px;
   --nc-focus-ring: 0 0 0 3px rgba(20, 184, 166, 0.45);

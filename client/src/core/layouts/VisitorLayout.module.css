@@ -98,3 +98,84 @@
     margin-top: var(--nc-space-2);
   }
 }
+
+/* ---------- landing page: the same header on paper, with mono labels and hairlines ---------- */
+.paper {
+  background: var(--nc-paper);
+}
+/* The robot canvas is fixed to the screen, so the footer has to sit above it. */
+.paper > footer {
+  position: relative;
+  z-index: 1;
+}
+.announcement {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 30px;
+  padding: 0 var(--nc-space-2) 0 var(--nc-space-6);
+  border-bottom: 1px solid var(--nc-ink-line);
+  font-family: var(--nc-font-mono);
+  font-size: var(--nc-fs-xs);
+  color: var(--nc-ink-2);
+}
+.announcement a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nc-space-2);
+  white-space: nowrap;
+}
+.announcement b {
+  font-weight: var(--nc-fw-medium);
+  color: var(--nc-ink);
+}
+.announcement button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 29px;
+  border: 0;
+  background: none;
+}
+.paper .top {
+  background: var(--nc-paper-veil);
+  backdrop-filter: blur(8px);
+  border-color: var(--nc-ink-line);
+}
+.paper .inner {
+  min-height: 51px;
+  padding-block: 0;
+}
+.paper .link {
+  font-family: var(--nc-font-mono);
+  font-size: var(--nc-fs-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--nc-ink-2);
+}
+.paper .link:hover,
+.paper .active {
+  color: var(--nc-ink);
+}
+.paper .burger {
+  border-color: var(--nc-ink-line-2);
+  background: none;
+  color: var(--nc-ink);
+}
+@media (min-width: 768px) {
+  .paper .inner {
+    padding-inline: var(--nc-space-6);
+  }
+  .paper .menuButton {
+    min-height: 36px;
+    padding: var(--nc-space-2) var(--nc-space-4);
+  }
+}
+@media (max-width: 767px) {
+  .announcement {
+    padding-left: var(--nc-page-gutter);
+  }
+  .paper .link {
+    font-size: var(--nc-fs-small);
+  }
+}

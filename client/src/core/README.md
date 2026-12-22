@@ -12,7 +12,7 @@ tests green (`CLAUDE.md` §2). The UI kit lives in `core/ui/` (`import { Button,
 | `modules/registry.js` | Globs `src/modules/*/module.config.js` and builds `registry.{nav, routes, publicRoutes, adminRoutes, slots}`. |
 | `router/routes.jsx` | Builds the React Router tree from the registry. `router/guards.jsx` holds `RequireAuth`, `RequireRole` and `AdaptiveLayout`. |
 | `layouts/` | `VisitorLayout` (top nav + footer), `AppShell` (sidebar + top bar + content), `Sidebar`, `Topbar`, `Footer`. |
-| `landing/` | The real landing page (UI-01). Copy and sample data are in `content.js`. |
+| `landing/` | The landing page: three full-screen sections over a fixed 3D robot. Copy is in `content.js`, the three.js scene in `robotScene.js` (loaded on demand by `Robot.jsx`), scroll and typing hooks in `motion.js`. The ring colours are the `--nc-ring-*` tokens. |
 | `pages/` | `Placeholder` (used by every module stub), About, Contact, Privacy, 404, 403, loading. |
 | `brand/Logo.jsx` | Logo and logo mark. |
 | `api/http.js` | Shared axios instance (`/api`, cookies, normalised errors). |
@@ -67,3 +67,4 @@ From the repo root: `npm ci`, then `npm run dev` (client on http://localhost:517
 | 2026-11-23 | Musa | Moved the last rgba colours into tokens (all colours now come from `tokens.css`). Added QA gate 0 tests: every sidebar item opens its placeholder with fake auth, and every protected route redirects guests to /login. 67 tests green, build clean. Pushed `base/client`. | Base-1 is done. Remaining gate-0 items need Base-2/Base-3: one-command setup, CI, and the three-branch no-conflict merge test. |
 | 2026-12-02 | Musa | Docs: core is shared code now (single developer), removed base-phase handoff notes. | Stage 1: switch landing/shell to `@core/ui`. |
 | 2026-12-20 | Musa | Landing, visitor header, About, Contact, 403, 404 and Placeholder use `@core/ui` Button and Card. `npm run build` always makes a production build, whatever `NODE_ENV` in `.env` says. Profile button has a name for screen readers. | — |
+| 2026-12-22 | Omer | Landing page redesign: 3D robot (three.js, own chunk), paper background with grid lines, working search box, service carousel, "How it works" steps, announcement bar. Replaces the navy hero, sample cards and "Popular campus services". Checked in Chrome from 320 to 1920 px, with reduced motion, and as a production build under the CSP. | Review and merge `chore/landing-robot`. |
