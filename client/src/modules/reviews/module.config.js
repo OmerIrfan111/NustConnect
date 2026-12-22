@@ -19,9 +19,9 @@ export default {
   slug: 'reviews',
   title: 'Review Hub & Opportunities',
   nav: [
-    { label: 'Review Hub', path: '/reviews', icon: Star, group: 'main', order: 40 },
-    { label: 'Opportunities', path: '/opportunities', icon: Briefcase, group: 'main', order: 50 },
-    { label: 'Alumni', path: '/alumni', icon: GraduationCap, group: 'more', order: 220 },
+    { label: 'Review Hub', path: '/reviews', icon: Star, group: 'learn', order: 20 },
+    { label: 'Opportunities', path: '/opportunities', icon: Briefcase, group: 'learn', order: 30 },
+    { label: 'Alumni', path: '/alumni', icon: GraduationCap, group: 'learn', order: 40 },
   ],
   routes: [
     { path: '/reviews', component: ReviewHub, title: 'Review Hub' },

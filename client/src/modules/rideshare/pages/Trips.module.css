@@ -8,16 +8,17 @@
   max-width: 760px;
 }
 .back {
+  font: var(--nc-type-label);
+  letter-spacing: var(--nc-track-label);
+  text-transform: uppercase;
+  color: var(--nc-text-2);
   display: inline-flex;
   align-items: center;
   gap: var(--nc-space-1);
   justify-self: start;
-  font-size: var(--nc-fs-small);
-  font-weight: var(--nc-fw-semibold);
-  color: var(--nc-teal-700);
 }
 .back:hover {
-  text-decoration: underline;
+  color: var(--nc-ink);
 }
 .toolbar {
   display: flex;
@@ -40,19 +41,19 @@
   gap: var(--nc-space-4);
 }
 .list {
+  composes: list from '../../../core/ui/Ruled.module.css';
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: var(--nc-space-4);
 }
 .grid {
+  composes: grid from '../../../core/ui/Ruled.module.css';
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: var(--nc-space-4);
 }
 .card {
   display: grid;
@@ -68,7 +69,7 @@
 }
 .cardTitle {
   font-size: var(--nc-fs-card);
-  color: var(--nc-navy);
+  color: var(--nc-ink);
 }
 .cardTitle a:hover {
   text-decoration: underline;
@@ -97,7 +98,7 @@
 }
 .form {
   display: grid;
-  gap: var(--nc-space-1);
+  gap: var(--nc-space-5);
 }
 .alert {
   padding: var(--nc-space-3) var(--nc-space-4);
@@ -127,22 +128,26 @@
 }
 .title {
   font-size: var(--nc-fs-page);
-  color: var(--nc-navy);
+  font-weight: var(--nc-fw-regular);
+  letter-spacing: var(--nc-track-title);
+  color: var(--nc-ink);
 }
 .facts {
+  composes: grid from '../../../core/ui/Ruled.module.css';
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--nc-space-4);
 }
 .fact {
   display: grid;
   gap: var(--nc-space-1);
 }
 .factLabel {
+  font: var(--nc-type-label);
+  letter-spacing: var(--nc-track-label);
+  text-transform: uppercase;
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: var(--nc-fs-small);
   color: var(--nc-text-2);
 }
 .factValue {
@@ -200,12 +205,11 @@
   }
 }
 @media (max-width: 767px) {
-  .row,
-  .facts {
+  .row {
     grid-template-columns: minmax(0, 1fr);
-    gap: 0;
+    gap: var(--nc-space-5);
   }
   .facts {
-    gap: var(--nc-space-3);
+    grid-template-columns: minmax(0, 1fr);
   }
 }

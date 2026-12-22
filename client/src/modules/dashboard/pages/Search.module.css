@@ -6,9 +6,10 @@
 .title {
   margin: 0;
   font-size: var(--nc-fs-page);
+  font-weight: var(--nc-fw-regular);
+  letter-spacing: var(--nc-track-title);
   line-height: var(--nc-lh-tight);
-  font-weight: var(--nc-fw-bold);
-  color: var(--nc-navy);
+  color: var(--nc-ink);
   overflow-wrap: anywhere;
 }
 .note {
@@ -38,21 +39,10 @@
   cursor: pointer;
 }
 .chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--nc-space-2);
+  composes: chips from '../../../core/ui/Tabs.module.css';
 }
 .chip {
-  font: inherit;
-  font-size: var(--nc-fs-small);
-  font-weight: var(--nc-fw-semibold);
-  text-transform: capitalize;
-  color: var(--nc-text-2);
-  background: var(--nc-surface);
-  border: 1px solid var(--nc-border);
-  border-radius: var(--nc-radius-full);
-  padding: var(--nc-space-2) var(--nc-space-4);
-  cursor: pointer;
+  composes: chip from '../../../core/ui/Tabs.module.css';
 }
 .chip:focus-visible,
 .result:focus-visible {
@@ -60,35 +50,35 @@
   box-shadow: var(--nc-focus-ring);
 }
 .active {
-  background: var(--nc-navy);
-  border-color: var(--nc-navy);
-  color: var(--nc-on-primary);
+  composes: chipOn from '../../../core/ui/Tabs.module.css';
 }
 .group {
   display: grid;
   gap: var(--nc-space-3);
 }
 .groupTitle {
+  font: var(--nc-type-label);
+  letter-spacing: var(--nc-track-label);
+  text-transform: uppercase;
   margin: 0;
-  font-size: var(--nc-fs-card);
-  font-weight: var(--nc-fw-semibold);
   color: var(--nc-text);
 }
 .count {
+  font: var(--nc-type-label);
+  letter-spacing: var(--nc-track-label);
+  text-transform: uppercase;
   margin-left: var(--nc-space-2);
-  font-size: var(--nc-fs-xs);
-  font-weight: var(--nc-fw-semibold);
   color: var(--nc-teal-700);
   background: var(--nc-teal-light);
-  border-radius: var(--nc-radius-full);
+  border-radius: var(--nc-radius-sm);
   padding: 2px var(--nc-space-2);
 }
 .list {
+  composes: list from '../../../core/ui/Ruled.module.css';
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: var(--nc-space-3);
 }
 .result {
   display: grid;
@@ -101,8 +91,7 @@
   text-decoration: none;
 }
 .result:hover {
-  border-color: var(--nc-teal);
-  box-shadow: var(--nc-shadow-card-hover);
+  border-color: var(--nc-ink);
 }
 .resultTitle {
   font-weight: var(--nc-fw-semibold);

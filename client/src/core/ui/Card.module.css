@@ -1,9 +1,9 @@
 .card {
+  position: relative;
   display: block;
   background: var(--nc-surface);
   border: 1px solid var(--nc-border);
   border-radius: var(--nc-radius-md);
-  box-shadow: var(--nc-shadow-card);
   color: inherit;
   text-decoration: none;
 }
@@ -21,21 +21,31 @@
 }
 .interactive {
   cursor: pointer;
-  transition:
-    border-color var(--nc-dur-fast) var(--nc-ease),
-    box-shadow var(--nc-dur-fast) var(--nc-ease);
+  transition: border-color var(--nc-dur) var(--nc-ease);
 }
-.interactive:hover {
-  border-color: var(--nc-teal);
-  box-shadow: var(--nc-shadow-card-hover);
+.interactive::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  background: var(--nc-brackets);
+  background-repeat: no-repeat;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--nc-dur) var(--nc-ease);
+}
+.interactive:hover,
+.selected {
+  z-index: 1;
+  border-color: var(--nc-ink);
+}
+.interactive:hover::after,
+.selected::after {
+  opacity: 1;
 }
 .interactive:focus-visible {
   outline: none;
+  z-index: 1;
   box-shadow: var(--nc-focus-ring);
-}
-.selected,
-.selected:hover {
-  border-color: var(--nc-amber);
 }
 .asButton {
   width: 100%;

@@ -1,57 +1,74 @@
 /*
- * NUSTConnect design tokens — the ONE theme file (docs/DESIGN.md).
- * Every colour, font size, radius, shadow and breakpoint used in the app comes from here.
+ * NUSTConnect design tokens: the ONE theme file (docs/DESIGN.md).
+ * Warm paper, ink lines, square corners, and the teal-to-amber gradient of the robot's face ring.
  * Modules and the UI kit must reference these variables; never hard-code hex values or px font sizes.
  */
 :root {
-  /* Brand */
-  --nc-navy: #173b63;
-  --nc-navy-600: #24507f; /* hero panel, badges on navy */
-  --nc-navy-light: #e3eaf3;
-  --nc-teal: #14b8a6;
-  --nc-teal-700: #0f766e; /* teal text on light backgrounds, and teal fills behind white text (AA) */
-  --nc-teal-light: #d9f5f1;
-  --nc-teal-on-navy: #9fe9e0;
-  --nc-amber: #f59e0b;
-  --nc-amber-light: #fef0d3;
-  --nc-amber-ink: #7a4b00;
+  /* Ink: headings, main buttons, active states */
+  --nc-ink: #141414;
+  --nc-ink-600: #2e2d2a;
+  --nc-ink-strong: rgba(20, 20, 20, 0.7);
+  --nc-ink-2: rgba(20, 20, 20, 0.7); /* supporting text on paper, AA */
+  --nc-ink-soft: rgba(20, 20, 20, 0.45); /* borders of form fields, 3:1 on paper */
+  --nc-ink-ghost: rgba(20, 20, 20, 0.14); /* decorative text only */
+  --nc-ink-line: rgba(20, 20, 20, 0.09);
+  --nc-ink-line-2: rgba(20, 20, 20, 0.14);
 
-  /* Neutrals */
-  --nc-bg: #f8fafc;
-  --nc-surface: #ffffff;
-  --nc-on-primary: #ffffff; /* text/icons on navy or teal fills */
-  --nc-text: #1e293b;
-  --nc-text-2: #64748b;
-  --nc-text-2-strong: #475569; /* supporting text on tinted / grey fills, keeps AA contrast */
-  --nc-text-on-navy: #cbd5e1;
-  --nc-text-on-navy-muted: #a7b4c8; /* 5.4:1 on navy (WCAG AA) */
-  --nc-sidebar-icon: #7e9bc2;
-  --nc-border: #e2e8f0;
-  --nc-on-navy-hover: rgba(255, 255, 255, 0.08); /* hover fill on navy surfaces */
-  --nc-on-navy-scrollbar: rgba(255, 255, 255, 0.2);
-  --nc-scrim: rgba(15, 23, 42, 0.45); /* backdrop behind drawers/modals */
+  /* Paper */
+  --nc-paper: #efece6;
+  --nc-paper-veil: rgba(239, 236, 230, 0.88); /* backing for text over the robot, and sticky headers */
+  --nc-bg: var(--nc-paper);
+  --nc-surface: #f7f5f1; /* cells, fields and menus: one step lighter than the page */
+  --nc-tint: #e3dfd6; /* neutral fill: image placeholders, hover, neutral badges */
+  --nc-border: #d2cdc2;
+
+  /* Accents: the colours of the robot's ring */
+  --nc-teal: #14b8a6;
+  --nc-teal-700: #0c6a62; /* teal text on paper and teal-light (AA) */
+  --nc-teal-light: #cdece6;
+  --nc-amber: #f59e0b;
+  --nc-amber-light: #f9e3b8;
+  --nc-amber-ink: #6b4100;
+  --nc-ring-1: #14b8a6;
+  --nc-ring-2: #5fe3d3;
+  --nc-ring-3: #fde3ae;
+  --nc-ring-4: #f59e0b;
+
+  /* Text */
+  --nc-text: #1d1c1a;
+  --nc-text-2: #5d5952; /* 5.9:1 on paper */
+  --nc-text-2-strong: #46433d; /* supporting text on tinted fills */
+  --nc-on-primary: #f7f5f1; /* text and icons on ink fills */
+  --nc-text-on-ink: #c9c4b9;
+  --nc-text-on-ink-muted: #a29d92; /* 6.7:1 on ink */
+  --nc-scrim: rgba(20, 20, 20, 0.4); /* backdrop behind the drawer */
 
   /* Feedback */
-  --nc-danger: #dc2626;
-  --nc-danger-light: #fee2e2;
-  --nc-success: var(--nc-teal);
+  --nc-danger: #ab2a1c;
+  --nc-danger-light: #f5d9d2;
 
-  /* Typography — Inter, single family */
-  --nc-font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --nc-fs-hero: 40px;    /* main heading, bold */
-  --nc-fs-page: 32px;    /* page heading, bold, navy */
-  --nc-fs-section: 24px; /* section heading, semibold */
-  --nc-fs-card: 18px;    /* card heading, semibold */
+  /* Typography: Schibsted Grotesk for reading, IBM Plex Mono (small capitals) for labels, buttons and data headings */
+  --nc-font: 'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --nc-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --nc-fs-display: clamp(min(42px, 11.4vw), 5.25vw, 92px); /* landing headline */
+  --nc-fs-display-2: clamp(30px, 3.05vw, 54px); /* landing sections, login, dashboard greeting */
+  --nc-fs-display-3: clamp(24px, 2.3vw, 40px);
+  --nc-fs-hero: 40px;
+  --nc-fs-page: 36px; /* page heading */
+  --nc-fs-section: 24px;
+  --nc-fs-card: 18px;
   --nc-fs-body: 16px;
-  --nc-fs-small: 14px;   /* supporting text, buttons */
+  --nc-fs-small: 14px;
   --nc-fs-label: 13px;
   --nc-fs-xs: 12px;
   --nc-fw-regular: 400;
   --nc-fw-medium: 500;
   --nc-fw-semibold: 600;
-  --nc-fw-bold: 700;
   --nc-lh-tight: 1.2;
   --nc-lh-body: 1.55;
+  --nc-type-label: 500 12px / 1.4 var(--nc-font-mono); /* use as `font:`, with uppercase and --nc-track-label */
+  --nc-track-label: 0.04em;
+  --nc-track-title: -0.015em;
 
   /* Spacing scale (4px base) */
   --nc-space-1: 4px;
@@ -65,29 +82,33 @@
   --nc-space-12: 48px;
   --nc-space-14: 56px;
   --nc-space-16: 64px;
-  --nc-space-20: 80px;
 
-  /* Shape */
-  --nc-radius-sm: 8px;   /* buttons, inputs, nav items */
-  --nc-radius-md: 12px;  /* cards, icon tiles, badges */
-  --nc-radius-lg: 20px;  /* hero panel, pills */
+  /* Shape: everything is square, except avatars (the robot's rounded head) and round dots */
+  --nc-radius-sm: 0;
+  --nc-radius-md: 0;
+  --nc-radius-head: 28%;
   --nc-radius-full: 999px;
 
-  /* Elevation */
-  --nc-shadow-card: 0 4px 16px rgba(23, 59, 99, 0.07);
-  --nc-shadow-card-hover: 0 8px 24px rgba(23, 59, 99, 0.15);
-  --nc-shadow-menu: 0 12px 32px rgba(23, 59, 99, 0.18);
+  /* Elevation: lines, not shadows. Only floating menus lift off the page. */
+  --nc-shadow-menu: 0 16px 40px -12px rgba(20, 20, 20, 0.28);
+
+  /* Four small corner marks around the active or hovered box. Use as `background` on a ::after with inset: -5px. */
+  --nc-brackets:
+    linear-gradient(var(--nc-ink) 0 0) 0 0 / 7px 1px, linear-gradient(var(--nc-ink) 0 0) 0 0 / 1px 7px,
+    linear-gradient(var(--nc-ink) 0 0) 100% 0 / 7px 1px, linear-gradient(var(--nc-ink) 0 0) 100% 0 / 1px 7px,
+    linear-gradient(var(--nc-ink) 0 0) 0 100% / 7px 1px, linear-gradient(var(--nc-ink) 0 0) 0 100% / 1px 7px,
+    linear-gradient(var(--nc-ink) 0 0) 100% 100% / 7px 1px, linear-gradient(var(--nc-ink) 0 0) 100% 100% / 1px 7px;
 
   /* Layout */
-  --nc-sidebar-w: 260px;
-  --nc-topbar-h: 66px;
-  --nc-content-max: 1280px;
+  --nc-sidebar-w: 236px;
+  --nc-topbar-h: 60px;
+  --nc-landing-chrome-h: 82px; /* announcement bar + visitor header */
+  --nc-content-max: 1320px;
   --nc-page-gutter: 80px;
-  --nc-focus-ring: 0 0 0 3px rgba(20, 184, 166, 0.45);
-  --nc-focus-ring-strong: 0 0 0 3px rgba(20, 184, 166, 0.6); /* focus on navy backgrounds */
+  --nc-focus-ring: 0 0 0 2px var(--nc-paper), 0 0 0 4px var(--nc-teal-700);
 
   /* Motion */
-  --nc-ease: cubic-bezier(0.2, 0, 0, 1);
+  --nc-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --nc-dur-fast: 120ms;
   --nc-dur: 200ms;
 
@@ -99,21 +120,22 @@
 
 /*
  * Breakpoints (CSS custom properties can't be used inside @media, so they are documented here):
- *   desktop  ≥ 1024px  (designed at 1440)
- *   tablet   768–1023px
- *   mobile   < 768px   (tested at 375)
+ *   desktop  >= 1024px  (designed at 1440)
+ *   tablet   768-1023px
+ *   mobile   < 768px    (tested at 375)
  */
 @media (max-width: 1023px) {
   :root {
     --nc-page-gutter: 32px;
     --nc-fs-hero: 34px;
+    --nc-fs-page: 32px;
   }
 }
 @media (max-width: 767px) {
   :root {
     --nc-page-gutter: 16px;
     --nc-fs-hero: 30px;
-    --nc-fs-page: 26px;
+    --nc-fs-page: 28px;
     --nc-fs-section: 22px;
   }
 }

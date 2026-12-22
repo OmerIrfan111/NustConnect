@@ -1,9 +1,19 @@
 import { useMemo, useState } from 'react';
 import { useLoad } from '../useLoad.js';
+import { PageHeader } from '@core/ui';
 import styles from '../components/ui.module.css';
 
 const PAGE = 25;
-const when = (v) => (v ? new Date(v).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
+const when = (v) =>
+  v
+    ? new Date(v).toLocaleString('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : '';
 
 /** Audit log (admin only): who did what, to what, and when. Read-only. */
 export default function AuditLog() {
@@ -14,10 +24,10 @@ export default function AuditLog() {
 
   return (
     <div className={styles.page}>
-      <div>
-        <h1 className={styles.title}>Audit log</h1>
-        <p className={styles.lead}>Every moderation and admin action, newest first. Entries cannot be changed or removed.</p>
-      </div>
+      <PageHeader
+        title="Audit log"
+        subtitle="Every moderation and admin action, newest first. Entries cannot be changed or removed."
+      />
 
       {state === 'loading' && <p className={styles.note}>Loading…</p>}
       {state === 'error' && (
@@ -63,13 +73,23 @@ export default function AuditLog() {
 
       {state === 'ready' && pages > 1 && (
         <div className={styles.pager}>
-          <button type="button" className={`${styles.btn} ${styles.btnOutline}`} disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+          <button
+            type="button"
+            className={`${styles.btn} ${styles.btnOutline}`}
+            disabled={page <= 1}
+            onClick={() => setPage((p) => p - 1)}
+          >
             Previous
           </button>
           <span>
             Page {page} of {pages}
           </span>
-          <button type="button" className={`${styles.btn} ${styles.btnOutline}`} disabled={page >= pages} onClick={() => setPage((p) => p + 1)}>
+          <button
+            type="button"
+            className={`${styles.btn} ${styles.btnOutline}`}
+            disabled={page >= pages}
+            onClick={() => setPage((p) => p + 1)}
+          >
             Next
           </button>
         </div>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import http from '@core/api/http.js';
 import { timeAgo } from '../timeAgo.js';
+import { PageHeader } from '@core/ui';
 import styles from './Notifications.module.css';
 
 const PAGE = 20;
@@ -49,12 +50,14 @@ export default function Notifications() {
 
   return (
     <div className={styles.page}>
-      <div className={styles.head}>
-        <h1 className={styles.title}>Notifications</h1>
-        <button type="button" className={styles.btn} onClick={markAll} disabled={data.unread === 0}>
-          Mark all read
-        </button>
-      </div>
+      <PageHeader
+        title="Notifications"
+        actions={
+          <button type="button" className={styles.btn} onClick={markAll} disabled={data.unread === 0}>
+            Mark all read
+          </button>
+        }
+      />
 
       <div className={styles.tabs} role="tablist" aria-label="Filter notifications">
         {[

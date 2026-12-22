@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 import http from '@core/api/http.js';
+import Robot from '@core/robot/Robot.jsx';
 import { useAuth } from '../../auth/useAuth.js';
 import { QUICK_ACCESS, SAMPLE_ACTIVITY, SAMPLE_OPPORTUNITIES, SAMPLE_STATS } from '../sampleData.js';
 import { timeAgo } from '../timeAgo.js';
 import styles from './Dashboard.module.css';
 
+/** Phones skip the 3D robot (and its download). */
+const ROBOT_MIN_WIDTH = 768;
 const SampleTag = () => <span className={styles.sample}>Sample data</span>;
 const norm = (s) => String(s).trim().toLowerCase();
 
@@ -68,13 +72,20 @@ export default function Dashboard() {
   return (
     <div className={styles.page}>
       <header className={styles.head}>
-        <h1 className={styles.title}>Welcome back, {firstName}</h1>
-        <p className={styles.lead}>Everything happening around your campus, in one place.</p>
+        <div className={styles.greeting}>
+          <h1 className={styles.title}>
+            Welcome back, <span className={styles.name}>{firstName}</span>
+          </h1>
+          <p className={styles.lead}>Everything happening around your campus, in one place.</p>
+        </div>
+        <div className={styles.robot}>
+          <Robot pose="close" minWidth={ROBOT_MIN_WIDTH} />
+        </div>
       </header>
 
       <section aria-label="Your numbers" aria-busy={loadingSummary} className={styles.stats}>
         {stats.map((s) => (
-          <Link key={s.label} to={s.to} className={`${styles.card} ${styles.stat}`}>
+          <Link key={s.label} to={s.to} className={styles.stat}>
             <span className={styles.statLabel}>{s.label}</span>
             {loadingSummary ? (
               <span className={styles.statSkeleton} aria-label="Loading" />
@@ -93,20 +104,21 @@ export default function Dashboard() {
           Quick access
         </h2>
         <div className={styles.quick}>
-          {QUICK_ACCESS.map(({ title, to, icon: Icon }) => (
-            <Link key={title} to={to} className={`${styles.card} ${styles.quickCard}`}>
+          {QUICK_ACCESS.map(({ title, to, icon: Icon, hint }) => (
+            <Link key={title} to={to} className={styles.quickCard}>
               <span className={styles.iconTile}>
-                <Icon size={24} aria-hidden="true" />
+                <Icon size={22} strokeWidth={1.5} aria-hidden="true" />
               </span>
               <span className={styles.cardTitle}>{title}</span>
-              <span className={styles.cardSub}>Open module</span>
+              <span className={styles.cardSub}>{hint}</span>
+              <ArrowRight size={18} strokeWidth={1.5} className={styles.go} aria-hidden="true" />
             </Link>
           ))}
         </div>
       </section>
 
       <div className={styles.lower}>
-        <section aria-labelledby="recent" aria-busy={loadingSummary} className={`${styles.card} ${styles.panel}`}>
+        <section aria-labelledby="recent" aria-busy={loadingSummary} className={styles.panel}>
           <div className={styles.panelHead}>
             <h2 id="recent" className={styles.cardTitle}>
               Recent activity
@@ -140,7 +152,7 @@ export default function Dashboard() {
           )}
         </section>
 
-        <section aria-labelledby="opps" aria-busy={opportunities.state === 'loading'} className={`${styles.card} ${styles.panel}`}>
+        <section aria-labelledby="opps" aria-busy={opportunities.state === 'loading'} className={styles.panel}>
           <div className={styles.panelHead}>
             <h2 id="opps" className={styles.cardTitle}>
               Recommended opportunities

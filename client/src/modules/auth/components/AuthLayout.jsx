@@ -1,19 +1,26 @@
-import { Check } from 'lucide-react';
+import { useState } from 'react';
 import Logo from '@core/brand/Logo.jsx';
+import Robot from '@core/robot/Robot.jsx';
 import styles from './AuthLayout.module.css';
 
-/** Split screen from UI-06 / UI-07: navy brand panel on the left, form card on the right (stacked on mobile). */
+/** Below this width the form takes the whole screen, so the 3D robot is not even downloaded. */
+const ROBOT_MIN_WIDTH = 861;
+const isPassword = (el) => el.matches?.('input[type="password"]');
+
+/** Split screen: the robot and the promise on the left, the form on the right. The robot looks away while a password is typed. */
 export default function AuthLayout({ children }) {
+  const [secret, setSecret] = useState(false);
   return (
-    <div className={styles.page}>
+    <div className={styles.page} onFocus={(e) => setSecret(isPassword(e.target))} onBlur={() => setSecret(false)}>
       <aside className={styles.brand}>
-        <div className={styles.brandInner}>
-          <Logo onDark size={36} />
-          <h1 className={styles.headline}>One campus. One community. Everything connected.</h1>
-          <p className={styles.sub}>A trusted, verified student community for rides, reviews, marketplace and more.</p>
-          <p className={styles.badge}>
-            <Check size={16} aria-hidden="true" /> Verified NUST community: sign-up needs a NUST email
-          </p>
+        <Logo size={30} />
+        <Robot className={styles.robot} facing="right" eyesClosed={secret} minWidth={ROBOT_MIN_WIDTH} />
+        <div className={styles.promise}>
+          <h1 className={styles.headline}>
+            <span>One campus.</span> <span>One community.</span>{' '}
+            <span className={styles.last}>Everything connected.</span>
+          </h1>
+          <p className={styles.badge}>Verified NUST community: sign-up needs a NUST email</p>
         </div>
       </aside>
       <main className={styles.formSide}>

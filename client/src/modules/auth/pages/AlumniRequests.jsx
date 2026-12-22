@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import http from '@core/api/http.js';
+import { PageHeader } from '@core/ui';
 import styles from '../components/account.module.css';
 import form from '../components/form.module.css';
 
@@ -42,13 +43,16 @@ export default function AlumniRequests() {
 
   return (
     <div className={styles.page} style={{ maxWidth: 'none' }}>
-      <div>
-        <h1 className={styles.title}>Alumni requests</h1>
-        <p className={styles.muted}>Students asking to be recognised as alumni. Approving changes their role to alumni.</p>
-      </div>
+      <PageHeader
+        title="Alumni requests"
+        subtitle="Students asking to be recognised as alumni. Approving changes their role to alumni."
+      />
 
       {message.text && (
-        <p role={message.kind === 'error' ? 'alert' : 'status'} className={message.kind === 'error' ? form.alert : styles.ok}>
+        <p
+          role={message.kind === 'error' ? 'alert' : 'status'}
+          className={message.kind === 'error' ? form.alert : styles.ok}
+        >
           {message.text}
         </p>
       )}
@@ -56,7 +60,12 @@ export default function AlumniRequests() {
       {state === 'error' && (
         <p role="alert" className={form.alert}>
           {error}{' '}
-          <button type="button" className={form.link} style={{ background: 'none', border: 0, cursor: 'pointer' }} onClick={load}>
+          <button
+            type="button"
+            className={form.link}
+            style={{ background: 'none', border: 0, cursor: 'pointer' }}
+            onClick={load}
+          >
             Try again
           </button>
         </p>
@@ -72,10 +81,21 @@ export default function AlumniRequests() {
             </p>
             {r.note && <p style={{ margin: 0 }}>{r.note}</p>}
             <div className={form.row} style={{ justifyContent: 'flex-start' }}>
-              <button type="button" className={form.submit} style={{ width: 'auto' }} disabled={busyId === r.id} onClick={() => decide(r, 'approve')}>
+              <button
+                type="button"
+                className={form.submit}
+                style={{ width: 'auto' }}
+                disabled={busyId === r.id}
+                onClick={() => decide(r, 'approve')}
+              >
                 Approve
               </button>
-              <button type="button" className={styles.outline} disabled={busyId === r.id} onClick={() => decide(r, 'reject')}>
+              <button
+                type="button"
+                className={styles.outline}
+                disabled={busyId === r.id}
+                onClick={() => decide(r, 'reject')}
+              >
                 Reject
               </button>
             </div>

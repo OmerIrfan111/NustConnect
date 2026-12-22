@@ -46,7 +46,7 @@ export default function FaqDetail() {
 
       {article.isSample && <SampleDataBanner>Sample data: seeded FAQ article.</SampleDataBanner>}
 
-      <Card className={styles.list}>
+      <Card className={styles.stack}>
         <div className={styles.badges}>
           <Badge variant="available">{article.category}</Badge>
           {article.tags?.map((t) => (

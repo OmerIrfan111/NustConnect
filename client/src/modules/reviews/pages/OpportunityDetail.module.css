@@ -6,17 +6,18 @@
 }
 
 .back {
+  font: var(--nc-type-label);
+  letter-spacing: var(--nc-track-label);
+  text-transform: uppercase;
+  color: var(--nc-text-2);
   display: inline-flex;
   align-items: center;
   gap: var(--nc-space-1);
   justify-self: start;
-  font-size: var(--nc-fs-small);
-  font-weight: var(--nc-fw-semibold);
-  color: var(--nc-teal-700);
 }
 
 .back:hover {
-  text-decoration: underline;
+  color: var(--nc-ink);
 }
 
 .info {
@@ -33,7 +34,9 @@
 
 .title {
   font-size: var(--nc-fs-page);
-  color: var(--nc-navy);
+  font-weight: var(--nc-fw-regular);
+  letter-spacing: var(--nc-track-title);
+  color: var(--nc-ink);
   line-height: var(--nc-lh-tight);
   overflow-wrap: anywhere;
 }
@@ -56,7 +59,7 @@
 
 .h2 {
   font-size: var(--nc-fs-card);
-  color: var(--nc-navy);
+  color: var(--nc-ink);
   margin-bottom: var(--nc-space-2);
 }
 

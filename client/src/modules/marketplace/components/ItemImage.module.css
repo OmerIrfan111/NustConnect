@@ -29,8 +29,8 @@
   color: var(--nc-amber-ink);
 }
 .navy {
-  background: var(--nc-navy-light);
-  color: var(--nc-navy);
+  background: var(--nc-tint);
+  color: var(--nc-ink);
 }
 
 @media (max-width: 767px) {

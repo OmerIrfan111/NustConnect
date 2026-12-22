@@ -14,8 +14,8 @@ export default {
   slug: 'rideshare',
   title: 'RideShare & Trips',
   nav: [
-    { label: 'RideShare', path: '/rides', icon: Car, group: 'main', order: 20 },
-    { label: 'Trips & Meetups', path: '/trips', icon: CalendarDays, group: 'more', order: 200 },
+    { label: 'RideShare', path: '/rides', icon: Car, group: 'travel', order: 20 },
+    { label: 'Trips & Meetups', path: '/trips', icon: CalendarDays, group: 'travel', order: 30 },
   ],
   routes: [
     { path: '/rides', component: FindRide, title: 'Find a Ride' },

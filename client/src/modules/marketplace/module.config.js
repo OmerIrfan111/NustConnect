@@ -12,8 +12,8 @@ export default {
   slug: 'marketplace',
   title: 'Marketplace & SkillSwap',
   nav: [
-    { label: 'Marketplace', path: '/marketplace', icon: ShoppingBag, group: 'main', order: 30 },
-    { label: 'SkillSwap', path: '/skillswap', icon: Users, group: 'more', order: 210 },
+    { label: 'Marketplace', path: '/marketplace', icon: ShoppingBag, group: 'trade', order: 20 },
+    { label: 'SkillSwap', path: '/skillswap', icon: Users, group: 'trade', order: 30 },
   ],
   routes: [
     { path: '/marketplace', component: Marketplace, title: 'Marketplace' },

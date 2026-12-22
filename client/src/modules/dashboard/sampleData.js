@@ -12,19 +12,24 @@ export const SAMPLE_STATS = [
 ];
 
 export const QUICK_ACCESS = [
-  { title: 'RideShare', to: '/rides', icon: Car },
-  { title: 'Marketplace', to: '/marketplace', icon: ShoppingBag },
-  { title: 'Review Hub', to: '/reviews', icon: Star },
-  { title: 'Campus Map', to: '/map', icon: MapPin },
-  { title: 'Opportunities', to: '/opportunities', icon: Briefcase },
-  { title: 'Student Support', to: '/complaints', icon: LifeBuoy },
+  { title: 'RideShare', to: '/rides', icon: Car, hint: 'Find or offer a seat' },
+  { title: 'Marketplace', to: '/marketplace', icon: ShoppingBag, hint: 'Buy and sell on campus' },
+  { title: 'Review Hub', to: '/reviews', icon: Star, hint: 'Teachers, cafes, hostels' },
+  { title: 'Campus Map', to: '/map', icon: MapPin, hint: 'Find any building' },
+  { title: 'Opportunities', to: '/opportunities', icon: Briefcase, hint: 'Internships and referrals' },
+  { title: 'Student Support', to: '/complaints', icon: LifeBuoy, hint: 'Report a problem' },
 ];
 
 export const SAMPLE_ACTIVITY = [
   { id: 1, text: 'You requested a seat: Islamabad F-10 to NUST H-12, 8:00 AM', to: '/rides', at: '2 hours ago' },
   { id: 2, text: 'New listing: Arduino Mega kit, PKR 2,500', to: '/marketplace', at: 'Yesterday' },
   { id: 3, text: 'A review you saved got a new comment: Concordia Cafe', to: '/reviews', at: 'Yesterday' },
-  { id: 4, text: 'Your complaint "Broken light in hostel corridor" is under review', to: '/complaints', at: '2 days ago' },
+  {
+    id: 4,
+    text: 'Your complaint "Broken light in hostel corridor" is under review',
+    to: '/complaints',
+    at: '2 days ago',
+  },
 ];
 
 export const SAMPLE_OPPORTUNITIES = [

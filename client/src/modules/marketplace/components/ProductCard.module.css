@@ -7,14 +7,12 @@
   background: var(--nc-surface);
   border: 1px solid var(--nc-border);
   border-radius: var(--nc-radius-md);
-  box-shadow: var(--nc-shadow-card);
   transition:
     border-color var(--nc-dur) var(--nc-ease),
     box-shadow var(--nc-dur) var(--nc-ease);
 }
 .card:hover {
-  border-color: var(--nc-amber);
-  box-shadow: var(--nc-shadow-card-hover);
+  border-color: var(--nc-ink);
 }
 .title {
   margin-top: var(--nc-space-2);
@@ -27,8 +25,8 @@
   align-items: center;
   gap: var(--nc-space-2);
   font-size: var(--nc-fs-card);
-  font-weight: var(--nc-fw-bold);
-  color: var(--nc-navy);
+  font-weight: var(--nc-fw-medium);
+  color: var(--nc-ink);
 }
 .meta {
   font-size: var(--nc-fs-small);

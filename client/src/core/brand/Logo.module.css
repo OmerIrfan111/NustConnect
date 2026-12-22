@@ -2,9 +2,9 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-weight: var(--nc-fw-bold);
+  font-weight: var(--nc-fw-semibold);
   font-size: 20px;
-  color: var(--nc-navy);
+  color: var(--nc-ink);
   white-space: nowrap;
   letter-spacing: -0.01em;
 }
@@ -12,6 +12,9 @@
   color: var(--nc-on-primary);
 }
 .accent {
-  color: var(--nc-teal);
+  color: var(--nc-teal-700);
   font-weight: var(--nc-fw-regular);
+}
+.onDark .accent {
+  color: var(--nc-ring-2);
 }

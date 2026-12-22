@@ -1,19 +1,28 @@
+/* Square ink buttons with small mono capitals, as on the landing page. Modules can reuse them with `composes`. */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--nc-space-2);
-  font: inherit;
-  font-size: var(--nc-fs-small);
-  font-weight: var(--nc-fw-semibold);
-  line-height: 1.2;
+  gap: var(--nc-space-3);
+  font: var(--nc-type-label);
+  letter-spacing: var(--nc-track-label);
+  text-transform: uppercase;
+  text-align: center;
   text-decoration: none;
-  border: 1.5px solid transparent;
+  border: 1px solid var(--nc-ink);
   border-radius: var(--nc-radius-sm);
   cursor: pointer;
   transition:
-    background var(--nc-dur-fast) var(--nc-ease),
-    border-color var(--nc-dur-fast) var(--nc-ease);
+    background var(--nc-dur) var(--nc-ease),
+    border-color var(--nc-dur) var(--nc-ease),
+    color var(--nc-dur) var(--nc-ease),
+    transform var(--nc-dur-fast) var(--nc-ease);
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn svg {
+  flex: none;
 }
 .md {
   min-height: 44px;
@@ -21,38 +30,48 @@
 }
 .sm {
   min-height: 36px;
-  padding: var(--nc-space-2) var(--nc-space-4);
+  padding: var(--nc-space-2) var(--nc-space-3);
 }
 .full {
   width: 100%;
 }
 
-.primary {
-  background: var(--nc-navy);
-  border-color: var(--nc-navy);
-  color: var(--nc-on-primary);
-}
-.primary:hover {
-  background: var(--nc-navy-600);
-  border-color: var(--nc-navy-600);
-}
+.primary,
 .secondary {
-  background: var(--nc-teal);
-  border-color: var(--nc-teal);
-  color: var(--nc-navy);
-}
-.secondary:hover {
-  background: var(--nc-teal-700);
-  border-color: var(--nc-teal-700);
+  background: var(--nc-ink);
   color: var(--nc-on-primary);
 }
 .outline {
-  background: var(--nc-surface);
-  border-color: var(--nc-navy);
-  color: var(--nc-navy);
+  background: transparent;
+  color: var(--nc-ink);
 }
-.outline:hover {
-  background: var(--nc-navy-light);
+.danger {
+  background: var(--nc-danger);
+  border-color: var(--nc-danger);
+  color: var(--nc-on-primary);
+}
+/* Hover only where there is a pointer: on touch screens it would stick after a tap. */
+@media (hover: hover) {
+  .primary:hover,
+  .secondary:hover {
+    background: var(--nc-teal);
+    color: var(--nc-ink);
+  }
+  .outline:hover {
+    background: var(--nc-ink);
+    color: var(--nc-on-primary);
+  }
+  .danger:hover {
+    background: transparent;
+    color: var(--nc-danger);
+  }
+  .btn:hover .arrow {
+    transform: translateX(3px);
+  }
+}
+.arrow {
+  margin-left: auto;
+  transition: transform var(--nc-dur) var(--nc-ease);
 }
 
 .btn:focus-visible {
@@ -60,19 +79,20 @@
   box-shadow: var(--nc-focus-ring);
 }
 
-/* Disabled: grey, no hover, not clickable. */
+/* Disabled: a dashed outline, no hover, not clickable. */
+.btn:disabled,
 .disabled,
 .disabled:hover {
-  background: var(--nc-border);
-  border-color: var(--nc-border);
+  background: var(--nc-tint);
+  border: 1px dashed var(--nc-ink-soft);
   color: var(--nc-text-2);
   cursor: not-allowed;
   pointer-events: none;
 }
 
 .spinner {
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   border: 2px solid currentColor;
   border-right-color: transparent;

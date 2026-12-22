@@ -2,7 +2,18 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import http from '@core/api/http.js';
 import { useAuth } from '../../auth/useAuth.js';
-import { Badge, Button, Card, EmptyState, ErrorState, Input, PageHeader, ReportButton, SampleDataBanner, Skeleton } from '@core/ui';
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  ErrorState,
+  Input,
+  PageHeader,
+  ReportButton,
+  SampleDataBanner,
+  Skeleton,
+} from '@core/ui';
 import { ALLOWED_TRANSITIONS, COMPLAINT_STATUS_LABELS, formatDateTime } from '../constants.js';
 import styles from './Support.module.css';
 
@@ -89,7 +100,7 @@ export default function ComplaintDetail() {
         </p>
       )}
 
-      <Card className={styles.list}>
+      <Card className={styles.stack}>
         <div className={styles.badges}>
           <Badge variant={complaint.status === 'resolved' ? 'available' : 'new'}>
             {COMPLAINT_STATUS_LABELS[complaint.status] || complaint.status}
@@ -100,7 +111,12 @@ export default function ComplaintDetail() {
         {complaint.photo && <img src={complaint.photo} alt={complaint.title} className={styles.photo} />}
         {isOwner && complaint.status === 'resolved' && (
           <div>
-            <Button variant="outline" size="sm" disabled={updating} onClick={() => applyTransition('reopened', 'Reopened by student')}>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={updating}
+              onClick={() => applyTransition('reopened', 'Reopened by student')}
+            >
               Reopen Complaint
             </Button>
           </div>
@@ -108,7 +124,7 @@ export default function ComplaintDetail() {
       </Card>
 
       {isStaff && allowed.length > 0 && (
-        <Card className={styles.list}>
+        <Card className={styles.stack}>
           <h2 className={styles.sectionTitle}>Staff Status Update</h2>
           <div className={styles.form}>
             <Input label="Next Status" as="select" value={nextStatus} onChange={(e) => setNextStatus(e.target.value)}>
@@ -118,8 +134,17 @@ export default function ComplaintDetail() {
                 </option>
               ))}
             </Input>
-            <Input label="Assigned Team (optional)" value={assignedTo} onChange={(e) => setAssignedTo(e.target.value)} />
-            <Input label="Status Note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Explain what action was taken" />
+            <Input
+              label="Assigned Team (optional)"
+              value={assignedTo}
+              onChange={(e) => setAssignedTo(e.target.value)}
+            />
+            <Input
+              label="Status Note"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="Explain what action was taken"
+            />
             <div>
               <Button loading={updating} onClick={() => applyTransition(nextStatus)}>
                 Update Status

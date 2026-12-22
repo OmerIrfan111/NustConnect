@@ -7,6 +7,7 @@ import {
   Card,
   EmptyState,
   ErrorState,
+  FilterPanel,
   Input,
   PageHeader,
   SampleDataBanner,
@@ -91,7 +92,9 @@ export default function LostFoundBoard() {
       />
 
       {hasSamples && (
-        <SampleDataBanner>Sample data: some items below are seeded NUST H-12 examples labelled for demonstration.</SampleDataBanner>
+        <SampleDataBanner>
+          Sample data: some items below are seeded NUST H-12 examples labelled for demonstration.
+        </SampleDataBanner>
       )}
 
       <div className={styles.controls}>
@@ -109,8 +112,9 @@ export default function LostFoundBoard() {
       </div>
 
       <div className={styles.layout}>
-        <Card as="aside" className={styles.filters} aria-label="Filters">
-          <h2 className={styles.filterTitle}>Filters</h2>
+        <FilterPanel
+          active={[category !== 'all', status !== 'open', location, fromDate, toDate, mine].filter(Boolean).length}
+        >
           <Input label="Category" as="select" value={category} onChange={(e) => setCategory(e.target.value)}>
             {CATEGORIES.map((c) => (
               <option key={c.value} value={c.value}>
@@ -145,7 +149,7 @@ export default function LostFoundBoard() {
           <Button variant="outline" size="sm" onClick={resetFilters}>
             Reset filters
           </Button>
-        </Card>
+        </FilterPanel>
 
         <div>
           {loading ? (

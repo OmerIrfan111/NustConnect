@@ -86,7 +86,10 @@ export default function AdminSupport() {
 
   return (
     <section className={styles.page}>
-      <PageHeader title="Support &amp; Moderation Queue" subtitle="Manage facility complaints, anonymous help-box questions, and FAQ articles." />
+      <PageHeader
+        title="Support &amp; Moderation Queue"
+        subtitle="Manage facility complaints, anonymous help-box questions, and FAQ articles."
+      />
       <Tabs items={ADMIN_TABS} value={tab} onChange={setTab} label="Support management tabs" />
 
       {loading ? (
@@ -99,7 +102,7 @@ export default function AdminSupport() {
         ) : (
           <div className={styles.list}>
             {complaints.map((c) => (
-              <Card key={c.id} className={styles.list}>
+              <Card key={c.id} className={styles.stack}>
                 <div className={styles.cardHeader}>
                   <div>
                     <h2 className={styles.cardTitle}>{c.title}</h2>
@@ -127,7 +130,7 @@ export default function AdminSupport() {
         ) : (
           <div className={styles.list}>
             {helpbox.map((h) => (
-              <Card key={h.id} className={styles.list}>
+              <Card key={h.id} className={styles.stack}>
                 <div className={styles.cardHeader}>
                   <Badge variant={h.status === 'answered' ? 'available' : 'new'}>{h.status}</Badge>
                   <span className={styles.meta}>Anonymous · {h.category}</span>
@@ -159,11 +162,24 @@ export default function AdminSupport() {
                 )}
                 {answeringId === h.id && (
                   <div className={styles.form}>
-                    <Input label="Response" as="textarea" rows={3} value={answerText} onChange={(e) => setAnswerText(e.target.value)} />
+                    <Input
+                      label="Response"
+                      as="textarea"
+                      rows={3}
+                      value={answerText}
+                      onChange={(e) => setAnswerText(e.target.value)}
+                    />
                     <label className={styles.meta}>
-                      <input type="checkbox" checked={publishAsFaq} onChange={(e) => setPublishAsFaq(e.target.checked)} /> Publish anonymously as FAQ article
+                      <input
+                        type="checkbox"
+                        checked={publishAsFaq}
+                        onChange={(e) => setPublishAsFaq(e.target.checked)}
+                      />{' '}
+                      Publish anonymously as FAQ article
                     </label>
-                    {publishAsFaq && <Input label="FAQ Title" value={faqTitle} onChange={(e) => setFaqTitle(e.target.value)} />}
+                    {publishAsFaq && (
+                      <Input label="FAQ Title" value={faqTitle} onChange={(e) => setFaqTitle(e.target.value)} />
+                    )}
                     <div className={styles.actions}>
                       <Button size="sm" onClick={() => submitAnswer(h)}>
                         Save Answer
@@ -191,7 +207,14 @@ export default function AdminSupport() {
                   </option>
                 ))}
               </Input>
-              <Input label="Article Content" as="textarea" rows={4} value={newFaqBody} onChange={(e) => setNewFaqBody(e.target.value)} required />
+              <Input
+                label="Article Content"
+                as="textarea"
+                rows={4}
+                value={newFaqBody}
+                onChange={(e) => setNewFaqBody(e.target.value)}
+                required
+              />
               <div>
                 <Button type="submit">Publish FAQ Article</Button>
               </div>
@@ -199,7 +222,7 @@ export default function AdminSupport() {
           </Card>
 
           {faqs.map((f) => (
-            <Card key={f.id} className={styles.list}>
+            <Card key={f.id} className={styles.stack}>
               <div className={styles.cardHeader}>
                 <h3 className={styles.cardTitle}>{f.title}</h3>
                 <Badge variant="available">{f.category}</Badge>

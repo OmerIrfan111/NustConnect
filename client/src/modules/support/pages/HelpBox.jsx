@@ -66,8 +66,9 @@ export default function HelpBox() {
       />
 
       <div className={styles.privacyBanner} role="note">
-        <strong>Strict anonymity guarantee:</strong> Help Box submissions store <strong>no user ID, email, or IP address</strong> in
-        the database. This is completely separate from the Complaint Tracker.
+        <strong>Strict anonymity guarantee:</strong> Help Box submissions store{' '}
+        <strong>no user ID, email, or IP address</strong> in the database. This is completely separate from the
+        Complaint Tracker.
       </div>
 
       <Card>
@@ -102,7 +103,7 @@ export default function HelpBox() {
         </form>
       </Card>
 
-      <div className={styles.list}>
+      <div className={styles.stack}>
         <h2 className={styles.sectionTitle}>Recently Answered Questions</h2>
         {answered.some((a) => a.isSample) && (
           <SampleDataBanner>Sample data: seeded Help Box Q&amp;A examples are labelled below.</SampleDataBanner>
@@ -114,24 +115,26 @@ export default function HelpBox() {
         ) : answered.length === 0 ? (
           <EmptyState icon={MessageCircleQuestion} title="No answered questions yet" />
         ) : (
-          answered.map((item) => (
-            <Card key={item.id} className={styles.list}>
-              <div className={styles.badges}>
-                <Badge variant="available">{item.category}</Badge>
-                {item.isSample && <Badge variant="neutral">Sample</Badge>}
-                {item.answeredAt && <span className={styles.meta}>Answered {formatDateTime(item.answeredAt)}</span>}
-              </div>
-              <h3 className={styles.cardTitle}>{item.question}</h3>
-              <p className={styles.body}>{item.answer}</p>
-              {item.publishedFaqId && (
-                <div>
-                  <Button to={`/faq/${item.publishedFaqId}`} variant="outline" size="sm">
-                    Read in FAQ
-                  </Button>
+          <div className={styles.list}>
+            {answered.map((item) => (
+              <Card key={item.id} className={styles.stack}>
+                <div className={styles.badges}>
+                  <Badge variant="available">{item.category}</Badge>
+                  {item.isSample && <Badge variant="neutral">Sample</Badge>}
+                  {item.answeredAt && <span className={styles.meta}>Answered {formatDateTime(item.answeredAt)}</span>}
                 </div>
-              )}
-            </Card>
-          ))
+                <h3 className={styles.cardTitle}>{item.question}</h3>
+                <p className={styles.body}>{item.answer}</p>
+                {item.publishedFaqId && (
+                  <div>
+                    <Button to={`/faq/${item.publishedFaqId}`} variant="outline" size="sm">
+                      Read in FAQ
+                    </Button>
+                  </div>
+                )}
+              </Card>
+            ))}
+          </div>
         )}
       </div>
     </section>

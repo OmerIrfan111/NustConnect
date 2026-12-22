@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Car, Plus, Search } from 'lucide-react';
 import http from '@core/api/http.js';
-import { Button, EmptyState, ErrorState, Input, PageHeader, SampleDataBanner, Skeleton } from '@core/ui';
+import { Button, EmptyState, ErrorState, FilterPanel, Input, PageHeader, SampleDataBanner, Skeleton } from '@core/ui';
 import RideCard from '../components/RideCard.jsx';
 import { DEPARTURE_OPTIONS, PRICE_OPTIONS, SEAT_OPTIONS, todayPKT } from '../format.js';
 import styles from './FindRide.module.css';
@@ -99,10 +99,7 @@ export default function FindRide() {
       </form>
 
       <div className={styles.layout}>
-        <aside className={styles.filters} aria-labelledby="filters-title">
-          <h2 id="filters-title" className={styles.filtersTitle}>
-            Filters
-          </h2>
+        <FilterPanel active={FILTER_KEYS.filter((k) => params.get(k)).length}>
           <Input
             as="select"
             label="Departure time"
@@ -152,7 +149,7 @@ export default function FindRide() {
               Clear all
             </Button>
           )}
-        </aside>
+        </FilterPanel>
 
         <section className={styles.results} aria-labelledby="results-title" aria-busy={loading}>
           <h2 id="results-title" className={styles.count} aria-live="polite">

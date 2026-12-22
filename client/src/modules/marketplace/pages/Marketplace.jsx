@@ -7,6 +7,7 @@ import {
   Chips,
   EmptyState,
   ErrorState,
+  FilterPanel,
   Input,
   PageHeader,
   SampleDataBanner,
@@ -117,10 +118,7 @@ export default function Marketplace() {
       />
 
       <div className={styles.layout}>
-        <aside className={styles.filters} aria-labelledby="mk-filters">
-          <h2 id="mk-filters" className={styles.filtersTitle}>
-            Filters
-          </h2>
+        <FilterPanel active={['category', 'projectType', 'price', 'condition'].filter((k) => params.get(k)).length}>
           {select('category', 'Category', [{ value: '', label: 'All categories' }, ...CATEGORIES])}
           {params.get('category') === 'fyp' &&
             select('projectType', 'Project type', [{ value: '', label: 'Any project' }, ...PROJECT_TYPES])}
@@ -140,7 +138,7 @@ export default function Marketplace() {
               Clear all
             </Button>
           )}
-        </aside>
+        </FilterPanel>
 
         <section className={styles.results} aria-labelledby="mk-count" aria-busy={loading}>
           <div className={styles.resultsHead}>

@@ -2,9 +2,15 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background: var(--nc-paper);
 }
 .main {
   flex: 1;
+}
+/* The landing page's robot canvas is fixed to the screen, so the footer has to sit above it. */
+.page > footer {
+  position: relative;
+  z-index: 1;
 }
 
 .skip {
@@ -12,30 +18,62 @@
   left: var(--nc-space-4);
   top: -48px;
   z-index: var(--nc-z-menu);
-  background: var(--nc-navy);
+  background: var(--nc-ink);
   color: var(--nc-on-primary);
-  padding: var(--nc-space-2) var(--nc-space-4);
-  border-radius: var(--nc-radius-sm);
-  font-size: var(--nc-fs-small);
-  font-weight: var(--nc-fw-semibold);
+  padding: var(--nc-space-3) var(--nc-space-4);
+  font: var(--nc-type-label);
+  text-transform: uppercase;
 }
 .skip:focus {
   top: var(--nc-space-3);
 }
 
+/* ---------- announcement bar (landing page) ---------- */
+.announcement {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 30px;
+  padding: 0 var(--nc-space-2) 0 var(--nc-space-6);
+  border-bottom: 1px solid var(--nc-ink-line);
+  font-family: var(--nc-font-mono);
+  font-size: var(--nc-fs-xs);
+  color: var(--nc-ink-2);
+}
+.announcement a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nc-space-2);
+  white-space: nowrap;
+}
+.announcement b {
+  font-weight: var(--nc-fw-medium);
+  color: var(--nc-ink);
+}
+.announcement button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 29px;
+  border: 0;
+  background: none;
+}
+
+/* ---------- header ---------- */
 .top {
   position: sticky;
   top: 0;
   z-index: var(--nc-z-sticky);
-  background: var(--nc-surface);
-  border-bottom: 1px solid var(--nc-border);
+  background: var(--nc-paper-veil);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--nc-ink-line-2);
 }
 .inner {
   display: flex;
   align-items: center;
   gap: var(--nc-space-6);
-  padding: var(--nc-space-4) var(--nc-page-gutter);
-  min-height: 80px;
+  min-height: 51px;
+  padding: 0 var(--nc-space-6);
 }
 .nav {
   display: flex;
@@ -44,16 +82,27 @@
   margin-left: auto;
 }
 .link {
-  font-size: var(--nc-fs-small);
-  color: var(--nc-text-2);
+  font-family: var(--nc-font-mono);
+  font-size: var(--nc-fs-xs);
+  letter-spacing: var(--nc-track-label);
+  text-transform: uppercase;
+  color: var(--nc-ink-2);
   transition: color var(--nc-dur-fast) var(--nc-ease);
 }
-.link:hover {
-  color: var(--nc-navy);
+.link:hover,
+.active {
+  color: var(--nc-ink);
 }
 .active {
-  color: var(--nc-navy);
-  font-weight: var(--nc-fw-semibold);
+  font-weight: var(--nc-fw-medium);
+}
+.menuButton {
+  min-height: 36px;
+  padding-block: var(--nc-space-2);
+}
+/* Login and Register share one line, like the ruled cells elsewhere. */
+.menuButton + .menuButton {
+  margin-left: -29px;
 }
 
 .burger {
@@ -63,18 +112,18 @@
   height: 44px;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--nc-border);
-  border-radius: var(--nc-radius-sm);
-  background: var(--nc-surface);
-  color: var(--nc-navy);
+  border: 1px solid var(--nc-ink-soft);
+  background: none;
+  color: var(--nc-ink);
 }
 
 @media (max-width: 767px) {
+  .announcement {
+    padding-left: var(--nc-page-gutter);
+  }
   .inner {
     flex-wrap: wrap;
-    min-height: 64px;
-    padding-top: var(--nc-space-3);
-    padding-bottom: var(--nc-space-3);
+    padding: 0 var(--nc-page-gutter);
   }
   .burger {
     display: inline-flex;
@@ -84,17 +133,21 @@
     width: 100%;
     flex-direction: column;
     align-items: stretch;
-    gap: var(--nc-space-1);
-    padding: var(--nc-space-2) 0 var(--nc-space-3);
+    gap: 0;
+    padding: 0 0 var(--nc-space-4);
   }
   .nav.open {
     display: flex;
   }
   .link {
-    padding: var(--nc-space-3) var(--nc-space-2);
-    font-size: var(--nc-fs-body);
+    padding: var(--nc-space-3) 0;
+    font-size: var(--nc-fs-small);
+    border-top: 1px solid var(--nc-ink-line);
   }
   .menuButton {
-    margin-top: var(--nc-space-2);
+    min-height: 44px;
+  }
+  .menuButton + .menuButton {
+    margin: -1px 0 0;
   }
 }

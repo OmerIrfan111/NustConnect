@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../useAuth.js';
 import AuthLayout from '../components/AuthLayout.jsx';
@@ -21,7 +22,8 @@ export default function Login() {
   if (isAuthenticated && !busy) return <Navigate to={next} replace />;
   if (pendingUser && !busy) return <Navigate to="/verify" replace />;
 
-  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
+  const set = (key) => (e) =>
+    setForm((f) => ({ ...f, [key]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
 
   async function onSubmit(e) {
     e.preventDefault();
@@ -82,7 +84,7 @@ export default function Login() {
           </Link>
         </div>
         <button type="submit" className={styles.submit} disabled={busy}>
-          {busy ? 'Signing in…' : 'Sign In'}
+          {busy ? 'Signing in…' : 'Sign In'} <ArrowRight size={16} strokeWidth={1.8} aria-hidden="true" />
         </button>
       </form>
 

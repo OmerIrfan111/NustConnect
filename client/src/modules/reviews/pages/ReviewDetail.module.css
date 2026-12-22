@@ -5,16 +5,17 @@
   max-width: 860px;
 }
 .back {
+  font: var(--nc-type-label);
+  letter-spacing: var(--nc-track-label);
+  text-transform: uppercase;
+  color: var(--nc-text-2);
   display: inline-flex;
   align-items: center;
   gap: var(--nc-space-1);
   justify-self: start;
-  font-size: var(--nc-fs-small);
-  font-weight: var(--nc-fw-semibold);
-  color: var(--nc-teal-700);
 }
 .back:hover {
-  text-decoration: underline;
+  color: var(--nc-ink);
 }
 .place {
   display: flex;
@@ -24,15 +25,16 @@
   gap: var(--nc-space-4);
 }
 .kind {
-  font-size: var(--nc-fs-xs);
-  font-weight: var(--nc-fw-semibold);
-  letter-spacing: 0.08em;
+  font: var(--nc-type-label);
+  letter-spacing: var(--nc-track-label);
   text-transform: uppercase;
-  color: var(--nc-teal-700);
+  color: var(--nc-text-2);
 }
 .placeName {
   font-size: var(--nc-fs-section);
-  color: var(--nc-navy);
+  font-weight: var(--nc-fw-regular);
+  letter-spacing: var(--nc-track-title);
+  color: var(--nc-ink);
 }
 .overall {
   display: grid;
@@ -59,6 +61,8 @@
 .title {
   margin-top: var(--nc-space-3);
   font-size: var(--nc-fs-section);
+  font-weight: var(--nc-fw-regular);
+  letter-spacing: var(--nc-track-title);
 }
 .meta {
   margin: var(--nc-space-1) 0 var(--nc-space-3);

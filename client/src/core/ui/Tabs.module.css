@@ -1,72 +1,68 @@
+/* Tabs and filter chips are one ruled strip, like the services strip on the landing page. */
 .tabs {
   display: flex;
-  gap: var(--nc-space-1);
-  border-bottom: 1px solid var(--nc-border);
+  border: 1px solid var(--nc-ink-soft);
+  width: fit-content;
+  max-width: 100%;
   overflow-x: auto;
-  overflow-y: hidden; /* the tabs' -1px margin would otherwise add a vertical scrollbar */
+  scrollbar-width: none;
 }
-.tab {
+.tab,
+.chip {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--nc-space-2);
-  padding: var(--nc-space-3) var(--nc-space-4);
-  font: inherit;
-  font-size: var(--nc-fs-small);
-  font-weight: var(--nc-fw-semibold);
+  min-height: 42px;
+  padding: var(--nc-space-2) var(--nc-space-5);
+  font: var(--nc-type-label);
+  letter-spacing: var(--nc-track-label);
+  text-transform: uppercase;
   color: var(--nc-text-2);
   background: none;
   border: 0;
-  border-bottom: 3px solid transparent;
-  margin-bottom: -1px;
   cursor: pointer;
   white-space: nowrap;
+  transition:
+    background var(--nc-dur-fast) var(--nc-ease),
+    color var(--nc-dur-fast) var(--nc-ease);
 }
-.tab:hover {
-  color: var(--nc-navy);
+.tab + .tab {
+  border-left: 1px solid var(--nc-border);
 }
-.tab:focus-visible {
-  outline: none;
-  box-shadow: var(--nc-focus-ring);
-  border-radius: var(--nc-radius-sm);
+.tab:hover,
+.chip:hover {
+  color: var(--nc-ink);
+  background: var(--nc-tint);
 }
-.active {
-  color: var(--nc-navy);
-  border-bottom-color: var(--nc-teal);
+.tab:focus-visible,
+.chip:focus-visible {
+  outline: 2px solid var(--nc-teal-700);
+  outline-offset: -3px;
+  box-shadow: none;
+}
+.active,
+.active:hover,
+.chipOn,
+.chipOn:hover {
+  background: var(--nc-ink);
+  color: var(--nc-on-primary);
 }
 .count {
-  border-radius: var(--nc-radius-full);
-  background: var(--nc-navy-light);
-  color: var(--nc-navy);
-  padding: 0 var(--nc-space-2);
-  font-size: var(--nc-fs-xs);
+  opacity: 0.75;
 }
 
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--nc-space-2);
+  padding: 0 1px 1px 0;
 }
 .chip {
-  font: inherit;
-  font-size: var(--nc-fs-small);
-  font-weight: var(--nc-fw-semibold);
-  color: var(--nc-text-2);
-  background: var(--nc-surface);
-  border: 1px solid var(--nc-border);
-  border-radius: var(--nc-radius-full);
+  margin: 0 -1px -1px 0;
+  min-height: 38px;
   padding: var(--nc-space-2) var(--nc-space-4);
-  min-height: 36px;
-  cursor: pointer;
-}
-.chip:hover {
-  border-color: var(--nc-teal);
-}
-.chip:focus-visible {
-  outline: none;
-  box-shadow: var(--nc-focus-ring);
+  border: 1px solid var(--nc-border);
 }
 .chipOn {
-  background: var(--nc-navy);
-  border-color: var(--nc-navy);
-  color: var(--nc-on-primary);
+  border-color: var(--nc-ink);
 }

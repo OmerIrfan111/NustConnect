@@ -53,7 +53,7 @@ export default function Footer() {
         ))}
       </div>
       <p className={styles.legal}>
-        © {new Date().getFullYear()} NUSTConnect — student project with sample data. Not officially affiliated with or
+        © {new Date().getFullYear()} NUSTConnect, a student project with sample data. Not officially affiliated with or
         endorsed by NUST.
       </p>
     </footer>

@@ -16,9 +16,19 @@ export default function SessionUnavailable({ message, onRetry }) {
         background: 'var(--nc-bg)',
       }}
     >
-      <div style={{ display: 'grid', gap: 'var(--nc-space-4)', justifyItems: 'center', maxWidth: 440, textAlign: 'center' }}>
+      <div
+        style={{
+          display: 'grid',
+          gap: 'var(--nc-space-4)',
+          justifyItems: 'center',
+          maxWidth: 440,
+          textAlign: 'center',
+        }}
+      >
         <LogoMark size={48} />
-        <h1 style={{ fontSize: 'var(--nc-fs-section)', color: 'var(--nc-navy)' }}>We can&apos;t reach NUSTConnect right now</h1>
+        <h1 style={{ fontSize: 'var(--nc-fs-section)', color: 'var(--nc-ink)' }}>
+          We can&apos;t reach NUSTConnect right now
+        </h1>
         <ErrorState message={message || 'The server did not answer. Your session is safe.'} onRetry={onRetry} />
       </div>
     </main>

@@ -12,7 +12,7 @@ every caller in the same commit, and keep all module tests green.
 export default {
   slug: 'rideshare',                       // must equal the folder name
   title: 'RideShare & Trips',
-  nav: [{ label: 'RideShare', path: '/rides', icon: Car, group: 'main', order: 20 }],
+  nav: [{ label: 'RideShare', path: '/rides', icon: Car, group: 'travel', order: 20 }],
   routes: [{ path: '/rides', component: lazy(() => import('./pages/FindRide.jsx')), title: 'Find a Ride' }],
   publicRoutes: [],                        // guests allowed (e.g. /map, /faq)
   adminRoutes: [{ label: 'Rides', path: '/admin/rides', component: AdminRides }],
@@ -24,8 +24,8 @@ export default {
   `routes[]` are signed-in only (AppShell); guests are redirected to `/login?next=…`.
 - `publicRoutes[].layout`: `'adaptive'` (default: AppShell when signed in, visitor shell otherwise), `'visitor'` or `'bare'`.
 - `adminRoutes[]` render inside the admin module's layout (moderators and admins only); `roles` narrows further.
-- `nav[].icon` is a `lucide-react` component. `group: 'main'` holds the 12 designed sidebar items (`order` 10, 20, …, 120);
-  everything else goes in `group: 'more'` (`order` 200+). `roles` hides an item from other roles.
+- `nav[].icon` is a `lucide-react` component. `group` is one of the sidebar blocks in `NAV_GROUPS` (`registry.js`): `home`,
+  `travel`, `trade`, `learn`, `support`, `account`; anything else lands under "More". `order` sorts inside the block. `roles` hides an item from other roles.
 - Allowed `slots`: `topbarSearch` and `topbarNotifications` (provided by `dashboard`), `adminLayout` (provided by `admin`,
   must render `<Outlet />`).
 - The registry reports slug/folder mismatches, duplicate paths and unknown slots; `registry.test.js` fails on them.

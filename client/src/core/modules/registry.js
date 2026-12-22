@@ -6,7 +6,7 @@
  * {
  *   slug: 'rideshare',                 // must equal the folder name
  *   title: 'RideShare',
- *   nav: [{ label, path, icon, group: 'main' | 'more', order, roles? }],
+ *   nav: [{ label, path, icon, group, order, roles? }],     // group: a key of NAV_GROUPS below
  *   routes: [{ path, component, title?, roles? }],          // signed-in only, rendered in AppShell
  *   publicRoutes: [{ path, component, title?, layout? }],   // guests allowed; layout: 'adaptive' (default) | 'bare'
  *   adminRoutes: [{ label, path, component, roles? }],      // rendered inside the admin module's layout
@@ -15,6 +15,16 @@
  */
 
 export const SLOT_NAMES = ['topbarSearch', 'topbarNotifications', 'adminLayout'];
+/** Sidebar blocks, top to bottom. Modules pick one with `nav[].group`; an item without a known group lands in 'other'. */
+export const NAV_GROUPS = [
+  { key: 'home', label: null },
+  { key: 'travel', label: 'Get around' },
+  { key: 'trade', label: 'Share & trade' },
+  { key: 'learn', label: 'Learn & grow' },
+  { key: 'support', label: 'Support' },
+  { key: 'account', label: 'Account' },
+  { key: 'other', label: 'More' },
+];
 export const DEFAULT_ADMIN_ROLES = ['admin', 'moderator'];
 
 const warn = (msg) => {
@@ -63,7 +73,11 @@ export function buildRegistry(globResult) {
 
   const nav = modules
     .flatMap((m) => tag(m.nav, m.slug))
-    .map((item) => ({ group: 'main', order: 1000, ...item }))
+    .map((item) => ({
+      order: 1000,
+      ...item,
+      group: NAV_GROUPS.some((g) => g.key === item.group) ? item.group : 'other',
+    }))
     .sort((a, b) => a.order - b.order || a.label.localeCompare(b.label));
 
   const routes = modules.flatMap((m) => tag(m.routes, m.slug));
@@ -99,10 +113,9 @@ export function buildRegistry(globResult) {
 
   return {
     modules,
-    nav: {
-      main: nav.filter((n) => n.group !== 'more'),
-      more: nav.filter((n) => n.group === 'more'),
-    },
+    nav: NAV_GROUPS.map((g) => ({ ...g, items: nav.filter((n) => n.group === g.key) })).filter(
+      (g) => g.items.length > 0,
+    ),
     routes,
     publicRoutes,
     adminRoutes,

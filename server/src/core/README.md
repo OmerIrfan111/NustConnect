@@ -47,3 +47,4 @@ Prefix every collection with the slug (`rideshare_rides`). Put seed data in `mod
 
 `scheduler.js` runs the `dailyJobs` that modules declare, about once a day each. The last run is stored in `core_jobs`, so it survives
 restarts and a sleeping host. `DAILY_JOBS=false` turns it off.
+| 2026-12-22 | Omer | `stripForwardedPorts`: removes the port that Azure App Service adds to `X-Forwarded-For`, so per-IP limits work there. | First deploy to Azure. |

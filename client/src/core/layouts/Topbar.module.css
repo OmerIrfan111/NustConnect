@@ -6,8 +6,9 @@
   align-items: center;
   gap: var(--nc-space-4);
   min-height: var(--nc-topbar-h);
-  padding: var(--nc-space-3) var(--nc-space-8);
-  background: var(--nc-surface);
+  padding: var(--nc-space-2) var(--nc-space-8);
+  background: var(--nc-paper-veil);
+  backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--nc-border);
 }
 
@@ -21,7 +22,7 @@
   border: 1px solid var(--nc-border);
   border-radius: var(--nc-radius-sm);
   background: var(--nc-surface);
-  color: var(--nc-navy);
+  color: var(--nc-ink);
 }
 
 .searchWrap {
@@ -47,13 +48,14 @@
   border-radius: var(--nc-radius-sm);
   background: var(--nc-bg);
   font-size: var(--nc-fs-small);
-  transition: border-color var(--nc-dur-fast) var(--nc-ease), background var(--nc-dur-fast) var(--nc-ease);
+  transition:
+    border-color var(--nc-dur-fast) var(--nc-ease),
+    background var(--nc-dur-fast) var(--nc-ease);
 }
 .searchInput:focus {
   outline: none;
-  border-color: var(--nc-teal);
+  border-color: var(--nc-ink);
   background: var(--nc-surface);
-  box-shadow: var(--nc-focus-ring);
 }
 
 .bell {
@@ -65,9 +67,8 @@
   display: grid;
   place-items: center;
   border: 1px solid var(--nc-border);
-  border-radius: 10px;
   background: var(--nc-bg);
-  color: var(--nc-navy);
+  color: var(--nc-ink);
 }
 .bellDot {
   position: absolute;
@@ -90,22 +91,20 @@
   gap: 10px;
   padding: 4px 8px 4px 4px;
   border: 0;
-  border-radius: var(--nc-radius-full);
   background: transparent;
 }
 .profileBtn:hover {
-  background: var(--nc-bg);
+  background: var(--nc-tint);
 }
 .avatar {
   width: 36px;
   height: 36px;
-  border-radius: 50%;
+  border-radius: var(--nc-radius-head);
   display: grid;
   place-items: center;
-  background: var(--nc-teal-700);
+  background: var(--nc-ink);
   color: var(--nc-on-primary);
-  font-size: var(--nc-fs-label);
-  font-weight: var(--nc-fw-semibold);
+  font: var(--nc-type-label);
 }
 .profileName {
   font-size: var(--nc-fs-small);
@@ -124,7 +123,7 @@
   min-width: 220px;
   padding: var(--nc-space-2);
   background: var(--nc-surface);
-  border: 1px solid var(--nc-border);
+  border: 1px solid var(--nc-ink);
   border-radius: var(--nc-radius-md);
   box-shadow: var(--nc-shadow-menu);
 }
@@ -154,8 +153,8 @@
   color: var(--nc-text);
 }
 .menuItem:hover {
-  background: var(--nc-bg);
-  color: var(--nc-navy);
+  background: var(--nc-tint);
+  color: var(--nc-ink);
 }
 
 @media (max-width: 1023px) {

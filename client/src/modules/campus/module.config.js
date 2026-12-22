@@ -11,9 +11,9 @@ export default {
   slug: 'campus',
   title: 'Campus Map, Guide & Bill Splitting',
   nav: [
-    { label: 'Campus Map', path: '/map', icon: MapIcon, group: 'main', order: 60 },
-    { label: 'Bill Splitting', path: '/bills', icon: Receipt, group: 'main', order: 100 },
-    { label: 'Freshie Guide', path: '/guide', icon: Compass, group: 'more', order: 250 },
+    { label: 'Campus Map', path: '/map', icon: MapIcon, group: 'travel', order: 40 },
+    { label: 'Bill Splitting', path: '/bills', icon: Receipt, group: 'trade', order: 50 },
+    { label: 'Freshie Guide', path: '/guide', icon: Compass, group: 'travel', order: 50 },
   ],
   routes: [
     { path: '/bills', component: BillsList, title: 'Bill Splitting' },
