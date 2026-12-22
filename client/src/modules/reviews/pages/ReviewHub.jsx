@@ -4,10 +4,10 @@ import { MessageSquareText, PenLine } from 'lucide-react';
 import http from '@core/api/http.js';
 import {
   Button,
-  Card,
   Chips,
   EmptyState,
   ErrorState,
+  FilterPanel,
   Input,
   PageHeader,
   SampleDataBanner,
@@ -106,7 +106,11 @@ export default function ReviewHub() {
 
       <Chips label="Review category" items={TYPES} value={type} onChange={switchTab} />
 
-      <Card as="section" aria-label="Filter reviews" className={styles.filters}>
+      <FilterPanel
+        title="Filter reviews"
+        layout="row"
+        active={['q', 'entityId', 'minRating', 'department'].filter((k) => params.get(k)).length}
+      >
         <Input
           label="Search"
           type="search"
@@ -154,7 +158,7 @@ export default function ReviewHub() {
             </option>
           ))}
         </Input>
-      </Card>
+      </FilterPanel>
 
       <div className={styles.layout}>
         <section className={styles.list} aria-labelledby="rv-count" aria-busy={loading}>

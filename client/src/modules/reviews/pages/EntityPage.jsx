@@ -30,7 +30,9 @@ export default function EntityPage() {
       const { data: body } = await http.get(`/reviews/entities/${id}`);
       setData(body);
     } catch (err) {
-      setError(err?.status === 404 ? 'This place or person does not exist.' : err?.message || 'Could not load the page.');
+      setError(
+        err?.status === 404 ? 'This place or person does not exist.' : err?.message || 'Could not load the page.',
+      );
     }
   }, [id]);
 
@@ -72,7 +74,9 @@ export default function EntityPage() {
       <Link to={`/reviews?type=${entity.type}`} className={styles.back}>
         <ArrowLeft size={16} aria-hidden="true" /> Back to {kind?.label || 'Review Hub'}
       </Link>
-      {entity.isSample && <SampleDataBanner>Sample data: a demo {kind?.singular.toLowerCase()} with example reviews.</SampleDataBanner>}
+      {entity.isSample && (
+        <SampleDataBanner>Sample data: a demo {kind?.singular.toLowerCase()} with example reviews.</SampleDataBanner>
+      )}
 
       <header className={styles.toolbar}>
         <div>
@@ -109,7 +113,7 @@ export default function EntityPage() {
         <RatingBars distribution={distribution} total={entity.reviewCount} />
       </Card>
 
-      <section className={styles.list} aria-labelledby="entity-reviews" aria-busy={listState === 'loading'}>
+      <section className={styles.stack} aria-labelledby="entity-reviews" aria-busy={listState === 'loading'}>
         <div className={styles.toolbar}>
           <h2 id="entity-reviews" className={styles.h2}>
             Reviews

@@ -1,6 +1,6 @@
 import styles from './Layout.module.css';
 
-/** PageHeader: the page heading (32px navy), optional subtitle, and an `actions` slot on the right (buttons). Renders the page's only <h1>. */
+/** PageHeader: the page heading, optional subtitle, an `actions` slot on the right (buttons) and a rule across the page. Renders the page's only <h1>. */
 export function PageHeader({ title, subtitle, actions, className = '' }) {
   return (
     <header className={`${styles.header} ${className}`}>
@@ -65,7 +65,10 @@ export function ErrorState({ message = 'Something went wrong.', onRetry, classNa
 }
 
 /** The mandatory label for demo content (docs/DESIGN.md section 9: all demo data is clearly labelled as sample data). */
-export function SampleDataBanner({ children = 'Sample data: this is demo content, not real activity.', className = '' }) {
+export function SampleDataBanner({
+  children = 'Sample data: this is demo content, not real activity.',
+  className = '',
+}) {
   return (
     <p role="note" className={`${styles.sample} ${className}`}>
       {children}

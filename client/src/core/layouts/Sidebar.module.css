@@ -4,88 +4,111 @@
   height: 100vh;
   width: var(--nc-sidebar-w);
   flex: none;
-  background: var(--nc-navy);
+  background: var(--nc-paper);
+  border-right: 1px solid var(--nc-border);
   display: flex;
   flex-direction: column;
-  overflow: hidden;
 }
 .brand {
-  padding: var(--nc-space-6) var(--nc-space-6) var(--nc-space-5);
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: var(--nc-topbar-h);
+  padding: 0 var(--nc-space-5);
+  border-bottom: 1px solid var(--nc-border);
 }
 .nav {
   flex: 1;
   overflow-y: auto;
-  padding: 0 var(--nc-space-4) var(--nc-space-6);
+  padding: var(--nc-space-3) var(--nc-space-3) var(--nc-space-6);
   scrollbar-width: thin;
-  scrollbar-color: var(--nc-on-navy-scrollbar) transparent;
+  scrollbar-color: var(--nc-border) transparent;
 }
 .list {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: 2px;
 }
 .item {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--nc-space-3);
-  padding: 10px 14px;
-  border-radius: var(--nc-radius-sm);
-  color: var(--nc-text-on-navy);
+  min-height: 33px;
+  padding: var(--nc-space-1) var(--nc-space-2);
+  border: 1px solid transparent;
+  color: var(--nc-text-2-strong);
   font-size: var(--nc-fs-small);
-  transition: background var(--nc-dur-fast) var(--nc-ease), color var(--nc-dur-fast) var(--nc-ease);
+  transition: color var(--nc-dur-fast) var(--nc-ease);
 }
 .item:hover {
-  background: var(--nc-on-navy-hover);
-  color: var(--nc-on-primary);
+  color: var(--nc-ink);
+  background: var(--nc-tint);
+}
+.item:focus-visible {
+  outline: 2px solid var(--nc-teal-700);
+  outline-offset: -2px;
+  box-shadow: none;
 }
 .icon {
   display: grid;
   place-items: center;
   width: 20px;
   height: 20px;
-  color: var(--nc-sidebar-icon);
 }
 .dot {
-  width: 14px;
-  height: 14px;
-  border-radius: 4px;
+  width: 10px;
+  height: 10px;
   background: currentColor;
 }
+/* The open page: an ink outline with corner marks, as in the landing page's services strip. */
 .active,
 .active:hover {
-  background: var(--nc-teal-700);
-  color: var(--nc-on-primary);
-  font-weight: var(--nc-fw-semibold);
+  border-color: var(--nc-ink);
+  background: var(--nc-surface);
+  color: var(--nc-ink);
+  font-weight: var(--nc-fw-medium);
 }
-.active .icon {
-  color: var(--nc-on-primary);
+.active::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  background: var(--nc-brackets);
+  background-repeat: no-repeat;
+  pointer-events: none;
 }
 .groupLabel {
-  margin: var(--nc-space-5) 14px var(--nc-space-2);
-  font-size: var(--nc-fs-xs);
-  font-weight: var(--nc-fw-semibold);
-  letter-spacing: 0.08em;
+  margin: var(--nc-space-3) var(--nc-space-2) var(--nc-space-1);
+  font: var(--nc-type-label);
+  letter-spacing: var(--nc-track-label);
   text-transform: uppercase;
-  color: var(--nc-text-on-navy-muted);
+  color: var(--nc-text-2);
 }
 
-/* Tablet + mobile: off-canvas drawer */
+/* Tablet and phone: a drawer from the left, with taller rows for fingers */
 @media (max-width: 1023px) {
   .sidebar {
     position: fixed;
     left: 0;
     top: 0;
+    height: 100dvh;
+    width: min(300px, 86vw);
     z-index: var(--nc-z-drawer);
     transform: translateX(-100%);
     visibility: hidden; /* keeps the closed drawer out of the tab order */
-    transition: transform var(--nc-dur) var(--nc-ease), visibility 0s linear var(--nc-dur);
+    transition:
+      transform var(--nc-dur) var(--nc-ease),
+      visibility 0s linear var(--nc-dur);
   }
   .open {
     transform: translateX(0);
     visibility: visible;
-    box-shadow: var(--nc-shadow-menu);
-    transition: transform var(--nc-dur) var(--nc-ease), visibility 0s;
+    transition:
+      transform 0.3s var(--nc-ease),
+      visibility 0s;
+  }
+  .item {
+    min-height: 44px;
+    font-size: var(--nc-fs-body);
   }
 }

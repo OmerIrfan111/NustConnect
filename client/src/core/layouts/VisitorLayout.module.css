@@ -2,9 +2,15 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background: var(--nc-paper);
 }
 .main {
   flex: 1;
+}
+/* The landing page's robot canvas is fixed to the screen, so the footer has to sit above it. */
+.page > footer {
+  position: relative;
+  z-index: 1;
 }
 
 .skip {
@@ -12,102 +18,17 @@
   left: var(--nc-space-4);
   top: -48px;
   z-index: var(--nc-z-menu);
-  background: var(--nc-navy);
+  background: var(--nc-ink);
   color: var(--nc-on-primary);
-  padding: var(--nc-space-2) var(--nc-space-4);
-  border-radius: var(--nc-radius-sm);
-  font-size: var(--nc-fs-small);
-  font-weight: var(--nc-fw-semibold);
+  padding: var(--nc-space-3) var(--nc-space-4);
+  font: var(--nc-type-label);
+  text-transform: uppercase;
 }
 .skip:focus {
   top: var(--nc-space-3);
 }
 
-.top {
-  position: sticky;
-  top: 0;
-  z-index: var(--nc-z-sticky);
-  background: var(--nc-surface);
-  border-bottom: 1px solid var(--nc-border);
-}
-.inner {
-  display: flex;
-  align-items: center;
-  gap: var(--nc-space-6);
-  padding: var(--nc-space-4) var(--nc-page-gutter);
-  min-height: 80px;
-}
-.nav {
-  display: flex;
-  align-items: center;
-  gap: 28px;
-  margin-left: auto;
-}
-.link {
-  font-size: var(--nc-fs-small);
-  color: var(--nc-text-2);
-  transition: color var(--nc-dur-fast) var(--nc-ease);
-}
-.link:hover {
-  color: var(--nc-navy);
-}
-.active {
-  color: var(--nc-navy);
-  font-weight: var(--nc-fw-semibold);
-}
-
-.burger {
-  display: none;
-  margin-left: auto;
-  width: 44px;
-  height: 44px;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--nc-border);
-  border-radius: var(--nc-radius-sm);
-  background: var(--nc-surface);
-  color: var(--nc-navy);
-}
-
-@media (max-width: 767px) {
-  .inner {
-    flex-wrap: wrap;
-    min-height: 64px;
-    padding-top: var(--nc-space-3);
-    padding-bottom: var(--nc-space-3);
-  }
-  .burger {
-    display: inline-flex;
-  }
-  .nav {
-    display: none;
-    width: 100%;
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--nc-space-1);
-    padding: var(--nc-space-2) 0 var(--nc-space-3);
-  }
-  .nav.open {
-    display: flex;
-  }
-  .link {
-    padding: var(--nc-space-3) var(--nc-space-2);
-    font-size: var(--nc-fs-body);
-  }
-  .menuButton {
-    margin-top: var(--nc-space-2);
-  }
-}
-
-/* ---------- landing page: the same header on paper, with mono labels and hairlines ---------- */
-.paper {
-  background: var(--nc-paper);
-}
-/* The robot canvas is fixed to the screen, so the footer has to sit above it. */
-.paper > footer {
-  position: relative;
-  z-index: 1;
-}
+/* ---------- announcement bar (landing page) ---------- */
 .announcement {
   display: flex;
   align-items: center;
@@ -137,45 +58,96 @@
   border: 0;
   background: none;
 }
-.paper .top {
+
+/* ---------- header ---------- */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: var(--nc-z-sticky);
   background: var(--nc-paper-veil);
   backdrop-filter: blur(8px);
-  border-color: var(--nc-ink-line);
+  border-bottom: 1px solid var(--nc-ink-line-2);
 }
-.paper .inner {
+.inner {
+  display: flex;
+  align-items: center;
+  gap: var(--nc-space-6);
   min-height: 51px;
-  padding-block: 0;
+  padding: 0 var(--nc-space-6);
 }
-.paper .link {
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  margin-left: auto;
+}
+.link {
   font-family: var(--nc-font-mono);
   font-size: var(--nc-fs-xs);
-  letter-spacing: 0.04em;
+  letter-spacing: var(--nc-track-label);
   text-transform: uppercase;
   color: var(--nc-ink-2);
+  transition: color var(--nc-dur-fast) var(--nc-ease);
 }
-.paper .link:hover,
-.paper .active {
+.link:hover,
+.active {
   color: var(--nc-ink);
 }
-.paper .burger {
-  border-color: var(--nc-ink-line-2);
+.active {
+  font-weight: var(--nc-fw-medium);
+}
+.menuButton {
+  min-height: 36px;
+  padding-block: var(--nc-space-2);
+}
+/* Login and Register share one line, like the ruled cells elsewhere. */
+.menuButton + .menuButton {
+  margin-left: -29px;
+}
+
+.burger {
+  display: none;
+  margin-left: auto;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--nc-ink-soft);
   background: none;
   color: var(--nc-ink);
 }
-@media (min-width: 768px) {
-  .paper .inner {
-    padding-inline: var(--nc-space-6);
-  }
-  .paper .menuButton {
-    min-height: 36px;
-    padding: var(--nc-space-2) var(--nc-space-4);
-  }
-}
+
 @media (max-width: 767px) {
   .announcement {
     padding-left: var(--nc-page-gutter);
   }
-  .paper .link {
+  .inner {
+    flex-wrap: wrap;
+    padding: 0 var(--nc-page-gutter);
+  }
+  .burger {
+    display: inline-flex;
+  }
+  .nav {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 0 0 var(--nc-space-4);
+  }
+  .nav.open {
+    display: flex;
+  }
+  .link {
+    padding: var(--nc-space-3) 0;
     font-size: var(--nc-fs-small);
+    border-top: 1px solid var(--nc-ink-line);
+  }
+  .menuButton {
+    min-height: 44px;
+  }
+  .menuButton + .menuButton {
+    margin: -1px 0 0;
   }
 }

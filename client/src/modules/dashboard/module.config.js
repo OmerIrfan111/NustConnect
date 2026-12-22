@@ -7,8 +7,8 @@ export default {
   slug: 'dashboard',
   title: 'Dashboard, Notifications & Search',
   nav: [
-    { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard, group: 'main', order: 10 },
-    { label: 'Notifications', path: '/notifications', icon: Bell, group: 'main', order: 110 },
+    { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard, group: 'home', order: 10 },
+    { label: 'Notifications', path: '/notifications', icon: Bell, group: 'account', order: 20 },
   ],
   routes: [
     { path: '/dashboard', component: lazy(() => import('./pages/Dashboard.jsx')), title: 'Dashboard' },

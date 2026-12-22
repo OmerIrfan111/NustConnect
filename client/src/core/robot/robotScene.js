@@ -3,7 +3,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 /**
- * The landing page robot, built entirely in code (no model or image files).
+ * The NUSTConnect robot, built entirely in code (no model or image files).
  * Loaded with a dynamic import so three.js is never part of the main bundle.
  *
  * WebGL materials cannot read CSS, so the ceramic, joint and light colours live here. Brand colours come from tokens.css
@@ -292,10 +292,12 @@ function addLights(scene) {
  * Starts the scene on `canvas`.
  * @param {() => number} getProgress  0 = intro, 1 = services, 2 = steps, fractions in between while scrolling
  * @param {string[]} ringColours      gradient stops for the face ring and chest lights
+ * @param {'left' | 'right'} facing    which way the standing robot looks
  * @param {boolean} reducedMotion     no idle, pointer or camera movement: each section just shows its own pose
- * @returns {{ setNumber(n: string): void, dispose(): void }}
+ * @returns {{ setNumber(n: string): void, setEyesClosed(closed: boolean): void, dispose(): void }}
  */
-export function createRobotScene(canvas, { getProgress, ringColours, reducedMotion = false }) {
+export function createRobotScene(canvas, { getProgress, ringColours, facing = 'left', reducedMotion = false }) {
+  const turn = facing === 'right' ? -1 : 1;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -321,7 +323,7 @@ export function createRobotScene(canvas, { getProgress, ringColours, reducedMoti
     if (!w || !h) return;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    zoomOut = w < 900 ? 1.25 : 1;
+    zoomOut = w / h < 1.1 ? 1.25 : 1; // narrow boxes need more distance to fit the arms
     camera.updateProjectionMatrix();
   };
   const observer = new ResizeObserver(resize);
@@ -336,6 +338,7 @@ export function createRobotScene(canvas, { getProgress, ringColours, reducedMoti
   if (!reducedMotion) window.addEventListener('pointermove', onPointer, { passive: true });
 
   let number = '1';
+  let eyesClosed = false;
   let progress = getProgress();
   let elapsed = 0;
   let last = performance.now();
@@ -360,11 +363,11 @@ export function createRobotScene(canvas, { getProgress, ringColours, reducedMoti
     camera.position.set(pointer.sx * 0.25, at('cy') - pointer.sy * 0.1, at('cz') * zoomOut);
     camera.lookAt(0, at('ty'), 0);
     robot.position.y = Math.sin(t * 1.4) * 0.02;
-    robot.rotation.y = at('ry') + pointer.sx * 0.12;
+    robot.rotation.y = at('ry') * turn + pointer.sx * 0.12;
     headPivot.rotation.set(
       at('hx') + pointer.sy * 0.18 + Math.sin(t * 0.9) * 0.02,
-      at('hy') + pointer.sx * 0.45,
-      at('hz') + Math.sin(t * 0.7) * 0.02,
+      at('hy') * turn + pointer.sx * 0.45,
+      at('hz') * turn + Math.sin(t * 0.7) * 0.02,
     );
     for (const { shoulder, forearm, side } of arms) {
       shoulder.rotation.x = Math.sin(t * 1.4 + side) * 0.05;
@@ -373,7 +376,10 @@ export function createRobotScene(canvas, { getProgress, ringColours, reducedMoti
 
     face.show(progress > FACE_SWITCH_AT ? number : '', reducedMotion);
     face.step(dt);
-    if (t > nextBlink) {
+    if (eyesClosed) {
+      face.setBlink(0.08);
+      nextBlink = t;
+    } else if (t > nextBlink) {
       const k = (t - nextBlink) / 0.18;
       face.setBlink(k < 1 ? Math.abs(1 - 2 * k) * 0.9 + 0.1 : 1);
       if (k >= 1) nextBlink = t + 2.5 + Math.random() * 3;
@@ -385,6 +391,10 @@ export function createRobotScene(canvas, { getProgress, ringColours, reducedMoti
   return {
     setNumber(n) {
       number = n;
+    },
+    setEyesClosed(closed) {
+      eyesClosed = closed;
+      if (!closed) face.setBlink(1);
     },
     dispose() {
       cancelAnimationFrame(raf);

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-
-export const prefersReducedMotion = () => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+import { prefersReducedMotion } from '../motion.js';
 
 /** How far the page is through its sections: 0, 1, 2 at each section's top, fractions in between. */
 export function sectionProgress(tops, y) {

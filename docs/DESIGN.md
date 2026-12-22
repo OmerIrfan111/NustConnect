@@ -4,76 +4,80 @@
 > Figma source: https://www.figma.com/design/w48djUFeKM5mkgF7JCW7bu (page 00 design system, page 01 wireframes,
 > page 02 high-fidelity). Images are in `docs/design/`.
 
+> **Redesign, 22 Dec 2026.** Sections 1 to 6 describe the built site. They replace the navy, Inter and rounded-card look of
+> Assignment 2. The wireframes, hi-fi screens and prototype in `docs/design/` are still right about content and flow, but no
+> longer about colour, type or shape. Token values live in `client/src/core/theme/tokens.css`.
+
 ## 1. Design identity
 
-Modern, minimal, professional, trustworthy and student-friendly. Generous white space, rounded cards, subtle borders and
-restrained shadows keep a dense multi-service platform easy to scan. Tagline: **"One campus. One community. Everything connected."**
+Warm paper, ink lines and square corners, with one character: a small 3D robot whose face ring runs from teal to amber. Lines and
+spacing separate things, not shadows or boxes inside boxes. Tagline: **"One campus. One community. Everything connected."**
 
-**Logo:** an original symbol of three connected nodes forming a network (navy rounded square, teal/white nodes) next to the
-wordmark **NUST**Connect ("NUST" bold navy or white, "Connect" teal). It does **not** use the NUST crest or any official identity.
+**The robot** appears on the landing page, the login pages and the dashboard greeting only. It closes its eyes while a password is
+typed, and stands still with reduced motion.
+
+**Logo:** an original symbol of three connected nodes forming a network (ink square, teal and white nodes) next to the wordmark
+**NUST**Connect ("Connect" in teal). It does **not** use the NUST crest or any official identity.
 
 ## 2. Colour tokens
 
-| Token | Hex | Use |
-|-------|-----|-----|
-| `navy` (primary) | `#173B63` | Logo, navigation, headings, primary buttons. White on navy passes WCAG AA. |
-| `teal` (secondary) | `#14B8A6` | Active states, links, supporting actions, highlights |
-| `amber` (accent) | `#F59E0B` | Notifications and important highlights. **Use sparingly.** |
-| `bg` | `#F8FAFC` | Page background |
-| `surface` | `#FFFFFF` | Cards and content surfaces |
-| `text` | `#1E293B` | Headings and body text |
-| `text-2` | `#64748B` | Supporting descriptions |
-| `border` | `#E2E8F0` | Dividers, card borders, inputs |
+| Token | Value | Use |
+|-------|-------|-----|
+| `--nc-ink` | `#141414` | Headings, main buttons, active tabs, avatars, footer |
+| `--nc-paper` / `--nc-bg` | `#EFECE6` | Page background |
+| `--nc-surface` | `#F7F5F1` | Cells, fields and menus: one step lighter than the page |
+| `--nc-tint` | `#E3DFD6` | Neutral fills: image placeholders, hover |
+| `--nc-border` | `#D2CDC2` | Rules, cell borders |
+| `--nc-teal` / `--nc-teal-700` | `#14B8A6` / `#0C6A62` | Accent fills / teal text and button hover |
+| `--nc-teal-light` | `#CDECE6` | Verified badges, image tiles |
+| `--nc-amber`, `-light`, `-ink` | `#F59E0B`, `#F9E3B8`, `#6B4100` | Stars, notifications, sample-data labels. **Use sparingly.** |
+| `--nc-text` / `--nc-text-2` | `#1D1C1A` / `#5D5952` | Body / supporting text |
+| `--nc-danger` | `#AB2A1C` | Errors and destructive actions |
+| `--nc-ring-1..4` | teal to amber | The robot's ring and the framed headline. Nowhere else. |
 
-Tints used in the prototype: `teal-light #D9F5F1`, `navy-light #E3EAF3`, `amber-light #FEF0D3`. Error state: red border (see the Input component).
+All text meets WCAG AA (4.5:1, or 3:1 from 24 px).
 
-## 3. Typography: Inter (single family)
+## 3. Typography
+
+**Schibsted Grotesk** for headings and reading. **IBM Plex Mono**, uppercase at 12 px (`font: var(--nc-type-label)`), for buttons,
+field labels, badges, tabs and table headings.
 
 | Role | Size / weight |
 |------|---------------|
-| Hero / main heading | 40 px Bold |
-| Page heading | 32 px Bold (navy) |
-| Section heading | 24 px SemiBold |
-| Card heading | 18 px SemiBold |
-| Body | 16 px Regular |
-| Supporting text | 14 px Regular (`text-2`) |
-| Button | 14 px SemiBold |
-| Form label | 13 px SemiBold (prototype) |
+| Landing headline, section titles, greeting | `--nc-fs-display`, `-2`, `-3` (fluid), Regular |
+| Page heading | 36 px Regular (32 tablet, 28 phone) |
+| Section heading | 24 px Regular |
+| Card heading | 18 px Medium |
+| Body / supporting text | 16 px / 14 px Regular |
 
-**Exception: the landing page** no longer follows UI-01. It uses a warm paper background, thin grid lines and a 3D robot, with
-Schibsted Grotesk for headings and IBM Plex Mono for labels. Its tokens are `--nc-paper`, `--nc-ink-*`, `--nc-ring-*`,
-`--nc-font-display`, `--nc-font-mono` and `--nc-fs-display*`. Do not use them on other pages.
+## 4. Shape, spacing, elevation
 
-## 4. Shape, spacing, elevation (from the prototype CSS)
+- **Square corners** everywhere. The exceptions are avatars (rounded like the robot's head) and round dots.
+- **No shadows**, except on floating menus. Cells that belong together share one ruled grid (`core/ui/Ruled.module.css`).
+- Active items get four small corner marks (`--nc-brackets`).
+- Page headings sit above a full-width rule (`PageHeader`). Spacing uses the 4 px scale.
 
-- Radius: buttons and inputs **8 px**, cards **12 px**, badges and pills **12 px**, icon tiles 12 px.
-- Card: white, 1 px `border`, padding 20 px, shadow `0 4px 16px rgba(23,59,99,.07)`. Clickable card hover: teal border + `0 8px 24px rgba(23,59,99,.15)`.
-- Button: padding 12 × 20 px, 1.5 px border. Variants: **primary** (navy fill), **secondary** (teal fill), **outline** (white fill, navy text/border), **disabled** (grey).
-- Input: padding 12 × 14 px, 1 px border, focus outline 2 px teal.
-- Page horizontal padding 80 px on desktop (landing). Grids: 3-col and 4-col with 16–20 px gaps.
-
-## 5. Component library (design board §6)
+## 5. Component library (`@core/ui`)
 
 | Component | Variants / notes |
 |-----------|------------------|
-| Button | primary, secondary, outline, disabled |
-| Sidebar nav item | active (navy pill, white text) / inactive |
-| SearchBar | default, focused (teal border). Placeholder "Search services, rides, items…" |
-| Input | empty, filled, error ("Invalid email", red border). Label above. |
-| Badge | Verified Student (teal, ✓), New (amber), Available (navy), Full (grey) |
-| StarRating | 0–5 stars, amber. Must support half values. |
-| ServiceCard | icon tile + title + description, hover state with teal border |
-| ProductCard | image placeholder, title, price "PKR 2,500", meta "Good condition · Seller name". Selected/hover state with amber border. |
-| RideCard | avatar, "Name · ✓ Verified", route "Islamabad F-10 → NUST H-12", "8:00 AM · PKR 250", seats badge ("2 seats available" teal / "Full" grey) |
-| ProfileChip | avatar + name + "BSCS · Batch 2023" |
+| Button | **primary** (ink fill, teal on hover), **outline** (ink line), **secondary**, **danger**, disabled. `arrow` adds the arrow. One primary per area. |
+| Sidebar nav item | Grouped under small mono headings. Active: lighter cell with corner marks. |
+| SearchBar, Input | 46 px high, mono label above, ink border on focus, red border and message on error |
+| FilterPanel | Side column or row on desktop, a "Filters (n)" button under 1024 px |
+| Tabs, Chips | Joined square cells, active one filled with ink |
+| Badge | Verified Student (teal, ✓), New (amber), Available (ink), Full (neutral) |
+| StarRating | 0–5 stars, amber, half values |
+| PageHeader | Title, one line of help, actions on the right |
+| Ruled grid / list | For every board of items: rides, listings, trips, reviews |
 | Notification dot | small amber circle with a count |
 
 ## 6. Navigation
 
-- **Visitor (top bar):** logo, Home, Explore Services, About, Login, Register (button).
-- **Signed-in (left sidebar):** Dashboard, RideShare, Marketplace, Review Hub, Opportunities, Campus Map, Lost & Found,
-  Help Box, Complaints, Bill Splitting, Notifications, Settings. A **top bar** holds global search, the notification bell and the profile menu.
-- Extra entries (Trips, SkillSwap, Donations, FAQ, Admin) come from module manifests under a "More" group.
+- **Visitor (top bar):** logo, Home, Explore Services, About, Login, Register.
+- **Signed-in (left sidebar, a drawer under 1024 px):** Dashboard, then the groups *Get around*, *Share & trade*, *Learn & grow*,
+  *Support* and *Account*. A **top bar** holds global search, the notification bell and the profile menu.
+- Items come from module manifests; the groups are `NAV_GROUPS` in `core/modules/registry.js` (see `CONTRACTS.md`).
 
 ## 7. Sitemap & user journeys
 
@@ -111,7 +115,7 @@ pattern as the default layout.
 
 **Prototype:** open `docs/design/prototype/index.html` in a browser. Screens are switched by `data-go` ids: `landing`,
 `login`, `register`, `about`, `dashboard`, `rides`, `ride`, `rideok`, `market`, `product`, `reviews`, `write`, `reviewok`,
-`soon`. Its CSS (`:root` variables) is a good reference for exact spacing and shadows.
+`soon`. Use it for content and flow, not for colours or shapes.
 
 ## 9. Rules
 

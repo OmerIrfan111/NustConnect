@@ -5,9 +5,16 @@ import { useAuth } from '../useAuth.js';
 import Field from '../components/Field.jsx';
 import { DEPARTMENTS } from './Register.jsx';
 import form from '../components/form.module.css';
+import { PageHeader } from '@core/ui';
 import styles from '../components/account.module.css';
 
-const initials = (name = '') => name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('');
+const initials = (name = '') =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0].toUpperCase())
+    .join('');
 
 /**
  * My Profile: view and edit name, department, batch and avatar.
@@ -54,14 +61,17 @@ function ProfileForm() {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) return setMessage({ kind: 'error', text: 'Upload a JPEG, PNG or WebP image.' });
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type))
+      return setMessage({ kind: 'error', text: 'Upload a JPEG, PNG or WebP image.' });
     if (file.size > 2 * 1024 * 1024) return setMessage({ kind: 'error', text: 'Image must be 2 MB or smaller.' });
 
     const body = new FormData();
     body.append('avatar', file);
     setMessage({ kind: '', text: '' });
     try {
-      const { data } = await http.post('/auth/profile/avatar', body, { headers: { 'Content-Type': 'multipart/form-data' } });
+      const { data } = await http.post('/auth/profile/avatar', body, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
       setUser(data.user);
       setMessage({ kind: 'ok', text: 'Photo updated.' });
     } catch (err) {
@@ -71,7 +81,7 @@ function ProfileForm() {
 
   return (
     <div className={styles.page}>
-      <h1 className={styles.title}>My Profile</h1>
+      <PageHeader title="My Profile" />
 
       <div className={styles.card}>
         <div className={styles.identity}>
@@ -90,7 +100,15 @@ function ProfileForm() {
             </span>
           </div>
         </div>
-        <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={onAvatar} className="nc-sr-only" aria-label="Upload profile photo" tabIndex={-1} />
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={onAvatar}
+          className="nc-sr-only"
+          aria-label="Upload profile photo"
+          tabIndex={-1}
+        />
         <button type="button" className={styles.outline} onClick={() => fileRef.current?.click()}>
           Change photo
         </button>
@@ -98,13 +116,22 @@ function ProfileForm() {
 
       <form onSubmit={save} noValidate className={`${styles.card} ${form.form}`}>
         {message.text && (
-          <p role={message.kind === 'error' ? 'alert' : 'status'} className={message.kind === 'error' ? form.alert : styles.ok}>
+          <p
+            role={message.kind === 'error' ? 'alert' : 'status'}
+            className={message.kind === 'error' ? form.alert : styles.ok}
+          >
             {message.text}
           </p>
         )}
         <Field label="Full name" value={values.name} onChange={set('name')} error={errors.name} autoComplete="name" />
         <Field label="Email" value={user.email} readOnly hint="Your NUST email cannot be changed." />
-        <Field label="Department / School" as="select" value={values.department} onChange={set('department')} error={errors.department}>
+        <Field
+          label="Department / School"
+          as="select"
+          value={values.department}
+          onChange={set('department')}
+          error={errors.department}
+        >
           <option value="">Select…</option>
           {DEPARTMENTS.map((d) => (
             <option key={d} value={d}>

@@ -14,7 +14,6 @@
   background: var(--nc-surface);
   border: 1px solid var(--nc-border);
   border-radius: var(--nc-radius-md);
-  box-shadow: var(--nc-shadow-card);
 }
 .search > * {
   min-width: 0;
@@ -26,24 +25,9 @@
 /* Filters panel + results, as in WF-03 */
 .layout {
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
+  grid-template-columns: 236px minmax(0, 1fr);
   gap: var(--nc-space-6);
   align-items: start;
-}
-.filters {
-  display: grid;
-  gap: var(--nc-space-1);
-  padding: var(--nc-space-5);
-  background: var(--nc-surface);
-  border: 1px solid var(--nc-border);
-  border-radius: var(--nc-radius-md);
-  box-shadow: var(--nc-shadow-card);
-  position: sticky;
-  top: calc(var(--nc-topbar-h) + var(--nc-space-4));
-}
-.filtersTitle {
-  font-size: var(--nc-fs-card);
-  margin-bottom: var(--nc-space-3);
 }
 .results {
   display: grid;
@@ -54,11 +38,11 @@
   font-size: var(--nc-fs-card);
 }
 .list {
+  composes: list from '../../../core/ui/Ruled.module.css';
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: var(--nc-space-4);
 }
 
 @media (max-width: 1023px) {
@@ -71,20 +55,10 @@
   .layout {
     grid-template-columns: minmax(0, 1fr);
   }
-  .filters {
-    position: static;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--nc-space-4);
-  }
-  .filtersTitle {
-    grid-column: 1 / -1;
-    margin-bottom: 0;
-  }
 }
 
 @media (max-width: 767px) {
-  .search,
-  .filters {
+  .search {
     grid-template-columns: minmax(0, 1fr);
   }
 }

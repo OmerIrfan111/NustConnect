@@ -1,5 +1,6 @@
 import { useLoad } from '../useLoad.js';
 import { pkr } from '../format.js';
+import { PageHeader } from '@core/ui';
 import styles from '../components/ui.module.css';
 
 const MODULE_LABELS = {
@@ -33,10 +34,10 @@ export default function Analytics() {
 
   return (
     <div className={styles.page}>
-      <div>
-        <h1 className={styles.title}>Analytics</h1>
-        <p className={styles.lead}>Platform-wide counts only. No names, emails or activity of individual students.</p>
-      </div>
+      <PageHeader
+        title="Analytics"
+        subtitle="Platform-wide counts only. No names, emails or activity of individual students."
+      />
 
       {state === 'loading' && <p className={styles.note}>Loading…</p>}
       {state === 'error' && (
@@ -77,7 +78,7 @@ export default function Analytics() {
             ) : (
               <div className={styles.grid}>
                 {data.modules.map((m) => (
-                  <div key={m.module} className={styles.card}>
+                  <div key={`${m.module}-${m.label}`} className={styles.card}>
                     <p className={styles.muted} style={{ margin: 0 }}>
                       {moduleLabel(m.module)} · {m.label}
                     </p>

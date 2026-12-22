@@ -2,6 +2,7 @@ import { Fragment, useMemo, useState } from 'react';
 import http from '@core/api/http.js';
 import { useLoad } from '../useLoad.js';
 import { shortDate } from '../format.js';
+import { PageHeader } from '@core/ui';
 import styles from '../components/ui.module.css';
 
 const FILTERS = [
@@ -31,7 +32,14 @@ export default function Reports() {
   const [draft, setDraft] = useState({ q: '', reason: '', type: '' });
   const [applied, setApplied] = useState({ q: '', reason: '', type: '' });
   const params = useMemo(
-    () => ({ status, page, limit: PAGE, ...(applied.q ? { q: applied.q } : {}), ...(applied.reason ? { reason: applied.reason } : {}), ...(applied.type ? { type: applied.type } : {}) }),
+    () => ({
+      status,
+      page,
+      limit: PAGE,
+      ...(applied.q ? { q: applied.q } : {}),
+      ...(applied.reason ? { reason: applied.reason } : {}),
+      ...(applied.type ? { type: applied.type } : {}),
+    }),
     [status, page, applied],
   );
   const { data, state, error, reload } = useLoad('/admin/reports', params);
@@ -77,29 +85,50 @@ export default function Reports() {
 
   return (
     <div className={styles.page}>
-      <div>
-        <h1 className={styles.title}>Moderation queue</h1>
-        <p className={styles.lead}>Content reported by students. Every action is written to the audit log.</p>
-      </div>
+      <PageHeader
+        title="Moderation queue"
+        subtitle="Content reported by students. Every action is written to the audit log."
+      />
 
       {message.text && (
-        <p role={message.kind === 'error' ? 'alert' : 'status'} className={message.kind === 'error' ? styles.alert : styles.okNote}>
+        <p
+          role={message.kind === 'error' ? 'alert' : 'status'}
+          className={message.kind === 'error' ? styles.alert : styles.okNote}
+        >
           {message.text}
         </p>
       )}
 
-      <form onSubmit={applyFilters} role="search" aria-label="Filter reports" className={styles.head} style={{ alignItems: 'flex-end' }}>
+      <form
+        onSubmit={applyFilters}
+        role="search"
+        aria-label="Filter reports"
+        className={styles.head}
+        style={{ alignItems: 'flex-end' }}
+      >
         <div className={styles.field} style={{ flex: 1, minWidth: 200 }}>
           <label htmlFor="rq" className={styles.label}>
             Search
           </label>
-          <input id="rq" className={styles.input} value={draft.q} onChange={(e) => setDraft((d) => ({ ...d, q: e.target.value }))} placeholder="Content id, type or details" maxLength={100} />
+          <input
+            id="rq"
+            className={styles.input}
+            value={draft.q}
+            onChange={(e) => setDraft((d) => ({ ...d, q: e.target.value }))}
+            placeholder="Content id, type or details"
+            maxLength={100}
+          />
         </div>
         <div className={styles.field}>
           <label htmlFor="rreason" className={styles.label}>
             Reason
           </label>
-          <select id="rreason" className={styles.input} value={draft.reason} onChange={(e) => setDraft((d) => ({ ...d, reason: e.target.value }))}>
+          <select
+            id="rreason"
+            className={styles.input}
+            value={draft.reason}
+            onChange={(e) => setDraft((d) => ({ ...d, reason: e.target.value }))}
+          >
             <option value="">Any</option>
             {REASONS.map((r) => (
               <option key={r} value={r}>
@@ -112,7 +141,12 @@ export default function Reports() {
           <label htmlFor="rtype" className={styles.label}>
             Content type
           </label>
-          <select id="rtype" className={styles.input} value={draft.type} onChange={(e) => setDraft((d) => ({ ...d, type: e.target.value }))}>
+          <select
+            id="rtype"
+            className={styles.input}
+            value={draft.type}
+            onChange={(e) => setDraft((d) => ({ ...d, type: e.target.value }))}
+          >
             <option value="">Any</option>
             {TYPES.map((t) => (
               <option key={t} value={t}>
@@ -133,7 +167,14 @@ export default function Reports() {
 
       <div className={styles.tabs} role="tablist" aria-label="Report status">
         {FILTERS.map(([key, label]) => (
-          <button key={key} type="button" role="tab" aria-selected={status === key} className={`${styles.tab} ${status === key ? styles.tabActive : ''}`} onClick={() => pick(key)}>
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={status === key}
+            className={`${styles.tab} ${status === key ? styles.tabActive : ''}`}
+            onClick={() => pick(key)}
+          >
             {label}
           </button>
         ))}
@@ -148,7 +189,9 @@ export default function Reports() {
           </button>
         </p>
       )}
-      {state === 'ready' && data.items.length === 0 && <p className={styles.note}>{filtered ? 'No reports match these filters.' : 'No reports here.'}</p>}
+      {state === 'ready' && data.items.length === 0 && (
+        <p className={styles.note}>{filtered ? 'No reports match these filters.' : 'No reports here.'}</p>
+      )}
 
       {state === 'ready' && data.items.length > 0 && (
         <div className={styles.tableWrap}>
@@ -184,7 +227,16 @@ export default function Reports() {
                       <td>{shortDate(r.createdAt)}</td>
                       <td>
                         {actions.length > 0 && (
-                          <button type="button" className={styles.link} style={{ background: 'none', border: 0, cursor: 'pointer' }} aria-expanded={openId === r.id} onClick={() => { setOpenId(openId === r.id ? null : r.id); setNote(''); }}>
+                          <button
+                            type="button"
+                            className={styles.link}
+                            style={{ background: 'none', border: 0, cursor: 'pointer' }}
+                            aria-expanded={openId === r.id}
+                            onClick={() => {
+                              setOpenId(openId === r.id ? null : r.id);
+                              setNote('');
+                            }}
+                          >
                             {openId === r.id ? 'Close' : 'Take action'}
                           </button>
                         )}
@@ -197,10 +249,22 @@ export default function Reports() {
                             <label htmlFor={`note-${r.id}`} className={styles.label}>
                               Note (optional, saved in the audit log)
                             </label>
-                            <input id={`note-${r.id}`} className={styles.input} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} />
+                            <input
+                              id={`note-${r.id}`}
+                              className={styles.input}
+                              value={note}
+                              onChange={(e) => setNote(e.target.value)}
+                              maxLength={500}
+                            />
                             <div className={styles.head} style={{ justifyContent: 'flex-start' }}>
                               {actions.map((a) => (
-                                <button key={a} type="button" className={`${styles.btn} ${a === 'dismiss' ? styles.btnOutline : ''}`} disabled={busy} onClick={() => act(r, a)}>
+                                <button
+                                  key={a}
+                                  type="button"
+                                  className={`${styles.btn} ${a === 'dismiss' ? styles.btnOutline : ''}`}
+                                  disabled={busy}
+                                  onClick={() => act(r, a)}
+                                >
                                   {LABEL[a]}
                                 </button>
                               ))}
@@ -219,13 +283,23 @@ export default function Reports() {
 
       {state === 'ready' && pages > 1 && (
         <div className={styles.pager}>
-          <button type="button" className={`${styles.btn} ${styles.btnOutline}`} disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+          <button
+            type="button"
+            className={`${styles.btn} ${styles.btnOutline}`}
+            disabled={page <= 1}
+            onClick={() => setPage((p) => p - 1)}
+          >
             Previous
           </button>
           <span>
             Page {page} of {pages}
           </span>
-          <button type="button" className={`${styles.btn} ${styles.btnOutline}`} disabled={page >= pages} onClick={() => setPage((p) => p + 1)}>
+          <button
+            type="button"
+            className={`${styles.btn} ${styles.btnOutline}`}
+            disabled={page >= pages}
+            onClick={() => setPage((p) => p + 1)}
+          >
             Next
           </button>
         </div>

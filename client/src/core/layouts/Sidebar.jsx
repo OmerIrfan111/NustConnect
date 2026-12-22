@@ -14,7 +14,7 @@ function NavItem({ item, onNavigate }) {
         className={({ isActive }) => `${styles.item} ${isActive ? styles.active : ''}`}
       >
         <span className={styles.icon} aria-hidden="true">
-          {Icon ? <Icon size={18} strokeWidth={2} /> : <span className={styles.dot} />}
+          {Icon ? <Icon size={17} strokeWidth={1.6} /> : <span className={styles.dot} />}
         </span>
         <span className={styles.label}>{item.label}</span>
       </NavLink>
@@ -22,33 +22,33 @@ function NavItem({ item, onNavigate }) {
   );
 }
 
-/** Sidebar built entirely from module manifests (registry.nav). */
+/** Sidebar built entirely from module manifests: one block per nav group (registry.nav). */
 export default function Sidebar({ open, onNavigate, id }) {
   const { user } = useAuth();
-  const main = visibleFor(registry.nav.main, user?.role);
-  const more = visibleFor(registry.nav.more, user?.role);
+  const groups = registry.nav
+    .map((g) => ({ ...g, items: visibleFor(g.items, user?.role) }))
+    .filter((g) => g.items.length > 0);
 
   return (
     <aside id={id} className={`${styles.sidebar} ${open ? styles.open : ''}`} aria-label="Sidebar">
       <div className={styles.brand}>
-        <Logo onDark to="/dashboard" onClick={onNavigate} />
+        <Logo to="/dashboard" size={28} onClick={onNavigate} />
       </div>
       <nav className={styles.nav} aria-label="Modules">
-        <ul className={styles.list}>
-          {main.map((item) => (
-            <NavItem key={item.path} item={item} onNavigate={onNavigate} />
-          ))}
-        </ul>
-        {more.length > 0 && (
-          <>
-            <p className={styles.groupLabel}>More</p>
-            <ul className={styles.list}>
-              {more.map((item) => (
+        {groups.map((g) => (
+          <div key={g.key}>
+            {g.label && (
+              <p id={`nav-${g.key}`} className={styles.groupLabel}>
+                {g.label}
+              </p>
+            )}
+            <ul className={styles.list} aria-labelledby={g.label ? `nav-${g.key}` : undefined}>
+              {g.items.map((item) => (
                 <NavItem key={item.path} item={item} onNavigate={onNavigate} />
               ))}
             </ul>
-          </>
-        )}
+          </div>
+        ))}
       </nav>
     </aside>
   );

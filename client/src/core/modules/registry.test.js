@@ -17,21 +17,24 @@ describe('buildRegistry', () => {
   it('collects nav, routes and slots from every manifest', () => {
     const r = buildRegistry({
       ...mod('b', {
-        nav: [{ label: 'B', path: '/b', order: 20 }],
+        nav: [{ label: 'B', path: '/b', group: 'travel', order: 20 }],
         routes: [{ path: '/b', component: C }],
       }),
       ...mod('a', {
         nav: [
-          { label: 'A', path: '/a', order: 10 },
-          { label: 'A more', path: '/a2', group: 'more', order: 5 },
+          { label: 'A', path: '/a', group: 'travel', order: 10 },
+          { label: 'A loose', path: '/a2', group: 'typo', order: 5 },
         ],
         publicRoutes: [{ path: '/a', component: C }],
         slots: { topbarSearch: C },
       }),
     });
     expect(r.errors).toEqual([]);
-    expect(r.nav.main.map((n) => n.label)).toEqual(['A', 'B']);
-    expect(r.nav.more.map((n) => n.label)).toEqual(['A more']);
+    // Groups keep their fixed order, empty ones are left out, and an unknown group falls back to 'other'.
+    expect(r.nav.map((g) => [g.key, g.items.map((n) => n.label)])).toEqual([
+      ['travel', ['A', 'B']],
+      ['other', ['A loose']],
+    ]);
     expect(r.routes).toHaveLength(1);
     expect(r.routes[0].module).toBe('b');
     expect(r.publicRoutes[0].module).toBe('a');
@@ -86,20 +89,14 @@ describe('real module manifests', () => {
     ]);
   });
 
-  it('exposes the 12 designed sidebar items in design order', () => {
-    expect(registry.nav.main.map((n) => n.label)).toEqual([
-      'Dashboard',
-      'RideShare',
-      'Marketplace',
-      'Review Hub',
-      'Opportunities',
-      'Campus Map',
-      'Lost & Found',
-      'Help Box',
-      'Complaints',
-      'Bill Splitting',
-      'Notifications',
-      'Settings',
+  it('puts every sidebar item in a named group', () => {
+    expect(registry.nav.map((g) => [g.label, g.items.map((n) => n.label)])).toEqual([
+      [null, ['Dashboard']],
+      ['Get around', ['RideShare', 'Trips & Meetups', 'Campus Map', 'Freshie Guide']],
+      ['Share & trade', ['Marketplace', 'SkillSwap', 'Lost & Found', 'Bill Splitting']],
+      ['Learn & grow', ['Review Hub', 'Opportunities', 'Alumni']],
+      ['Support', ['Help Box', 'Complaints', 'FAQ', 'Donations']],
+      ['Account', ['Notifications', 'Settings', 'Admin']],
     ]);
   });
 });

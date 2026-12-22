@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../useAuth.js';
 import AuthLayout from '../components/AuthLayout.jsx';
@@ -6,7 +7,19 @@ import Field from '../components/Field.jsx';
 import styles from '../components/form.module.css';
 
 export const DEPARTMENTS = [
-  'SEECS', 'SMME', 'SCEE', 'NBS', 'S3H', 'SADA', 'SNS', 'SCME', 'NICE', 'ASAB', 'IGIS', 'SINES', 'Other',
+  'SEECS',
+  'SMME',
+  'SCEE',
+  'NBS',
+  'S3H',
+  'SADA',
+  'SNS',
+  'SCME',
+  'NICE',
+  'ASAB',
+  'IGIS',
+  'SINES',
+  'Other',
 ];
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -18,11 +31,13 @@ export function validate(f) {
   if (f.name.trim().length < 2) e.name = 'Enter your full name';
   const email = f.email.trim().toLowerCase();
   if (!EMAIL_RE.test(email)) e.email = 'Invalid email';
-  else if (!NUST_DOMAINS.includes(email.split('@').pop())) e.email = 'Use your NUST email, for example name@students.nust.edu.pk';
+  else if (!NUST_DOMAINS.includes(email.split('@').pop()))
+    e.email = 'Use your NUST email, for example name@students.nust.edu.pk';
   if (!f.department) e.department = 'Select your department or school';
   if (!/^\d{4}$/.test(f.batch.trim())) e.batch = 'Enter your batch year, for example 2023';
   if (f.password.length < 8) e.password = 'Password must be at least 8 characters';
-  else if (!/[A-Za-z]/.test(f.password) || !/\d/.test(f.password)) e.password = 'Password must contain a letter and a number';
+  else if (!/[A-Za-z]/.test(f.password) || !/\d/.test(f.password))
+    e.password = 'Password must contain a letter and a number';
   if (f.confirmPassword !== f.password) e.confirmPassword = 'Passwords do not match';
   if (!f.acceptTerms) e.acceptTerms = 'You must accept the Terms and Privacy Policy';
   return e;
@@ -33,7 +48,13 @@ export default function Register() {
   const { register, isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({
-    name: '', email: '', department: '', batch: '', password: '', confirmPassword: '', acceptTerms: false,
+    name: '',
+    email: '',
+    department: '',
+    batch: '',
+    password: '',
+    confirmPassword: '',
+    acceptTerms: false,
   });
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
@@ -41,7 +62,8 @@ export default function Register() {
 
   if (isAuthenticated && !busy) return <Navigate to="/dashboard" replace />;
 
-  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
+  const set = (key) => (e) =>
+    setForm((f) => ({ ...f, [key]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
 
   async function onSubmit(e) {
     e.preventDefault();
@@ -52,7 +74,12 @@ export default function Register() {
 
     setBusy(true);
     try {
-      const account = await register({ ...form, name: form.name.trim(), email: form.email.trim(), batch: form.batch.trim() });
+      const account = await register({
+        ...form,
+        name: form.name.trim(),
+        email: form.email.trim(),
+        batch: form.batch.trim(),
+      });
       navigate(account.verified ? '/dashboard' : '/verify', { replace: true });
     } catch (err) {
       // Per-field messages from the server (for example a non-NUST email or a duplicate account).
@@ -67,9 +94,7 @@ export default function Register() {
   return (
     <AuthLayout>
       <h2 className={styles.title}>Join the NUST Community</h2>
-      <p className={styles.lead}>
-        Institutional email verification is required to keep our community trusted.
-      </p>
+      <p className={styles.lead}>Institutional email verification is required to keep our community trusted.</p>
 
       {formError && (
         <p role="alert" className={styles.alert}>
@@ -78,7 +103,14 @@ export default function Register() {
       )}
 
       <form onSubmit={onSubmit} noValidate className={styles.form}>
-        <Field label="Full Name" autoComplete="name" placeholder="Ahmed Khan" value={form.name} onChange={set('name')} error={errors.name} />
+        <Field
+          label="Full Name"
+          autoComplete="name"
+          placeholder="Ahmed Khan"
+          value={form.name}
+          onChange={set('name')}
+          error={errors.name}
+        />
         <Field
           label="NUST Email Address"
           type="email"
@@ -88,7 +120,13 @@ export default function Register() {
           onChange={set('email')}
           error={errors.email}
         />
-        <Field label="Department / School" as="select" value={form.department} onChange={set('department')} error={errors.department}>
+        <Field
+          label="Department / School"
+          as="select"
+          value={form.department}
+          onChange={set('department')}
+          error={errors.department}
+        >
           <option value="">Select…</option>
           {DEPARTMENTS.map((d) => (
             <option key={d} value={d}>
@@ -141,7 +179,7 @@ export default function Register() {
           {errors.acceptTerms && <p className={styles.error}>{errors.acceptTerms}</p>}
         </div>
         <button type="submit" className={styles.submit} disabled={busy}>
-          {busy ? 'Creating account…' : 'Create Account'}
+          {busy ? 'Creating account…' : 'Create Account'} <ArrowRight size={16} strokeWidth={1.8} aria-hidden="true" />
         </button>
       </form>
 

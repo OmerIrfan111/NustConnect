@@ -13,16 +13,14 @@
 .searchInput {
   width: 100%;
   padding: 10px 14px 10px 40px;
-  border: 1px solid var(--nc-border);
+  border: 1px solid var(--nc-ink-soft);
   border-radius: var(--nc-radius-sm);
-  background: var(--nc-bg);
+  background: transparent;
   font-size: var(--nc-fs-small);
 }
 .searchInput:focus {
-  outline: none;
-  border-color: var(--nc-teal);
-  background: var(--nc-surface);
-  box-shadow: var(--nc-focus-ring);
+  border-color: var(--nc-ink);
+  outline: 1px solid var(--nc-ink);
 }
 
 /* Bell */
@@ -38,9 +36,9 @@
   display: grid;
   place-items: center;
   border: 1px solid var(--nc-border);
-  border-radius: 10px;
+  border-radius: var(--nc-radius-sm);
   background: var(--nc-bg);
-  color: var(--nc-navy);
+  color: var(--nc-ink);
   cursor: pointer;
 }
 .bell:focus-visible {
@@ -57,10 +55,10 @@
   display: grid;
   place-items: center;
   border-radius: var(--nc-radius-full);
-  background: var(--nc-amber);
-  color: var(--nc-text); /* as the prototype's amber badge; 6.7:1 */
+  background: var(--nc-ring-2);
+  color: var(--nc-ink);
   font-size: 11px;
-  font-weight: var(--nc-fw-bold);
+  font-weight: var(--nc-fw-semibold);
   border: 2px solid var(--nc-bg);
   box-sizing: content-box;
 }
@@ -73,7 +71,7 @@
   z-index: var(--nc-z-menu);
   width: min(380px, calc(100vw - 32px));
   background: var(--nc-surface);
-  border: 1px solid var(--nc-border);
+  border: 1px solid var(--nc-ink);
   border-radius: var(--nc-radius-md);
   box-shadow: var(--nc-shadow-menu);
   padding: var(--nc-space-3);
@@ -132,7 +130,7 @@
 }
 .item:hover,
 .item:focus-visible {
-  background: var(--nc-bg);
+  background: var(--nc-tint);
   outline: none;
 }
 .unread {

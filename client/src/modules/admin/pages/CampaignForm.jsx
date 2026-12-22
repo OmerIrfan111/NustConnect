@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import http from '@core/api/http.js';
+import { PageHeader } from '@core/ui';
 import styles from '../components/ui.module.css';
 
 const EMPTY = { title: '', description: '', goalAmount: '', status: 'active', deadline: '' };
@@ -84,7 +85,7 @@ export default function CampaignForm() {
 
   return (
     <div className={styles.page}>
-      <h1 className={styles.title}>{id ? 'Edit campaign' : 'New campaign'}</h1>
+      <PageHeader title={id ? 'Edit campaign' : 'New campaign'} />
       {formError && (
         <p className={styles.alert} role="alert">
           {formError}
@@ -92,13 +93,32 @@ export default function CampaignForm() {
       )}
       <form onSubmit={onSubmit} noValidate className={styles.form}>
         <Field id="c-title" label="Title" error={errors.title}>
-          <input id="c-title" className={cls('title')} value={form.title} onChange={set('title')} aria-invalid={errors.title ? 'true' : undefined} />
+          <input
+            id="c-title"
+            className={cls('title')}
+            value={form.title}
+            onChange={set('title')}
+            aria-invalid={errors.title ? 'true' : undefined}
+          />
         </Field>
         <Field id="c-desc" label="Description" error={errors.description}>
-          <textarea id="c-desc" className={cls('description')} rows={4} value={form.description} onChange={set('description')} />
+          <textarea
+            id="c-desc"
+            className={cls('description')}
+            rows={4}
+            value={form.description}
+            onChange={set('description')}
+          />
         </Field>
         <Field id="c-goal" label="Goal (PKR)" error={errors.goalAmount}>
-          <input id="c-goal" type="number" min="1" className={cls('goalAmount')} value={form.goalAmount} onChange={set('goalAmount')} />
+          <input
+            id="c-goal"
+            type="number"
+            min="1"
+            className={cls('goalAmount')}
+            value={form.goalAmount}
+            onChange={set('goalAmount')}
+          />
         </Field>
         <Field id="c-status" label="Status" error={errors.status}>
           <select id="c-status" className={cls('status')} value={form.status} onChange={set('status')}>
@@ -108,7 +128,13 @@ export default function CampaignForm() {
           </select>
         </Field>
         <Field id="c-deadline" label="Deadline (optional)" error={errors.deadline}>
-          <input id="c-deadline" type="date" className={cls('deadline')} value={form.deadline} onChange={set('deadline')} />
+          <input
+            id="c-deadline"
+            type="date"
+            className={cls('deadline')}
+            value={form.deadline}
+            onChange={set('deadline')}
+          />
         </Field>
         <div className={styles.head} style={{ justifyContent: 'flex-start' }}>
           <button type="submit" className={styles.btn} disabled={busy}>

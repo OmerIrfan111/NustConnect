@@ -31,7 +31,7 @@
   border: 0;
   background: none;
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: var(--nc-radius-sm);
   line-height: 0;
 }
 .btn:focus-visible {

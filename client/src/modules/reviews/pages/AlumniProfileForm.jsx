@@ -26,7 +26,10 @@ export function validate(f) {
   if (f.batch && !/^(19|20)\d{2}$/.test(f.batch.trim())) e.batch = 'Batch is a year, e.g. 2019';
   if (f.contactPreference === 'email' && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(f.contactValue.trim()))
     e.contactValue = 'Enter a valid email address';
-  if (f.contactPreference === 'linkedin' && !/^https:\/\/(www\.)?linkedin\.com\/in\/[A-Za-z0-9_-]+\/?$/.test(f.contactValue.trim()))
+  if (
+    f.contactPreference === 'linkedin' &&
+    !/^https:\/\/(www\.)?linkedin\.com\/in\/[A-Za-z0-9_-]+\/?$/.test(f.contactValue.trim())
+  )
     e.contactValue = 'Enter your LinkedIn profile link (https://www.linkedin.com/in/…)';
   return e;
 }
@@ -107,8 +110,11 @@ export default function AlumniProfileForm() {
   if (state !== 'ready') {
     return (
       <div className={styles.page}>
+        <PageHeader title="My alumni profile" />
         <ErrorState
-          message={state === 'forbidden' ? 'Only alumni accounts can join the directory.' : 'Could not load your profile.'}
+          message={
+            state === 'forbidden' ? 'Only alumni accounts can join the directory.' : 'Could not load your profile.'
+          }
         />
       </div>
     );
@@ -149,11 +155,22 @@ export default function AlumniProfileForm() {
               </option>
             ))}
           </Input>
-          <Input label="Batch (optional)" placeholder="e.g. 2019" inputMode="numeric" maxLength={4} {...field('batch')} />
+          <Input
+            label="Batch (optional)"
+            placeholder="e.g. 2019"
+            inputMode="numeric"
+            maxLength={4}
+            {...field('batch')}
+          />
         </div>
         <div className={styles.row}>
           <Input label="City (optional)" maxLength={60} {...field('city')} />
-          <Input label="Skills (optional)" placeholder="e.g. react, system design" hint="Comma separated, up to 10" {...field('skills')} />
+          <Input
+            label="Skills (optional)"
+            placeholder="e.g. react, system design"
+            hint="Comma separated, up to 10"
+            {...field('skills')}
+          />
         </div>
         <Input as="textarea" rows={4} maxLength={1000} label="About you (optional)" {...field('bio')} />
         <label className={styles.check}>

@@ -18,8 +18,8 @@ export default {
   slug: 'admin',
   title: 'Admin, Moderation & Donations',
   nav: [
-    { label: 'Donations', path: '/donations', icon: HeartHandshake, group: 'more', order: 230 },
-    { label: 'Admin', path: '/admin', icon: Shield, group: 'more', order: 290, roles: ['admin', 'moderator'] },
+    { label: 'Donations', path: '/donations', icon: HeartHandshake, group: 'support', order: 50 },
+    { label: 'Admin', path: '/admin', icon: Shield, group: 'account', order: 40, roles: ['admin', 'moderator'] },
   ],
   routes: [
     { path: '/donations', component: Donations, title: 'Donations' },

@@ -1,49 +1,73 @@
 .page {
   display: grid;
-  grid-template-columns: 5fr 4fr;
+  grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
   min-height: 100vh;
-  background: var(--nc-bg);
+  background: var(--nc-paper);
 }
 
 .brand {
-  background: var(--nc-navy);
-  color: var(--nc-on-primary);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  min-height: 560px;
   display: flex;
-  align-items: center;
-  padding: var(--nc-space-12) var(--nc-space-20);
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--nc-space-6);
+  border-right: 1px solid var(--nc-border);
+  overflow: hidden;
+  /* the landing page's vertical guide lines */
+  background:
+    linear-gradient(var(--nc-ink-line) 0 0) 33.3% 0 / 1px 100% no-repeat,
+    linear-gradient(var(--nc-ink-line) 0 0) 66.6% 0 / 1px 100% no-repeat;
 }
-
-.brandInner {
-  max-width: 620px;
-  display: grid;
-  gap: var(--nc-space-5);
+.brand > * {
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
+}
+.brand > .robot {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
 }
 
 .headline {
-  margin: var(--nc-space-4) 0 0;
-  font-size: var(--nc-fs-hero);
-  line-height: var(--nc-lh-tight);
-  font-weight: var(--nc-fw-bold);
+  font-size: var(--nc-fs-display-2);
+  line-height: 1;
 }
-
-.sub {
-  margin: 0;
-  color: var(--nc-text-on-navy);
-  font-size: var(--nc-fs-body);
-  line-height: var(--nc-lh-body);
+/* Paper backing with the gradient outline of the landing headline, so the words stay readable over the robot's block. */
+.headline span {
+  position: relative;
+  display: block;
+  width: max-content;
+  padding: 0.14em 0.24em 0.2em 0.2em;
+  background: var(--nc-paper);
 }
-
+.headline span + span {
+  margin-top: -2px;
+}
+.headline span::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 2px;
+  background: linear-gradient(100deg, var(--nc-ring-1), var(--nc-ring-2) 45%, var(--nc-ring-4));
+  mask:
+    linear-gradient(black 0 0) content-box exclude,
+    linear-gradient(black 0 0);
+}
+.headline span:nth-child(2)::before {
+  background: linear-gradient(100deg, var(--nc-ring-4), var(--nc-ring-2) 55%, var(--nc-ring-1));
+}
 .badge {
-  margin: var(--nc-space-2) 0 0;
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--nc-space-2);
-  background: var(--nc-navy-600);
-  color: var(--nc-teal-on-navy);
-  border-radius: var(--nc-radius-sm);
-  padding: var(--nc-space-3) var(--nc-space-4);
-  font-size: var(--nc-fs-small);
+  width: fit-content;
+  margin-top: var(--nc-space-4);
+  padding: var(--nc-space-1) var(--nc-space-2);
+  background: var(--nc-paper);
+  font: var(--nc-type-label);
+  letter-spacing: var(--nc-track-label);
+  text-transform: uppercase;
 }
 
 .formSide {
@@ -51,47 +75,35 @@
   place-items: center;
   padding: var(--nc-space-10) var(--nc-space-8);
 }
-
 .card {
   width: 100%;
-  max-width: 480px;
-  background: var(--nc-surface);
-  border: 1px solid var(--nc-border);
-  border-radius: var(--nc-radius-md);
-  box-shadow: var(--nc-shadow-card);
-  padding: var(--nc-space-10);
-}
-
-@media (max-width: 1024px) {
-  .brand {
-    padding: var(--nc-space-10) var(--nc-space-10);
-  }
+  max-width: 440px;
 }
 
 @media (max-width: 860px) {
   .page {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     min-height: 0;
   }
   .brand {
-    padding: var(--nc-space-6) var(--nc-space-8);
+    position: relative;
+    height: auto;
+    min-height: 0;
+    padding: var(--nc-space-3) var(--nc-page-gutter);
+    border-right: 0;
+    border-bottom: 1px solid var(--nc-border);
   }
-  .brandInner {
-    gap: var(--nc-space-3);
-  }
-  .headline {
-    font-size: var(--nc-fs-section);
-    margin-top: var(--nc-space-2);
-  }
-  .sub,
+  .brand > .robot,
+  .headline .last,
   .badge {
     display: none;
   }
-  .formSide {
-    padding: var(--nc-space-8) var(--nc-space-4);
-    align-items: start;
+  .promise {
+    margin-top: var(--nc-space-5);
+    padding-bottom: var(--nc-space-3);
   }
-  .card {
-    padding: var(--nc-space-6) var(--nc-space-5);
+  .formSide {
+    padding: var(--nc-space-8) var(--nc-page-gutter) var(--nc-space-12);
+    align-items: start;
   }
 }

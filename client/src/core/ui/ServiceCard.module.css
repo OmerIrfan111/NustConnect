@@ -8,13 +8,12 @@
   width: 48px;
   height: 48px;
   margin-bottom: var(--nc-space-2);
-  border-radius: var(--nc-radius-md);
-  background: var(--nc-teal-light);
-  color: var(--nc-teal-700);
+  border: 1px solid var(--nc-ink-soft);
+  color: var(--nc-ink);
 }
 .title {
   font-size: var(--nc-fs-card);
-  font-weight: var(--nc-fw-semibold);
+  font-weight: var(--nc-fw-medium);
   color: var(--nc-text);
 }
 .desc {

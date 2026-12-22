@@ -21,7 +21,7 @@ const CHANNELS = [
   {
     icon: Mail,
     title: 'Talk to the team',
-    body: 'Feedback, partnership or a bug in the platform — reach the project team.',
+    body: 'Feedback, partnership or a bug in the platform? Reach the project team.',
     href: 'mailto:team@nustconnect.example',
     cta: 'team@nustconnect.example',
   },

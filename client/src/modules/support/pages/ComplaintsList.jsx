@@ -46,7 +46,9 @@ export default function ComplaintsList() {
         }
       />
 
-      {hasSamples && <SampleDataBanner>Sample data: seeded demonstration complaints are labelled below.</SampleDataBanner>}
+      {hasSamples && (
+        <SampleDataBanner>Sample data: seeded demonstration complaints are labelled below.</SampleDataBanner>
+      )}
 
       <div className={styles.filterRow}>
         <Input label="Category" as="select" value={category} onChange={(e) => setCategory(e.target.value)}>
@@ -84,7 +86,7 @@ export default function ComplaintsList() {
       ) : (
         <div className={styles.list}>
           {complaints.map((c) => (
-            <Card key={c.id} className={styles.list}>
+            <Card key={c.id} className={styles.stack}>
               <div className={styles.cardHeader}>
                 <div>
                   <h2 className={styles.cardTitle}>{c.title}</h2>

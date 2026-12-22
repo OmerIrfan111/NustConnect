@@ -29,7 +29,7 @@ export default function DonationDetail() {
   const c = data.campaign;
   return (
     <div className={styles.page}>
-      <Link to="/donations" className={styles.link}>
+      <Link to="/donations" className={styles.back}>
         ← All campaigns
       </Link>
       <div className={styles.card} style={{ maxWidth: 720 }}>
@@ -57,7 +57,9 @@ export default function DonationDetail() {
             {c.updates.map((u, i) => (
               <li key={`${u.at}-${i}`} className={styles.card}>
                 <p style={{ margin: 0 }}>{u.text}</p>
-                <p className={styles.muted} style={{ margin: 'var(--nc-space-1) 0 0' }}>{shortDate(u.at)}</p>
+                <p className={styles.muted} style={{ margin: 'var(--nc-space-1) 0 0' }}>
+                  {shortDate(u.at)}
+                </p>
               </li>
             ))}
           </ul>

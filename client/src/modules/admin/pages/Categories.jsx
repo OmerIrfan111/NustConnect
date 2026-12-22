@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import http from '@core/api/http.js';
 import { useLoad } from '../useLoad.js';
+import { PageHeader } from '@core/ui';
 import styles from '../components/ui.module.css';
 
 const SCOPES = [
@@ -60,17 +61,22 @@ export default function Categories() {
 
   return (
     <div className={styles.page}>
-      <div>
-        <h1 className={styles.title}>Categories</h1>
-        <p className={styles.lead}>When a module has no categories here, it uses its own built-in defaults.</p>
-      </div>
+      <PageHeader
+        title="Categories"
+        subtitle="When a module has no categories here, it uses its own built-in defaults."
+      />
 
       <form onSubmit={add} noValidate className={styles.head} style={{ alignItems: 'flex-end' }}>
         <div className={styles.field}>
           <label htmlFor="cat-scope" className={styles.label}>
             Module
           </label>
-          <select id="cat-scope" className={styles.input} value={form.scope} onChange={(e) => setForm((f) => ({ ...f, scope: e.target.value }))}>
+          <select
+            id="cat-scope"
+            className={styles.input}
+            value={form.scope}
+            onChange={(e) => setForm((f) => ({ ...f, scope: e.target.value }))}
+          >
             {SCOPES.map(([slug, label]) => (
               <option key={slug} value={slug}>
                 {label}
@@ -82,7 +88,13 @@ export default function Categories() {
           <label htmlFor="cat-name" className={styles.label}>
             New category
           </label>
-          <input id="cat-name" className={`${styles.input} ${errors.name ? styles.inputError : ''}`} value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} aria-invalid={errors.name ? 'true' : undefined} />
+          <input
+            id="cat-name"
+            className={`${styles.input} ${errors.name ? styles.inputError : ''}`}
+            value={form.name}
+            onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+            aria-invalid={errors.name ? 'true' : undefined}
+          />
           {errors.name && <p className={styles.error}>{errors.name}</p>}
         </div>
         <button type="submit" className={styles.btn} disabled={busy}>
@@ -91,7 +103,10 @@ export default function Categories() {
       </form>
 
       {message.text && (
-        <p role={message.kind === 'error' ? 'alert' : 'status'} className={message.kind === 'error' ? styles.alert : styles.okNote}>
+        <p
+          role={message.kind === 'error' ? 'alert' : 'status'}
+          className={message.kind === 'error' ? styles.alert : styles.okNote}
+        >
           {message.text}
         </p>
       )}
@@ -121,10 +136,21 @@ export default function Categories() {
                       {c.name} {!c.active && <span className={styles.badge}>inactive</span>}
                     </span>
                     <span>
-                      <button type="button" className={styles.link} style={{ background: 'none', border: 0, cursor: 'pointer' }} onClick={() => toggle(c)}>
+                      <button
+                        type="button"
+                        className={styles.link}
+                        style={{ background: 'none', border: 0, cursor: 'pointer' }}
+                        onClick={() => toggle(c)}
+                      >
                         {c.active ? 'Deactivate' : 'Activate'}
                       </button>{' '}
-                      <button type="button" className={styles.link} style={{ background: 'none', border: 0, cursor: 'pointer' }} aria-label={`Remove ${c.name}`} onClick={() => remove(c)}>
+                      <button
+                        type="button"
+                        className={styles.link}
+                        style={{ background: 'none', border: 0, cursor: 'pointer' }}
+                        aria-label={`Remove ${c.name}`}
+                        onClick={() => remove(c)}
+                      >
                         Remove
                       </button>
                     </span>

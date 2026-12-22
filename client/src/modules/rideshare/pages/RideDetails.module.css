@@ -4,16 +4,17 @@
   gap: var(--nc-space-5);
 }
 .back {
+  font: var(--nc-type-label);
+  letter-spacing: var(--nc-track-label);
+  text-transform: uppercase;
+  color: var(--nc-text-2);
   display: inline-flex;
   align-items: center;
   gap: var(--nc-space-1);
   justify-self: start;
-  font-size: var(--nc-fs-small);
-  font-weight: var(--nc-fw-semibold);
-  color: var(--nc-teal-700);
 }
 .back:hover {
-  text-decoration: underline;
+  color: var(--nc-ink);
 }
 .head {
   display: flex;
@@ -28,7 +29,9 @@
   align-items: center;
   gap: var(--nc-space-2);
   font-size: var(--nc-fs-page);
-  color: var(--nc-navy);
+  font-weight: var(--nc-fw-regular);
+  letter-spacing: var(--nc-track-title);
+  color: var(--nc-ink);
 }
 .arrow {
   color: var(--nc-text-2);
@@ -42,24 +45,30 @@
   color: var(--nc-text-2);
 }
 .grid3 {
+  composes: grid from '../../../core/ui/Ruled.module.css';
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--nc-space-5);
+}
+/* The two rows of facts read as one sheet. */
+.grid3 + .grid3 {
+  margin-top: calc(-1 * var(--nc-space-5) - 1px);
 }
 .fact {
   display: grid;
   gap: var(--nc-space-1);
 }
 .factLabel {
+  font: var(--nc-type-label);
+  letter-spacing: var(--nc-track-label);
+  text-transform: uppercase;
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: var(--nc-fs-small);
   color: var(--nc-text-2);
 }
 .factValue {
   font-size: var(--nc-fs-card);
-  font-weight: var(--nc-fw-semibold);
+  font-weight: var(--nc-fw-medium);
   color: var(--nc-text);
 }
 .muted {
@@ -97,7 +106,7 @@
 }
 .form {
   display: grid;
-  gap: var(--nc-space-1);
+  gap: var(--nc-space-5);
   max-width: 560px;
 }
 .error {
@@ -116,7 +125,6 @@
 @media (max-width: 1023px) {
   .grid3 {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--nc-space-3);
   }
 }
 

@@ -3,35 +3,15 @@
   gap: var(--nc-space-5);
   max-width: 800px;
 }
-.head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--nc-space-4);
-  flex-wrap: wrap;
-}
 .title {
   margin: 0;
   font-size: var(--nc-fs-page);
-  font-weight: var(--nc-fw-bold);
-  color: var(--nc-navy);
+  font-weight: var(--nc-fw-regular);
+  letter-spacing: var(--nc-track-title);
+  color: var(--nc-ink);
 }
 .btn {
-  font: inherit;
-  font-size: var(--nc-fs-small);
-  font-weight: var(--nc-fw-semibold);
-  color: var(--nc-navy);
-  background: var(--nc-surface);
-  border: 1.5px solid var(--nc-navy);
-  border-radius: var(--nc-radius-sm);
-  padding: var(--nc-space-2) var(--nc-space-4);
-  min-height: 40px;
-  cursor: pointer;
-}
-.btn:disabled {
-  color: var(--nc-text-2);
-  border-color: var(--nc-border);
-  cursor: not-allowed;
+  composes: btn sm outline from '../../../core/ui/Button.module.css';
 }
 .btn:focus-visible,
 .tab:focus-visible,
@@ -40,24 +20,13 @@
   box-shadow: var(--nc-focus-ring);
 }
 .tabs {
-  display: flex;
-  gap: var(--nc-space-2);
+  composes: chips from '../../../core/ui/Tabs.module.css';
 }
 .tab {
-  font: inherit;
-  font-size: var(--nc-fs-small);
-  font-weight: var(--nc-fw-semibold);
-  color: var(--nc-text-2);
-  background: var(--nc-surface);
-  border: 1px solid var(--nc-border);
-  border-radius: var(--nc-radius-full);
-  padding: var(--nc-space-2) var(--nc-space-4);
-  cursor: pointer;
+  composes: chip from '../../../core/ui/Tabs.module.css';
 }
 .active {
-  background: var(--nc-navy);
-  border-color: var(--nc-navy);
-  color: var(--nc-on-primary);
+  composes: chipOn from '../../../core/ui/Tabs.module.css';
 }
 .note {
   margin: 0;
@@ -77,11 +46,11 @@
   cursor: pointer;
 }
 .list {
+  composes: list from '../../../core/ui/Ruled.module.css';
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: var(--nc-space-3);
 }
 .item {
   width: 100%;
@@ -97,7 +66,7 @@
   cursor: pointer;
 }
 .item:hover {
-  border-color: var(--nc-teal);
+  border-color: var(--nc-ink);
 }
 .unread {
   background: var(--nc-teal-light);

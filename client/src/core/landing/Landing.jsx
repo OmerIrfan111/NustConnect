@@ -1,14 +1,11 @@
-import '@fontsource/ibm-plex-mono/latin-400.css';
-import '@fontsource/ibm-plex-mono/latin-500.css';
-import '@fontsource/schibsted-grotesk/latin-400.css';
-import '@fontsource/schibsted-grotesk/latin-500.css';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowDown, ArrowLeft, ArrowRight, Search } from 'lucide-react';
 import { Button } from '@core/ui';
-import Robot from './Robot.jsx';
+import { prefersReducedMotion } from '../motion.js';
+import Robot from '../robot/Robot.jsx';
 import { FEATURES, SEARCHES, SERVICES, STEPS } from './content.js';
-import { prefersReducedMotion, useSection, useTypewriter } from './motion.js';
+import { sectionProgress, useSection, useTypewriter } from './motion.js';
 import styles from './Landing.module.css';
 
 const TAB_INTERVAL_MS = 2400;
@@ -114,7 +111,9 @@ function Intro({ onActive }) {
       </ul>
       <div className={cx(styles.lead, styles.reveal, styles.d3)}>
         <p>Everything connected: rides, marketplace, reviews, opportunities and support in one place.</p>
-        <Button to="/register">Get Started</Button>
+        <Button to="/register" arrow>
+          Get Started
+        </Button>
       </div>
       <a className={cx(styles.scroll, styles.reveal, styles.d4)} href="#services">
         <span>Scroll</span>
@@ -208,7 +207,9 @@ function Steps({ step, setStep, onActive }) {
             <p>{STEPS[step].body}</p>
           </div>
         </div>
-        <Button to="/register">Create Account</Button>
+        <Button to="/register" arrow>
+          Create Account
+        </Button>
         <Arrows noun="step" onMove={(dir) => setStep((step + dir + STEPS.length) % STEPS.length)} />
       </div>
       <p className={styles.ghost} aria-hidden="true">
@@ -227,6 +228,14 @@ export default function Landing() {
   const onServices = useCallback(() => setSection(1), []);
   const onSteps = useCallback(() => setSection(2), []);
 
+  const getProgress = () => {
+    const sections = [...(rootRef.current?.querySelectorAll('section') ?? [])];
+    return sectionProgress(
+      sections.map((s, i) => (i === 0 ? 0 : s.getBoundingClientRect().top + window.scrollY)),
+      window.scrollY,
+    );
+  };
+
   return (
     <div ref={rootRef} className={styles.landing}>
       <div className={styles.guides} aria-hidden="true">
@@ -234,7 +243,7 @@ export default function Landing() {
         <i />
         <i />
       </div>
-      <Robot rootRef={rootRef} number={String(step + 1)} />
+      <Robot className={styles.canvas} getProgress={getProgress} number={String(step + 1)} />
       <div className={styles.rail} style={{ '--at': section }} aria-hidden="true">
         {Array.from({ length: 14 }, (_, i) => (
           <i key={i} />

@@ -13,9 +13,9 @@ export default {
   slug: 'support',
   title: 'Complaints, Help Box & FAQ',
   nav: [
-    { label: 'Help Box', path: '/help-box', icon: MessageCircleQuestion, group: 'main', order: 80 },
-    { label: 'Complaints', path: '/complaints', icon: ClipboardList, group: 'main', order: 90 },
-    { label: 'FAQ', path: '/faq', icon: BookOpen, group: 'more', order: 240 },
+    { label: 'Help Box', path: '/help-box', icon: MessageCircleQuestion, group: 'support', order: 20 },
+    { label: 'Complaints', path: '/complaints', icon: ClipboardList, group: 'support', order: 30 },
+    { label: 'FAQ', path: '/faq', icon: BookOpen, group: 'support', order: 40 },
   ],
   routes: [
     { path: '/complaints', component: ComplaintsList, title: 'My Complaints' },
@@ -28,7 +28,13 @@ export default {
     { path: '/faq/:id', component: FaqDetail, title: 'FAQ Article' },
   ],
   adminRoutes: [
-    { label: 'Complaints & Help Box', path: '/admin/support', component: AdminSupport, roles: ['moderator', 'admin'], title: 'Support Queue' },
+    {
+      label: 'Complaints & Help Box',
+      path: '/admin/support',
+      component: AdminSupport,
+      roles: ['moderator', 'admin'],
+      title: 'Support Queue',
+    },
   ],
   slots: {},
 };

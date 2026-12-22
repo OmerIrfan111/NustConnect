@@ -23,7 +23,7 @@ export function VisitorNav() {
   return (
     <header className={styles.top}>
       <div className={styles.inner}>
-        <Logo />
+        <Logo size={28} />
         <button
           type="button"
           className={styles.burger}
@@ -90,7 +90,7 @@ function Announcement() {
 export default function VisitorLayout({ children }) {
   const isLanding = useLocation().pathname === '/';
   return (
-    <div className={`${styles.page} ${isLanding ? styles.paper : ''}`}>
+    <div className={styles.page}>
       <a href="#main" className={styles.skip}>
         Skip to content
       </a>

@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import http from '@core/api/http.js';
 import { pkr, shortDate } from '../format.js';
 import ProgressBar from '../components/ProgressBar.jsx';
+import { PageHeader } from '@core/ui';
 import styles from '../components/ui.module.css';
 
 /**
@@ -23,7 +24,10 @@ export default function CampaignManage() {
 
   const load = useCallback(async () => {
     try {
-      const [c, list] = await Promise.all([http.get(`/admin/campaigns/${id}`), http.get(`/admin/campaigns/${id}/contributions`)]);
+      const [c, list] = await Promise.all([
+        http.get(`/admin/campaigns/${id}`),
+        http.get(`/admin/campaigns/${id}/contributions`),
+      ]);
       setCampaign(c.data.campaign);
       setItems(list.data.items);
       setState('ready');
@@ -100,19 +104,24 @@ export default function CampaignManage() {
 
   return (
     <div className={styles.page}>
-      <Link to="/admin/donations" className={styles.link}>
+      <Link to="/admin/donations" className={styles.back}>
         ← All campaigns
       </Link>
-      <div className={styles.head}>
-        <h1 className={styles.title}>{campaign.title}</h1>
-        <Link to={`/admin/donations/${id}/edit`} className={`${styles.btn} ${styles.btnOutline}`}>
-          Edit details
-        </Link>
-      </div>
+      <PageHeader
+        title={campaign.title}
+        actions={
+          <Link to={`/admin/donations/${id}/edit`} className={`${styles.btn} ${styles.btnOutline}`}>
+            Edit details
+          </Link>
+        }
+      />
 
       <div className={styles.card}>
         <p className={styles.cardTitle}>
-          {pkr(campaign.raisedAmount)} <span className={styles.muted}>of {pkr(campaign.goalAmount)} ({campaign.progress}%)</span>
+          {pkr(campaign.raisedAmount)}{' '}
+          <span className={styles.muted}>
+            of {pkr(campaign.goalAmount)} ({campaign.progress}%)
+          </span>
         </p>
         <ProgressBar raised={campaign.raisedAmount} goal={campaign.goalAmount} label={`${campaign.title} progress`} />
         <p className={styles.muted} style={{ margin: 'var(--nc-space-2) 0 0' }}>
@@ -121,7 +130,10 @@ export default function CampaignManage() {
       </div>
 
       {message.text && (
-        <p role={message.kind === 'error' ? 'alert' : 'status'} className={message.kind === 'error' ? styles.alert : styles.okNote}>
+        <p
+          role={message.kind === 'error' ? 'alert' : 'status'}
+          className={message.kind === 'error' ? styles.alert : styles.okNote}
+        >
           {message.text}
         </p>
       )}
@@ -135,17 +147,35 @@ export default function CampaignManage() {
             <label htmlFor="p-amount" className={styles.label}>
               Amount (PKR)
             </label>
-            <input id="p-amount" type="number" min="1" className={`${styles.input} ${pledgeErrors.amount ? styles.inputError : ''}`} value={pledge.amount} onChange={(e) => setPledge((p) => ({ ...p, amount: e.target.value }))} aria-invalid={pledgeErrors.amount ? 'true' : undefined} />
+            <input
+              id="p-amount"
+              type="number"
+              min="1"
+              className={`${styles.input} ${pledgeErrors.amount ? styles.inputError : ''}`}
+              value={pledge.amount}
+              onChange={(e) => setPledge((p) => ({ ...p, amount: e.target.value }))}
+              aria-invalid={pledgeErrors.amount ? 'true' : undefined}
+            />
             {pledgeErrors.amount && <p className={styles.error}>{pledgeErrors.amount}</p>}
           </div>
           <div className={styles.field}>
             <label htmlFor="p-donor" className={styles.label}>
               Donor name
             </label>
-            <input id="p-donor" className={styles.input} value={pledge.donorName} onChange={(e) => setPledge((p) => ({ ...p, donorName: e.target.value }))} />
+            <input
+              id="p-donor"
+              className={styles.input}
+              value={pledge.donorName}
+              onChange={(e) => setPledge((p) => ({ ...p, donorName: e.target.value }))}
+            />
           </div>
           <label className={styles.muted}>
-            <input type="checkbox" checked={pledge.anonymous} onChange={(e) => setPledge((p) => ({ ...p, anonymous: e.target.checked }))} /> Anonymous
+            <input
+              type="checkbox"
+              checked={pledge.anonymous}
+              onChange={(e) => setPledge((p) => ({ ...p, anonymous: e.target.checked }))}
+            />{' '}
+            Anonymous
           </label>
           <button type="submit" className={styles.btn} disabled={busy}>
             Record pledge
@@ -174,7 +204,13 @@ export default function CampaignManage() {
                     <td>{c.donorName || (c.anonymous ? 'Anonymous' : '—')}</td>
                     <td>{pkr(c.amount)}</td>
                     <td>
-                      <button type="button" className={styles.link} style={{ background: 'none', border: 0, cursor: 'pointer' }} aria-label={`Remove pledge of ${pkr(c.amount)}`} onClick={() => removePledge(c)}>
+                      <button
+                        type="button"
+                        className={styles.link}
+                        style={{ background: 'none', border: 0, cursor: 'pointer' }}
+                        aria-label={`Remove pledge of ${pkr(c.amount)}`}
+                        onClick={() => removePledge(c)}
+                      >
                         Remove
                       </button>
                     </td>
@@ -195,7 +231,14 @@ export default function CampaignManage() {
             <label htmlFor="u-text" className={styles.label}>
               Post an update for students
             </label>
-            <textarea id="u-text" rows={3} className={styles.input} value={update} onChange={(e) => setUpdate(e.target.value)} maxLength={500} />
+            <textarea
+              id="u-text"
+              rows={3}
+              className={styles.input}
+              value={update}
+              onChange={(e) => setUpdate(e.target.value)}
+              maxLength={500}
+            />
           </div>
           <button type="submit" className={styles.btn} disabled={busy} style={{ justifySelf: 'start' }}>
             Post update

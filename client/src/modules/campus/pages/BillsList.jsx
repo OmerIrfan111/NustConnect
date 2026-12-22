@@ -47,7 +47,9 @@ export default function BillsList() {
         }
       />
 
-      {bills.some((b) => b.isSample) && <SampleDataBanner>Sample data: the bill marked Sample is demo content.</SampleDataBanner>}
+      {bills.some((b) => b.isSample) && (
+        <SampleDataBanner>Sample data: the bill marked Sample is demo content.</SampleDataBanner>
+      )}
 
       <Chips items={FILTERS} value={status} onChange={setStatus} label="Bill status" />
 
@@ -67,18 +69,21 @@ export default function BillsList() {
           }
         />
       ) : (
-        <div className={styles.grid2}>
+        <div className={styles.sheet}>
           {bills.map((b) => (
             <Card key={b.id} to={`/bills/${b.id}`} className={styles.stack}>
               <div className={styles.spread}>
                 <h2 className={styles.cardTitle}>{b.title}</h2>
                 <div className={styles.row}>
-                  <Badge variant={b.status === 'settled' ? 'available' : 'new'}>{b.status === 'settled' ? 'Settled' : 'Open'}</Badge>
+                  <Badge variant={b.status === 'settled' ? 'available' : 'new'}>
+                    {b.status === 'settled' ? 'Settled' : 'Open'}
+                  </Badge>
                   {b.isSample && <Badge variant="neutral">Sample</Badge>}
                 </div>
               </div>
               <p className={styles.meta}>
-                {formatPKR(b.totalAmount)} · {b.participants.length} people · {SPLIT_LABELS[b.splitMethod] || b.splitMethod}
+                {formatPKR(b.totalAmount)} · {b.participants.length} people ·{' '}
+                {SPLIT_LABELS[b.splitMethod] || b.splitMethod}
               </p>
               <p className={styles.meta}>
                 Paid by {b.creatorName}

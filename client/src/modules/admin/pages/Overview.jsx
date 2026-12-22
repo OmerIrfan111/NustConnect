@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { registry } from '@core/modules/registry.js';
 import { useAuth } from '../../auth/useAuth.js';
+import { PageHeader } from '@core/ui';
 import styles from '../components/ui.module.css';
 
 /** Admin overview: one card per admin section, including sections contributed by other modules. */
@@ -12,10 +13,7 @@ export default function Overview() {
 
   return (
     <div className={styles.page}>
-      <div>
-        <h1 className={styles.title}>Admin</h1>
-        <p className={styles.lead}>Moderation, users and donation campaigns.</p>
-      </div>
+      <PageHeader title="Admin" subtitle="Moderation, users and donation campaigns." />
       <div className={styles.grid}>
         {sections.map((s) => (
           <Link key={s.path} to={s.path} className={styles.card}>

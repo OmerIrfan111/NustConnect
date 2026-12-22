@@ -33,7 +33,7 @@
 
 .title {
   font-size: var(--nc-fs-page);
-  color: var(--nc-navy);
+  color: var(--nc-ink);
   margin-bottom: var(--nc-space-3);
 }
 
@@ -42,4 +42,3 @@
   font-size: var(--nc-fs-small);
   margin-bottom: var(--nc-space-6);
 }
-

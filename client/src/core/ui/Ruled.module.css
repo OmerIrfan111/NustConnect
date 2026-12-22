@@ -1,0 +1,27 @@
+/*
+ * Ruled sheets: neighbouring cells share one hairline instead of floating as separate cards.
+ * Use from a module with `composes: grid from '../../../core/ui/Ruled.module.css'` and set only the columns there.
+ */
+.grid,
+.list {
+  gap: 0;
+}
+.grid > * {
+  position: relative;
+  min-width: 0;
+  margin: 0 -1px -1px 0;
+}
+.list > * {
+  position: relative;
+  min-width: 0;
+}
+.list > * + * {
+  margin-top: -1px;
+}
+/* The hovered or focused cell comes forward so its full ink outline is visible. */
+.grid > :hover,
+.grid > :focus-within,
+.list > :hover,
+.list > :focus-within {
+  z-index: 1;
+}

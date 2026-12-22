@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import http from '@core/api/http.js';
+import { PageHeader } from '@core/ui';
 import styles from './Search.module.css';
 
 const MODULE_LABELS = {
@@ -59,10 +60,18 @@ export default function Search() {
 
   return (
     <div className={styles.page}>
-      <h1 className={styles.title}>{q.length >= 2 ? <>Results for &ldquo;{q}&rdquo;</> : 'Search'}</h1>
+      <PageHeader title={q.length >= 2 ? <>Results for &ldquo;{q}&rdquo;</> : 'Search'} />
 
-      {state === 'idle' && <p className={styles.note}>Type at least 2 characters in the search bar above to search rides, items, reviews and more.</p>}
-      {state === 'loading' && <p className={styles.note} role="status">Searching…</p>}
+      {state === 'idle' && (
+        <p className={styles.note}>
+          Type at least 2 characters in the search bar above to search rides, items, reviews and more.
+        </p>
+      )}
+      {state === 'loading' && (
+        <p className={styles.note} role="status">
+          Searching…
+        </p>
+      )}
       {state === 'error' && (
         <p className={styles.alert} role="alert">
           {error}{' '}
@@ -76,11 +85,22 @@ export default function Search() {
         <>
           {(data.types.length > 0 || type) && (
             <div className={styles.chips} role="group" aria-label="Filter by type">
-              <button type="button" className={`${styles.chip} ${!type ? styles.active : ''}`} aria-pressed={!type} onClick={() => pickType('')}>
+              <button
+                type="button"
+                className={`${styles.chip} ${!type ? styles.active : ''}`}
+                aria-pressed={!type}
+                onClick={() => pickType('')}
+              >
                 All
               </button>
               {[...new Set([...data.types, ...(type ? [type] : [])])].map((t) => (
-                <button key={t} type="button" className={`${styles.chip} ${type === t ? styles.active : ''}`} aria-pressed={type === t} onClick={() => pickType(t)}>
+                <button
+                  key={t}
+                  type="button"
+                  className={`${styles.chip} ${type === t ? styles.active : ''}`}
+                  aria-pressed={type === t}
+                  onClick={() => pickType(t)}
+                >
                   {t}
                 </button>
               ))}
@@ -109,7 +129,9 @@ export default function Search() {
           ))}
 
           {data.skipped.length > 0 && (
-            <p className={styles.footnote}>Some results could not be loaded: {data.skipped.map(moduleLabel).join(', ')}.</p>
+            <p className={styles.footnote}>
+              Some results could not be loaded: {data.skipped.map(moduleLabel).join(', ')}.
+            </p>
           )}
         </>
       )}

@@ -5,9 +5,10 @@
 }
 
 .backLink {
-  color: var(--nc-teal-700);
-  font-weight: var(--nc-fw-semibold);
-  font-size: var(--nc-fs-small);
+  font: var(--nc-type-label);
+  letter-spacing: var(--nc-track-label);
+  text-transform: uppercase;
+  color: var(--nc-text-2);
   text-decoration: none;
 }
 
@@ -31,12 +32,12 @@
 }
 
 .placeList {
+  composes: list from '../../../core/ui/Ruled.module.css';
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--nc-space-3);
   max-height: 520px;
   overflow-y: auto;
 }
@@ -57,7 +58,7 @@
 
 .placeButton:hover,
 .placeButton:focus-visible {
-  border-color: var(--nc-teal);
+  border-color: var(--nc-ink);
   outline: none;
   box-shadow: var(--nc-focus-ring);
 }
@@ -69,7 +70,7 @@
 
 .placeName {
   font-weight: var(--nc-fw-semibold);
-  color: var(--nc-navy);
+  color: var(--nc-ink);
 }
 
 .map {
@@ -79,8 +80,13 @@
   border: 1px solid var(--nc-border);
 }
 
+/* OpenStreetMap tiles, toned down to the paper palette so the markers stand out. */
+.map :global(.leaflet-tile-pane) {
+  filter: grayscale(0.85) sepia(0.22) contrast(0.95);
+}
+
 .marker {
-  stroke: var(--nc-navy);
+  stroke: var(--nc-ink);
   fill: var(--nc-teal);
   fill-opacity: 0.85;
 }
@@ -117,15 +123,16 @@
 .cardTitle {
   margin: 0;
   font-size: var(--nc-fs-card);
-  font-weight: var(--nc-fw-semibold);
-  color: var(--nc-navy);
+  font-weight: var(--nc-fw-medium);
+  color: var(--nc-ink);
 }
 
 .sectionTitle {
   margin: 0 0 var(--nc-space-3);
   font-size: var(--nc-fs-section);
-  font-weight: var(--nc-fw-semibold);
-  color: var(--nc-navy);
+  font-weight: var(--nc-fw-regular);
+  letter-spacing: var(--nc-track-title);
+  color: var(--nc-ink);
 }
 
 .stack {
@@ -138,6 +145,12 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--nc-space-4);
+}
+
+.sheet {
+  composes: grid from '../../../core/ui/Ruled.module.css';
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .row {
@@ -158,7 +171,7 @@
 .details summary {
   cursor: pointer;
   font-weight: var(--nc-fw-semibold);
-  color: var(--nc-navy);
+  color: var(--nc-ink);
 }
 
 .form {
@@ -321,7 +334,8 @@
     font-weight: var(--nc-fw-semibold);
     text-align: left;
   }
-  .grid2 {
+  .grid2,
+  .sheet {
     grid-template-columns: 1fr;
   }
   .personRow {

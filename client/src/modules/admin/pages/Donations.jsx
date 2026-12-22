@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useLoad } from '../useLoad.js';
 import { pkr } from '../format.js';
 import ProgressBar from '../components/ProgressBar.jsx';
+import { PageHeader } from '@core/ui';
 import styles from '../components/ui.module.css';
 
 /** Student-facing list of donation campaigns (/donations). */
@@ -10,10 +11,10 @@ export default function Donations() {
 
   return (
     <div className={styles.page}>
-      <div>
-        <h1 className={styles.title}>Donation campaigns</h1>
-        <p className={styles.lead}>Campaigns organised by NUST administration. Pledges only, no payments are taken here.</p>
-      </div>
+      <PageHeader
+        title="Donation campaigns"
+        subtitle="Campaigns organised by NUST administration. Pledges only, no payments are taken here."
+      />
 
       {state === 'loading' && <p className={styles.note}>Loading…</p>}
       {state === 'error' && (
@@ -24,7 +25,9 @@ export default function Donations() {
           </button>
         </p>
       )}
-      {state === 'ready' && data.items.length === 0 && <p className={styles.note}>No campaigns are running right now.</p>}
+      {state === 'ready' && data.items.length === 0 && (
+        <p className={styles.note}>No campaigns are running right now.</p>
+      )}
 
       {state === 'ready' && data.items.length > 0 && (
         <div className={styles.grid}>

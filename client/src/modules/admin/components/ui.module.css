@@ -13,38 +13,32 @@
 .title {
   margin: 0;
   font-size: var(--nc-fs-page);
+  font-weight: var(--nc-fw-regular);
+  letter-spacing: var(--nc-track-title);
   line-height: var(--nc-lh-tight);
-  font-weight: var(--nc-fw-bold);
-  color: var(--nc-navy);
-}
-.lead {
-  margin: var(--nc-space-2) 0 0;
-  color: var(--nc-text-2);
-  font-size: var(--nc-fs-small);
+  color: var(--nc-ink);
 }
 .card {
   display: block;
   background: var(--nc-surface);
   border: 1px solid var(--nc-border);
   border-radius: var(--nc-radius-md);
-  box-shadow: var(--nc-shadow-card);
   padding: var(--nc-space-5);
   color: inherit;
   text-decoration: none;
 }
 a.card:hover {
-  border-color: var(--nc-teal);
-  box-shadow: var(--nc-shadow-card-hover);
+  border-color: var(--nc-ink);
 }
 .grid {
+  composes: grid from '../../../core/ui/Ruled.module.css';
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: var(--nc-space-5);
 }
 .cardTitle {
   margin: 0 0 var(--nc-space-2);
   font-size: var(--nc-fs-card);
-  font-weight: var(--nc-fw-semibold);
+  font-weight: var(--nc-fw-medium);
   color: var(--nc-text);
 }
 .muted {
@@ -52,24 +46,7 @@ a.card:hover {
   font-size: var(--nc-fs-small);
 }
 .btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font: inherit;
-  font-size: var(--nc-fs-small);
-  font-weight: var(--nc-fw-semibold);
-  min-height: 40px;
-  padding: var(--nc-space-2) var(--nc-space-5);
-  border-radius: var(--nc-radius-sm);
-  border: 1.5px solid var(--nc-navy);
-  background: var(--nc-navy);
-  color: var(--nc-on-primary);
-  text-decoration: none;
-  cursor: pointer;
-}
-.btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+  composes: btn md primary from '../../../core/ui/Button.module.css';
 }
 .btnDanger {
   background: var(--nc-danger);
@@ -84,14 +61,24 @@ a.card:hover {
   font-size: var(--nc-fs-small);
 }
 .btnOutline {
-  background: var(--nc-surface);
-  color: var(--nc-navy);
+  background: transparent;
+  color: var(--nc-ink);
 }
 .btn:focus-visible,
 .link:focus-visible,
 .input:focus-visible {
   outline: none;
   box-shadow: var(--nc-focus-ring);
+}
+.back {
+  justify-self: start;
+  font: var(--nc-type-label);
+  letter-spacing: var(--nc-track-label);
+  text-transform: uppercase;
+  color: var(--nc-text-2);
+}
+.back:hover {
+  color: var(--nc-ink);
 }
 .link {
   color: var(--nc-teal-700);
@@ -102,25 +89,13 @@ a.card:hover {
   text-decoration: underline;
 }
 .tabs {
-  display: flex;
-  gap: var(--nc-space-2);
-  flex-wrap: wrap;
+  composes: chips from '../../../core/ui/Tabs.module.css';
 }
 .tab {
-  font: inherit;
-  font-size: var(--nc-fs-small);
-  font-weight: var(--nc-fw-semibold);
-  color: var(--nc-text-2);
-  background: var(--nc-surface);
-  border: 1px solid var(--nc-border);
-  border-radius: var(--nc-radius-full);
-  padding: var(--nc-space-2) var(--nc-space-4);
-  cursor: pointer;
+  composes: chip from '../../../core/ui/Tabs.module.css';
 }
 .tabActive {
-  background: var(--nc-navy);
-  border-color: var(--nc-navy);
-  color: var(--nc-on-primary);
+  composes: chipOn from '../../../core/ui/Tabs.module.css';
 }
 .note {
   margin: 0;
@@ -160,13 +135,14 @@ a.card:hover {
   border-bottom: 0;
 }
 .badge {
+  font: var(--nc-type-label);
+  letter-spacing: var(--nc-track-label);
+  text-transform: uppercase;
   display: inline-block;
-  border-radius: var(--nc-radius-full);
+  border-radius: var(--nc-radius-sm);
   padding: 2px var(--nc-space-3);
-  font-size: var(--nc-fs-xs);
-  font-weight: var(--nc-fw-semibold);
-  background: var(--nc-navy-light);
-  color: var(--nc-navy);
+  background: var(--nc-tint);
+  color: var(--nc-ink);
 }
 .badgeTeal {
   background: var(--nc-teal-light);
@@ -181,19 +157,12 @@ a.card:hover {
   gap: var(--nc-space-2);
 }
 .label {
-  font-size: var(--nc-fs-label);
-  font-weight: var(--nc-fw-semibold);
+  font: var(--nc-type-label);
+  letter-spacing: var(--nc-track-label);
+  text-transform: uppercase;
 }
 .input {
-  width: 100%;
-  font: inherit;
-  font-size: var(--nc-fs-small);
-  min-height: 44px;
-  padding: var(--nc-space-3) 14px;
-  border: 1px solid var(--nc-border);
-  border-radius: var(--nc-radius-sm);
-  background: var(--nc-surface);
-  color: var(--nc-text);
+  composes: input from '../../../core/ui/Input.module.css';
 }
 .inputError {
   border-color: var(--nc-danger);
@@ -225,11 +194,19 @@ a.card:hover {
   font-size: var(--nc-fs-small);
 }
 .sample {
+  font: var(--nc-type-label);
+  letter-spacing: var(--nc-track-label);
+  text-transform: uppercase;
   display: inline-block;
-  font-size: var(--nc-fs-xs);
-  font-weight: var(--nc-fw-semibold);
   color: var(--nc-amber-ink);
   background: var(--nc-amber-light);
-  border-radius: var(--nc-radius-full);
+  border-radius: var(--nc-radius-sm);
   padding: 2px var(--nc-space-2);
+}
+
+@media (hover: hover) {
+  .btnOutline:hover {
+    background: var(--nc-ink);
+    color: var(--nc-on-primary);
+  }
 }

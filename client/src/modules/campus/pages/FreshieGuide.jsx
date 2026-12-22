@@ -34,9 +34,14 @@ export default function FreshieGuide() {
 
   return (
     <section className={styles.page}>
-      <PageHeader title="Freshie Guide" subtitle="Everything a new NUST student needs in the first weeks. Open to everyone." />
+      <PageHeader
+        title="Freshie Guide"
+        subtitle="Everything a new NUST student needs in the first weeks. Open to everyone."
+      />
 
-      {guides.some((g) => g.isSample) && <SampleDataBanner>Sample data: these guide articles are demo content.</SampleDataBanner>}
+      {guides.some((g) => g.isSample) && (
+        <SampleDataBanner>Sample data: these guide articles are demo content.</SampleDataBanner>
+      )}
 
       <Chips items={GUIDE_SECTIONS} value={section} onChange={setSection} label="Guide topic" />
 
@@ -47,7 +52,7 @@ export default function FreshieGuide() {
       ) : shown.length === 0 ? (
         <EmptyState icon={Compass} title="No articles in this topic yet" />
       ) : (
-        <div className={styles.grid2}>
+        <div className={styles.sheet}>
           {shown.map((g) => (
             <Card key={g.id} className={styles.stack}>
               <div>

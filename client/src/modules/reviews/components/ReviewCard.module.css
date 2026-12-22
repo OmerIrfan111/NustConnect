@@ -5,7 +5,6 @@
   background: var(--nc-surface);
   border: 1px solid var(--nc-border);
   border-radius: var(--nc-radius-md);
-  box-shadow: var(--nc-shadow-card);
 }
 .head {
   display: flex;
@@ -16,11 +15,11 @@
   width: 32px;
   height: 32px;
   flex: none;
-  border-radius: 50%;
+  border-radius: var(--nc-radius-head);
   display: grid;
   place-items: center;
-  background: var(--nc-navy-light);
-  color: var(--nc-navy);
+  background: var(--nc-tint);
+  color: var(--nc-ink);
 }
 .author {
   flex: 1;

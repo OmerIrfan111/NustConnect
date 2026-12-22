@@ -3,16 +3,6 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--nc-space-5);
 }
-/* WF-05 filter bar: four fields in one row */
-.filters {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--nc-space-4);
-  align-items: end;
-}
-.filters > * {
-  min-width: 0;
-}
 /* Reviews + "Popular on campus" (prototype: 1fr 320px) */
 .layout {
   display: grid;
@@ -26,23 +16,24 @@
   min-width: 0;
 }
 .items {
+  composes: list from '../../../core/ui/Ruled.module.css';
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: var(--nc-space-4);
 }
 .popular {
   padding: var(--nc-space-5);
   background: var(--nc-surface);
   border: 1px solid var(--nc-border);
   border-radius: var(--nc-radius-md);
-  box-shadow: var(--nc-shadow-card);
   position: sticky;
   top: calc(var(--nc-topbar-h) + var(--nc-space-4));
 }
 .popularTitle {
-  font-size: var(--nc-fs-card);
+  font: var(--nc-type-label);
+  letter-spacing: var(--nc-track-label);
+  text-transform: uppercase;
   margin-bottom: var(--nc-space-4);
 }
 .popularList {
@@ -69,7 +60,7 @@
   border-radius: var(--nc-radius-md);
   display: grid;
   place-items: center;
-  font-weight: var(--nc-fw-bold);
+  font-weight: var(--nc-fw-semibold);
 }
 .tone0 {
   background: var(--nc-teal-light);
@@ -80,8 +71,8 @@
   color: var(--nc-amber-ink);
 }
 .tone2 {
-  background: var(--nc-navy-light);
-  color: var(--nc-navy);
+  background: var(--nc-tint);
+  color: var(--nc-ink);
 }
 .popularText {
   display: grid;
@@ -98,9 +89,6 @@
 }
 
 @media (max-width: 1023px) {
-  .filters {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .layout {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -109,8 +97,4 @@
   }
 }
 @media (max-width: 767px) {
-  .filters {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
 }

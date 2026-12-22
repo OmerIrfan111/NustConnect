@@ -11,10 +11,10 @@ export default function Privacy() {
         <div className={styles.section}>
           <h2>What we collect</h2>
           <ul>
-            <li>NUST email, name, department and batch — to verify you are a NUST student.</li>
-            <li>Optional profile details and contact preferences — to coordinate rides, sales and mentorship.</li>
+            <li>NUST email, name, department and batch, to verify you are a NUST student.</li>
+            <li>Optional profile details and contact preferences, to coordinate rides, sales and mentorship.</li>
             <li>Content you post: listings, photos, prices, locations, reviews and complaints.</li>
-            <li>Aggregated usage analytics — never tied to individual people in reports.</li>
+            <li>Aggregated usage analytics, never tied to individual people in reports.</li>
           </ul>
         </div>
 

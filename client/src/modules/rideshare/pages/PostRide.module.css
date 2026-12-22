@@ -5,20 +5,21 @@
   max-width: 760px;
 }
 .back {
+  font: var(--nc-type-label);
+  letter-spacing: var(--nc-track-label);
+  text-transform: uppercase;
+  color: var(--nc-text-2);
   display: inline-flex;
   align-items: center;
   gap: var(--nc-space-1);
   justify-self: start;
-  font-size: var(--nc-fs-small);
-  font-weight: var(--nc-fw-semibold);
-  color: var(--nc-teal-700);
 }
 .back:hover {
-  text-decoration: underline;
+  color: var(--nc-ink);
 }
 .form {
   display: grid;
-  gap: var(--nc-space-1);
+  gap: var(--nc-space-5);
 }
 .row {
   display: grid;
@@ -43,6 +44,6 @@
 @media (max-width: 767px) {
   .row {
     grid-template-columns: minmax(0, 1fr);
-    gap: 0;
+    gap: var(--nc-space-5);
   }
 }

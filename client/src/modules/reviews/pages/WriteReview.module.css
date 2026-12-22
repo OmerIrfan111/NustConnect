@@ -5,20 +5,21 @@
   max-width: 760px;
 }
 .back {
+  font: var(--nc-type-label);
+  letter-spacing: var(--nc-track-label);
+  text-transform: uppercase;
+  color: var(--nc-text-2);
   display: inline-flex;
   align-items: center;
   gap: var(--nc-space-1);
   justify-self: start;
-  font-size: var(--nc-fs-small);
-  font-weight: var(--nc-fw-semibold);
-  color: var(--nc-teal-700);
 }
 .back:hover {
-  text-decoration: underline;
+  color: var(--nc-ink);
 }
 .form {
   display: grid;
-  gap: var(--nc-space-1);
+  gap: var(--nc-space-5);
 }
 .row {
   display: grid;
@@ -37,8 +38,9 @@
   margin-bottom: var(--nc-space-4);
 }
 .label {
-  font-size: var(--nc-fs-label);
-  font-weight: var(--nc-fw-semibold);
+  font: var(--nc-type-label);
+  letter-spacing: var(--nc-track-label);
+  text-transform: uppercase;
   margin-bottom: var(--nc-space-1);
 }
 .fieldError {
@@ -57,7 +59,7 @@
 .check input {
   width: 18px;
   height: 18px;
-  accent-color: var(--nc-teal);
+  accent-color: var(--nc-ink);
 }
 /* Prototype: amber dashed privacy note */
 .privacy {
@@ -66,7 +68,7 @@
   margin: var(--nc-space-3) 0;
   padding: var(--nc-space-3) var(--nc-space-4);
   border: 1px dashed var(--nc-amber);
-  border-radius: 10px;
+  border-radius: var(--nc-radius-sm);
   background: var(--nc-amber-light);
   color: var(--nc-amber-ink);
   font-size: var(--nc-fs-label);
@@ -84,6 +86,6 @@
 @media (max-width: 767px) {
   .row {
     grid-template-columns: minmax(0, 1fr);
-    gap: 0;
+    gap: var(--nc-space-5);
   }
 }

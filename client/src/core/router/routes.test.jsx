@@ -56,7 +56,7 @@ describe('routing', () => {
 
   // QA gate 0: "With fake auth on, every sidebar item opens its placeholder".
   const adminUser = { ...DEMO_USER, role: 'admin' };
-  it.each([...registry.nav.main, ...registry.nav.more].map((n) => [n.label, n.path, n.module]))(
+  it.each(registry.nav.flatMap((g) => g.items).map((n) => [n.label, n.path, n.module]))(
     'sidebar item "%s" (%s) opens inside the app shell (%s)',
     async (_label, path) => {
       const router = renderAt(path, adminUser);

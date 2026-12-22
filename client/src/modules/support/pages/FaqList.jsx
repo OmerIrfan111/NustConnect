@@ -2,7 +2,18 @@ import { useCallback, useEffect, useState } from 'react';
 import { BookOpen } from 'lucide-react';
 import http from '@core/api/http.js';
 import { useAuth } from '../../auth/useAuth.js';
-import { Badge, Button, Card, Chips, EmptyState, ErrorState, PageHeader, SampleDataBanner, SearchBar, Skeleton } from '@core/ui';
+import {
+  Badge,
+  Button,
+  Card,
+  Chips,
+  EmptyState,
+  ErrorState,
+  PageHeader,
+  SampleDataBanner,
+  SearchBar,
+  Skeleton,
+} from '@core/ui';
 import { FAQ_CATEGORIES } from '../constants.js';
 import styles from './Support.module.css';
 
@@ -50,10 +61,19 @@ export default function FaqList() {
         }
       />
 
-      {articles.some((a) => a.isSample) && <SampleDataBanner>Sample data: seeded FAQ articles are labelled below.</SampleDataBanner>}
+      {articles.some((a) => a.isSample) && (
+        <SampleDataBanner>Sample data: seeded FAQ articles are labelled below.</SampleDataBanner>
+      )}
 
       <div className={styles.controls}>
-        <SearchBar value={q} onChange={setQ} onSearch={setQ} allowEmpty placeholder="Search FAQ & campus wiki…" label="Search FAQ" />
+        <SearchBar
+          value={q}
+          onChange={setQ}
+          onSearch={setQ}
+          allowEmpty
+          placeholder="Search FAQ & campus wiki…"
+          label="Search FAQ"
+        />
       </div>
 
       <Chips items={FAQ_CATEGORIES} value={category} onChange={setCategory} label="FAQ category" />
@@ -67,7 +87,7 @@ export default function FaqList() {
       ) : (
         <div className={styles.grid2}>
           {articles.map((article) => (
-            <Card key={article.id} to={`/faq/${article.id}`} className={styles.list}>
+            <Card key={article.id} to={`/faq/${article.id}`} className={styles.stack}>
               <div className={styles.badges}>
                 <Badge variant="available">{article.category}</Badge>
                 {article.isSample && <Badge variant="neutral">Sample</Badge>}
